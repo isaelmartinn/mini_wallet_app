@@ -9,12 +9,12 @@
 
 import { renderHook, act } from '@testing-library/react-native';
 import { useContacts } from './useContacts';
-import { di } from '@/core/dependency-injection';
+import { di } from '@/core/di';
 import { Contact } from '@/contexts/contacts/domain/entities/Contact';
 import { ContactsPermissionStatus } from '@/contexts/contacts/domain/value-objects/ContactsPermissionStatus';
 import { Result } from '@/shared/domain/result/Result';
 
-jest.mock('@/core/dependency-injection', () => ({
+jest.mock('@/core/di', () => ({
   di: {
     contacts: {
       requestPermissionUseCase: {
@@ -29,13 +29,19 @@ jest.mock('@/core/dependency-injection', () => ({
 }));
 
 describe('useContacts (Wrapper Hook)', () => {
-  let mockRequestPermissionUseCase: any;
-  let mockGetContactsUseCase: any;
+  let mockRequestPermissionUseCase: jest.Mocked<
+    typeof di.contacts.requestPermissionUseCase
+  >;
+  let mockGetContactsUseCase: jest.Mocked<
+    typeof di.contacts.getContactsUseCase
+  >;
 
   beforeEach(() => {
     jest.clearAllMocks();
-    mockRequestPermissionUseCase = di.contacts.requestPermissionUseCase;
-    mockGetContactsUseCase = di.contacts.getContactsUseCase;
+    mockRequestPermissionUseCase = jest.mocked(
+      di.contacts.requestPermissionUseCase,
+    );
+    mockGetContactsUseCase = jest.mocked(di.contacts.getContactsUseCase);
   });
 
   it('should initialize with default values', () => {

@@ -20,8 +20,7 @@
       "@/*": ["src/*"],
       "@contexts/*": ["src/contexts/*"],
       "@shared/*": ["src/shared/*"],
-      "@core/*": ["src/core/*"],
-      "@dependency-injection/*": ["src/core/dependency-injection/*"]
+      "@core/*": ["src/core/*"]
     }
   },
   "include": ["src/**/*", "index.js"],

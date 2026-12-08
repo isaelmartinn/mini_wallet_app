@@ -8,6 +8,9 @@ module.exports = {
         extensions: ['.ios.js', '.android.js', '.js', '.ts', '.tsx', '.json'],
         alias: {
           '@': './src',
+          '@contexts': './src/contexts',
+          '@shared': './src/shared',
+          '@core': './src/core',
         },
       },
     ],

@@ -6,7 +6,7 @@
  * This file will be removed in Phase 5 (cleanup phase) once all imports are redirected.
  */
 
-import { di } from '@/core/dependency-injection';
+import { di } from '@/core/di';
 import {
   useContacts as useContactsCore,
   UseContactsReturn,
