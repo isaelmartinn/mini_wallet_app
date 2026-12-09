@@ -1,6 +1,6 @@
 # Phase 1 — Contacts Context Migration
 
-Status: Implemented. The legacy hook, service and types are removed, and ContactPicker and RecipientScreen use the contacts context through DI. Lint, tests, Cucumber and the type check pass. The manual device checks (accept permission, deny permission, missing module) are not verified yet.
+Status: Implemented. The legacy hook, service and types are removed, and ContactPicker and RecipientScreen use the contacts context through DI. Lint, tests and the type check pass. Permission accepted and denied were checked on the iOS simulator; the missing-module case is covered by tests only. Deviations from this plan: `ContactsPermissionError` was removed because no code path returns it, and failed reads use `ContactsReadError`. Cucumber was tried and removed.
 
 Goal: migrate the **Contacts** capability (native module + permission handling + hook) into a hexagonal bounded context under `src/contexts/contacts`.
 
@@ -28,7 +28,7 @@ This is the smallest context and should be migrated first.
 
 Create:
 
-```
+```text
 src/contexts/contacts/
   domain/
     entities/
@@ -64,7 +64,7 @@ Create:
 
 - `domain/errors/*`
   - `ContactsUnavailableError`
-  - `ContactsPermissionError`
+  - `ContactsReadError` (added: a failed read is not a permission error, so it gets its own type)
 
 Move/translate types from `src/types/contacts.ts` into the new domain model.
 
