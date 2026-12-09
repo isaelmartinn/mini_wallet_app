@@ -80,3 +80,6 @@ ios/Pods/
 *.temp
 .tmp/
 .temp/
+
+# Local Xcode env override (per machine)
+ios/.xcode.env.local
