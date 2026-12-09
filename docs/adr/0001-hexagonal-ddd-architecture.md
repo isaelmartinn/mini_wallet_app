@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted. Partially superseded by ADR 0002 for the use case input and output contract. The rest of this decision remains accepted.
 
 ## Context
 
