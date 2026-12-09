@@ -1,8 +1,10 @@
 import { GetContactsUseCase } from './GetContactsUseCase';
-import { IContactsRepository } from '../../domain/repositories/IContactsRepository';
-import { Contact } from '../../domain/entities/Contact';
-import { Result } from '@/shared/domain/result/Result';
-import { ContactsPermissionError } from '../../domain/errors/ContactsPermissionError';
+import {
+  Contact,
+  ContactsReadError,
+  IContactsRepository,
+} from '@contexts/contacts/domain';
+import { Result } from '@shared/domain/result';
 
 describe('GetContactsUseCase', () => {
   let useCase: GetContactsUseCase;
@@ -32,7 +34,7 @@ describe('GetContactsUseCase', () => {
   });
 
   it('should return error when repository fails', async () => {
-    const error = new ContactsPermissionError();
+    const error = new ContactsReadError();
     mockRepository.getContacts.mockResolvedValue(Result.fail(error));
 
     const result = await useCase.execute();

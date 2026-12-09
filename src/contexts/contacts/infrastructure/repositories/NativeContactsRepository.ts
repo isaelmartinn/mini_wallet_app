@@ -1,10 +1,12 @@
 import { NativeModules } from 'react-native';
-import { Result } from '@/shared/domain/result/Result';
-import { IContactsRepository } from '../../domain/repositories/IContactsRepository';
-import { Contact } from '../../domain/entities/Contact';
-import { ContactsPermissionStatus } from '../../domain/value-objects/ContactsPermissionStatus';
-import { ContactsUnavailableError } from '../../domain/errors/ContactsUnavailableError';
-import { ContactsPermissionError } from '../../domain/errors/ContactsPermissionError';
+import { Result } from '@shared/domain/result';
+import {
+  Contact,
+  ContactsPermissionStatus,
+  ContactsReadError,
+  ContactsUnavailableError,
+  type IContactsRepository,
+} from '@contexts/contacts/domain';
 
 interface ContactsModuleContract {
   requestPermission(): Promise<{ granted: boolean; canAskAgain: boolean }>;
@@ -36,12 +38,10 @@ export class NativeContactsRepository implements IContactsRepository {
       }
 
       const result = await contactsModule.requestPermission();
-      const status = ContactsPermissionStatus.fromDTO(result);
-      return Result.ok(status);
+      return Result.ok(ContactsPermissionStatus.fromDTO(result));
     } catch (error) {
-      // If permission request fails, return denied status gracefully
-      const deniedStatus = new ContactsPermissionStatus(false, false);
-      return Result.ok(deniedStatus);
+      console.warn('[contacts] requestPermission failed', error);
+      return Result.ok(new ContactsPermissionStatus(false, false));
     }
   }
 
@@ -57,12 +57,10 @@ export class NativeContactsRepository implements IContactsRepository {
       }
 
       const contacts = await contactsModule.getContacts();
-      const contactEntities = contacts.map(dto => Contact.fromDTO(dto));
-      return Result.ok(contactEntities);
+      return Result.ok(contacts.map(dto => Contact.fromDTO(dto)));
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : 'Error al obtener contactos';
-      return Result.fail(new ContactsPermissionError(errorMessage));
+      console.warn('[contacts] getContacts failed', error);
+      return Result.fail(new ContactsReadError());
     }
   }
 }

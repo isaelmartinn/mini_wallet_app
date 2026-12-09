@@ -8,8 +8,9 @@ import {
   TextInput,
   SafeAreaView,
 } from 'react-native';
-import { useContacts } from '@/hooks/useContacts';
-import { Contact } from '@/contexts/contacts/domain/entities/Contact';
+import { di } from '@core/di';
+import { useContacts } from '@contexts/contacts/presentation/hooks/useContacts';
+import { Contact } from '@contexts/contacts/domain';
 import { openDeviceSettings } from '@/utils/deviceSettings';
 import { PermissionDeniedState } from './components/PermissionDeniedState';
 import { ContactItem } from './components/ContactItem';
@@ -32,16 +33,19 @@ export const ContactPicker: React.FC<ContactPickerProps> = ({
   const {
     contacts,
     isLoading,
-    error,
+    permissionDenied,
     isAvailable,
     canAskAgain,
     fetchContacts,
     reset,
-  } = useContacts();
+  } = useContacts(
+    di.contacts.requestPermissionUseCase,
+    di.contacts.getContactsUseCase,
+    di.contacts.isAvailable,
+  );
 
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredContacts, setFilteredContacts] = useState<Contact[]>([]);
-  const [permissionDenied, setPermissionDenied] = useState(false);
 
   useEffect(() => {
     if (visible && isAvailable) {
@@ -51,14 +55,6 @@ export const ContactPicker: React.FC<ContactPickerProps> = ({
       loadContacts();
     }
   }, [visible, isAvailable, fetchContacts]);
-
-  useEffect(() => {
-    if (error && error.includes('denegado')) {
-      setPermissionDenied(true);
-    } else {
-      setPermissionDenied(false);
-    }
-  }, [error]);
 
   useEffect(() => {
     if (searchQuery.trim() === '') {
@@ -76,7 +72,6 @@ export const ContactPicker: React.FC<ContactPickerProps> = ({
 
   const handleClose = (): void => {
     setSearchQuery('');
-    setPermissionDenied(false);
     reset();
     onClose();
   };

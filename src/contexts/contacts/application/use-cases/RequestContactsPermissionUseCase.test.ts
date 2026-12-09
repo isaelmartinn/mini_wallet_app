@@ -1,8 +1,10 @@
 import { RequestContactsPermissionUseCase } from './RequestContactsPermissionUseCase';
-import { IContactsRepository } from '../../domain/repositories/IContactsRepository';
-import { ContactsPermissionStatus } from '../../domain/value-objects/ContactsPermissionStatus';
-import { Result } from '@/shared/domain/result/Result';
-import { ContactsUnavailableError } from '../../domain/errors/ContactsUnavailableError';
+import {
+  ContactsPermissionStatus,
+  ContactsUnavailableError,
+  IContactsRepository,
+} from '@contexts/contacts/domain';
+import { Result } from '@shared/domain/result';
 
 describe('RequestContactsPermissionUseCase', () => {
   let useCase: RequestContactsPermissionUseCase;

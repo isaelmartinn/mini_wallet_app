@@ -1,7 +1,9 @@
 import { NativeModules } from 'react-native';
 import { NativeContactsRepository } from './NativeContactsRepository';
-import { ContactsUnavailableError } from '../../domain/errors/ContactsUnavailableError';
-import { ContactsPermissionError } from '../../domain/errors/ContactsPermissionError';
+import {
+  ContactsReadError,
+  ContactsUnavailableError,
+} from '@contexts/contacts/domain';
 
 jest.mock('react-native', () => ({
   NativeModules: {
@@ -55,7 +57,8 @@ describe('NativeContactsRepository', () => {
       expect(result.value?.canAskAgain).toBe(false);
     });
 
-    it('should return denied status gracefully on error', async () => {
+    it('should return denied status gracefully on error and log it', async () => {
+      const warnSpy = jest.spyOn(console, 'warn').mockImplementation();
       setContactsModule({
         requestPermission: jest
           .fn()
@@ -67,6 +70,11 @@ describe('NativeContactsRepository', () => {
       expect(result.isOk()).toBe(true);
       expect(result.value?.granted).toBe(false);
       expect(result.value?.canAskAgain).toBe(false);
+      expect(warnSpy).toHaveBeenCalledWith(
+        '[contacts] requestPermission failed',
+        expect.any(Error),
+      );
+      warnSpy.mockRestore();
     });
   });
 
@@ -96,17 +104,22 @@ describe('NativeContactsRepository', () => {
       expect(result.value?.[1].phoneNumber).toBe('+0987654321');
     });
 
-    it('should return error when getContacts fails', async () => {
+    it('should return ContactsReadError and log the original error when getContacts fails', async () => {
+      const warnSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const nativeError = new Error('Permission denied');
       setContactsModule({
-        getContacts: jest
-          .fn()
-          .mockRejectedValue(new Error('Permission denied')),
+        getContacts: jest.fn().mockRejectedValue(nativeError),
       });
 
       const result = await repository.getContacts();
 
       expect(result.isFail()).toBe(true);
-      expect(result.error).toBeInstanceOf(ContactsPermissionError);
+      expect(result.error).toBeInstanceOf(ContactsReadError);
+      expect(warnSpy).toHaveBeenCalledWith(
+        '[contacts] getContacts failed',
+        nativeError,
+      );
+      warnSpy.mockRestore();
     });
   });
 });

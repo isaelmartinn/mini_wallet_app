@@ -1,6 +1,8 @@
-import { Result } from '@/shared/domain/result/Result';
-import { Contact } from '../entities/Contact';
-import { ContactsPermissionStatus } from '../value-objects/ContactsPermissionStatus';
+import type { Result } from '@shared/domain/result';
+import type {
+  Contact,
+  ContactsPermissionStatus,
+} from '@contexts/contacts/domain';
 
 /**
  * IContactsRepository

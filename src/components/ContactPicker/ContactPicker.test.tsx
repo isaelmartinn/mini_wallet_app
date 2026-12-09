@@ -1,11 +1,11 @@
 import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { ContactPicker } from './ContactPicker';
-import { useContacts } from '@/hooks/useContacts';
+import { useContacts } from '@contexts/contacts/presentation/hooks/useContacts';
 import { openDeviceSettings } from '@/utils/deviceSettings';
-import { Contact } from '@/contexts/contacts/domain/entities/Contact';
+import { Contact } from '@contexts/contacts/domain';
 
-jest.mock('@/hooks/useContacts');
+jest.mock('@contexts/contacts/presentation/hooks/useContacts');
 jest.mock('@/utils/deviceSettings');
 jest.mock('@/components', () => {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -49,6 +49,7 @@ describe('ContactPicker', () => {
     isAvailable: true,
     canAskAgain: true,
     permissionGranted: false,
+    permissionDenied: false,
     fetchContacts: mockFetchContacts,
     requestPermission: jest.fn(),
     reset: mockReset,
@@ -361,9 +362,10 @@ describe('ContactPicker', () => {
   });
 
   describe('Permission Denied State', () => {
-    it('should show permission denied message when error contains "denegado"', () => {
+    it('should show permission denied message when permission is denied', () => {
       (useContacts as jest.Mock).mockReturnValue({
         ...defaultUseContactsReturn,
+        permissionDenied: true,
         error: 'Permiso de contactos denegado',
       });
 
@@ -382,6 +384,7 @@ describe('ContactPicker', () => {
     it('should show "Abrir Configuración" button when canAskAgain is false', () => {
       (useContacts as jest.Mock).mockReturnValue({
         ...defaultUseContactsReturn,
+        permissionDenied: true,
         error: 'Permiso de contactos denegado',
         canAskAgain: false,
       });
@@ -400,6 +403,7 @@ describe('ContactPicker', () => {
     it('should not show "Abrir Configuración" button when canAskAgain is true', () => {
       (useContacts as jest.Mock).mockReturnValue({
         ...defaultUseContactsReturn,
+        permissionDenied: true,
         error: 'Permiso de contactos denegado',
         canAskAgain: true,
       });
@@ -418,6 +422,7 @@ describe('ContactPicker', () => {
     it('should call openDeviceSettings when "Abrir Configuración" is pressed', async () => {
       (useContacts as jest.Mock).mockReturnValue({
         ...defaultUseContactsReturn,
+        permissionDenied: true,
         error: 'Permiso de contactos denegado',
         canAskAgain: false,
       });
@@ -440,6 +445,7 @@ describe('ContactPicker', () => {
     it('should show "Ingresar manualmente" button', () => {
       (useContacts as jest.Mock).mockReturnValue({
         ...defaultUseContactsReturn,
+        permissionDenied: true,
         error: 'Permiso de contactos denegado',
       });
 
@@ -457,6 +463,7 @@ describe('ContactPicker', () => {
     it('should close modal when "Ingresar manualmente" is pressed', () => {
       (useContacts as jest.Mock).mockReturnValue({
         ...defaultUseContactsReturn,
+        permissionDenied: true,
         error: 'Permiso de contactos denegado',
       });
 

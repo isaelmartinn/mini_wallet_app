@@ -1,6 +1,8 @@
-import { NativeContactsRepository } from '@/contexts/contacts/infrastructure/repositories/NativeContactsRepository';
-import { RequestContactsPermissionUseCase } from '@/contexts/contacts/application/use-cases/RequestContactsPermissionUseCase';
-import { GetContactsUseCase } from '@/contexts/contacts/application/use-cases/GetContactsUseCase';
+import { NativeContactsRepository } from '@contexts/contacts/infrastructure';
+import {
+  GetContactsUseCase,
+  RequestContactsPermissionUseCase,
+} from '@contexts/contacts/application';
 
 /**
  * Contacts context provider.
@@ -12,5 +14,7 @@ export const ContactsProvider = {
   repository,
   requestPermissionUseCase: new RequestContactsPermissionUseCase(repository),
   getContactsUseCase: new GetContactsUseCase(repository),
-  isAvailable: repository.isAvailable(),
+  get isAvailable(): boolean {
+    return repository.isAvailable();
+  },
 };

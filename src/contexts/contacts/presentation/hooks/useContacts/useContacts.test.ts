@@ -1,11 +1,17 @@
 import { renderHook, act } from '@testing-library/react-native';
 import { useContacts } from './useContacts';
-import { RequestContactsPermissionUseCase } from '../../../application/use-cases/RequestContactsPermissionUseCase';
-import { GetContactsUseCase } from '../../../application/use-cases/GetContactsUseCase';
-import { Contact } from '../../../domain/entities/Contact';
-import { ContactsPermissionStatus } from '../../../domain/value-objects/ContactsPermissionStatus';
-import { Result } from '@/shared/domain/result/Result';
-import { ContactsUnavailableError } from '../../../domain/errors/ContactsUnavailableError';
+import {
+  GetContactsUseCase,
+  RequestContactsPermissionUseCase,
+} from '@contexts/contacts/application';
+import {
+  Contact,
+  ContactsPermissionStatus,
+  ContactsReadError,
+  ContactsUnavailableError,
+} from '@contexts/contacts/domain';
+import { CONTACTS_MESSAGES } from '@contexts/contacts/presentation/messages';
+import { Result } from '@shared/domain/result';
 
 describe('useContacts', () => {
   let mockRequestPermissionUseCase: jest.Mocked<RequestContactsPermissionUseCase>;
@@ -30,8 +36,10 @@ describe('useContacts', () => {
     expect(result.current.isLoading).toBe(false);
     expect(result.current.error).toBeNull();
     expect(result.current.permissionGranted).toBe(false);
+    expect(result.current.permissionDenied).toBe(false);
     expect(result.current.canAskAgain).toBe(true);
     expect(result.current.isAvailable).toBe(true);
+    expect(result.current.status).toBe('empty');
   });
 
   it('should return isAvailable as false when module is unavailable', () => {
@@ -59,6 +67,7 @@ describe('useContacts', () => {
 
     expect(permissionGranted).toBe(true);
     expect(result.current.permissionGranted).toBe(true);
+    expect(result.current.permissionDenied).toBe(false);
     expect(result.current.canAskAgain).toBe(false);
     expect(result.current.error).toBeNull();
   });
@@ -80,7 +89,8 @@ describe('useContacts', () => {
 
     expect(permissionGranted).toBe(false);
     expect(result.current.permissionGranted).toBe(false);
-    expect(result.current.error).toBe('Permiso de contactos denegado');
+    expect(result.current.permissionDenied).toBe(true);
+    expect(result.current.error).toBe(CONTACTS_MESSAGES.permissionDenied);
   });
 
   it('should handle permission request error', async () => {
@@ -98,6 +108,7 @@ describe('useContacts', () => {
 
     expect(permissionGranted).toBe(false);
     expect(result.current.error).toBe(error.message);
+    expect(result.current.permissionDenied).toBe(false);
   });
 
   it('should fetch contacts successfully', async () => {
@@ -122,6 +133,7 @@ describe('useContacts', () => {
 
     expect(result.current.contacts).toEqual(contacts);
     expect(result.current.error).toBeNull();
+    expect(result.current.status).toBe('success');
   });
 
   it('should request permission before fetching contacts if not granted', async () => {
@@ -145,6 +157,61 @@ describe('useContacts', () => {
     expect(mockGetContactsUseCase.execute).toHaveBeenCalled();
   });
 
+  it('should not read contacts when permission is denied', async () => {
+    mockRequestPermissionUseCase.execute.mockResolvedValue(
+      Result.ok(new ContactsPermissionStatus(false, false)),
+    );
+
+    const { result } = renderHook(() =>
+      useContacts(mockRequestPermissionUseCase, mockGetContactsUseCase, true),
+    );
+
+    await act(async () => {
+      await result.current.fetchContacts();
+    });
+
+    expect(mockGetContactsUseCase.execute).not.toHaveBeenCalled();
+    expect(result.current.permissionDenied).toBe(true);
+    expect(result.current.contacts).toEqual([]);
+  });
+
+  it('should expose the read error and clear contacts when reading fails', async () => {
+    mockRequestPermissionUseCase.execute.mockResolvedValue(
+      Result.ok(new ContactsPermissionStatus(true, false)),
+    );
+    mockGetContactsUseCase.execute.mockResolvedValue(
+      Result.fail(new ContactsReadError()),
+    );
+
+    const { result } = renderHook(() =>
+      useContacts(mockRequestPermissionUseCase, mockGetContactsUseCase, true),
+    );
+
+    await act(async () => {
+      await result.current.fetchContacts();
+    });
+
+    expect(result.current.error).toBe(CONTACTS_MESSAGES.readFailed);
+    expect(result.current.contacts).toEqual([]);
+    expect(result.current.permissionDenied).toBe(false);
+    expect(result.current.status).toBe('error');
+  });
+
+  it('should not call use cases and report unavailability when module is missing', async () => {
+    const { result } = renderHook(() =>
+      useContacts(mockRequestPermissionUseCase, mockGetContactsUseCase, false),
+    );
+
+    await act(async () => {
+      await result.current.fetchContacts();
+    });
+
+    expect(mockRequestPermissionUseCase.execute).not.toHaveBeenCalled();
+    expect(mockGetContactsUseCase.execute).not.toHaveBeenCalled();
+    expect(result.current.error).toBe(CONTACTS_MESSAGES.unavailable);
+    expect(result.current.status).toBe('error');
+  });
+
   it('should reset state', () => {
     const { result } = renderHook(() =>
       useContacts(mockRequestPermissionUseCase, mockGetContactsUseCase, true),
@@ -157,7 +224,30 @@ describe('useContacts', () => {
     expect(result.current.contacts).toEqual([]);
     expect(result.current.error).toBeNull();
     expect(result.current.isLoading).toBe(false);
+    expect(result.current.permissionDenied).toBe(false);
     expect(result.current.canAskAgain).toBe(true);
+  });
+
+  it('should clear the denied state on reset', async () => {
+    mockRequestPermissionUseCase.execute.mockResolvedValue(
+      Result.ok(new ContactsPermissionStatus(false, true)),
+    );
+
+    const { result } = renderHook(() =>
+      useContacts(mockRequestPermissionUseCase, mockGetContactsUseCase, true),
+    );
+
+    await act(async () => {
+      await result.current.requestPermission();
+    });
+    expect(result.current.permissionDenied).toBe(true);
+
+    act(() => {
+      result.current.reset();
+    });
+
+    expect(result.current.permissionDenied).toBe(false);
+    expect(result.current.error).toBeNull();
   });
 
   it('should return error when module is unavailable', async () => {

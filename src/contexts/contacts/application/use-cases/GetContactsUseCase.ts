@@ -1,6 +1,5 @@
-import { Result } from '@/shared/domain/result/Result';
-import { IContactsRepository } from '../../domain/repositories/IContactsRepository';
-import { Contact } from '../../domain/entities/Contact';
+import type { Result } from '@shared/domain/result';
+import type { Contact, IContactsRepository } from '@contexts/contacts/domain';
 
 /**
  * GetContactsUseCase
