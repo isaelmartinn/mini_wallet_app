@@ -83,3 +83,6 @@ ios/Pods/
 
 # Local Xcode env override (per machine)
 ios/.xcode.env.local
+
+# Personal agent rules (per machine)
+AGENTS.local.md
