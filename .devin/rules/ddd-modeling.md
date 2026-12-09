@@ -27,7 +27,7 @@ trigger: always_on
 ## Ubiquitous language
 - Use the same names as the domain in code, tests and feature files: contact, wallet, transaction, recipient, identifier, permission.
 - Name use cases as verbs: `GetContactsUseCase`, `RequestContactsPermissionUseCase`, `SendTransactionUseCase`.
-- Name domain errors after the business situation: `ContactsPermissionError`, `InsufficientBalanceError`.
+- Name domain errors after the business situation: `ContactsReadError`, `InsufficientBalanceError`.
 
 ## Aggregates and repositories
 - Access aggregates through their root only.
