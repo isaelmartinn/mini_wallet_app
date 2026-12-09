@@ -1,5 +1,7 @@
 # Phase 1 — Contacts Context Migration
 
+Status: Implemented. The legacy hook, service and types are removed, and ContactPicker and RecipientScreen use the contacts context through DI. Lint, tests, Cucumber and the type check pass. The manual device checks (accept permission, deny permission, missing module) are not verified yet.
+
 Goal: migrate the **Contacts** capability (native module + permission handling + hook) into a hexagonal bounded context under `src/contexts/contacts`.
 
 This is the smallest context and should be migrated first.
