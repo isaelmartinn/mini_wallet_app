@@ -10,7 +10,7 @@ Source of truth: `docs/adr/0001-hexagonal-ddd-architecture.md` and `.specs/hexag
 ## Structure
 - Each bounded context lives in `src/contexts/<context>/` with four layers:
   - `domain/`: entities, value objects, domain services, domain errors, repository ports (interfaces).
-  - `application/`: use cases with input and output DTOs. Orchestrates domain objects and calls ports.
+  - `application/`: use cases that take domain inputs (value objects created inside the use case) and return domain outputs. DTOs appear only at infrastructure and published context boundaries (see ADR 0002). Orchestrates domain objects and calls ports.
   - `infrastructure/`: adapters that implement ports (native modules, mock APIs, AsyncStorage).
   - `presentation/`: React hooks, components, screens and Zustand stores as UI state adapters.
 - Cross-context and shared code lives in `src/shared/`.

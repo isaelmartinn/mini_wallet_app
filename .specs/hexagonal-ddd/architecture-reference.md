@@ -22,7 +22,7 @@ Each bounded context is organized into four layers:
   - Must be framework-agnostic (no React, Zustand, React Native imports).
 
 - `application/`
-  - Use cases (input/output DTOs), orchestration, policies
+  - Use cases (domain inputs and outputs; DTOs only at infrastructure and published context boundaries, see ADR 0002), orchestration, policies
   - Depends on `domain/` and domain ports.
 
 - `infrastructure/`
