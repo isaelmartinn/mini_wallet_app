@@ -104,7 +104,7 @@ describe('ContactPicker integration (real DI, repository and use cases)', () => 
     expect(await findByText('No hay contactos disponibles')).toBeTruthy();
     expect(warnSpy).toHaveBeenCalledWith(
       '[contacts] getContacts failed',
-      expect.any(Error),
+      'Error',
     );
     warnSpy.mockRestore();
   });

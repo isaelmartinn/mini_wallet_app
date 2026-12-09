@@ -72,7 +72,7 @@ describe('NativeContactsRepository', () => {
       expect(result.value?.canAskAgain).toBe(false);
       expect(warnSpy).toHaveBeenCalledWith(
         '[contacts] requestPermission failed',
-        expect.any(Error),
+        'Error',
       );
       warnSpy.mockRestore();
     });
@@ -117,7 +117,7 @@ describe('NativeContactsRepository', () => {
       expect(result.error).toBeInstanceOf(ContactsReadError);
       expect(warnSpy).toHaveBeenCalledWith(
         '[contacts] getContacts failed',
-        nativeError,
+        'Error',
       );
       warnSpy.mockRestore();
     });

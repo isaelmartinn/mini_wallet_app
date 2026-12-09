@@ -16,6 +16,9 @@ interface ContactsModuleContract {
 const getContactsModule = (): ContactsModuleContract | null =>
   (NativeModules.ContactsModule as ContactsModuleContract | undefined) ?? null;
 
+const errorName = (error: unknown): string =>
+  error instanceof Error ? error.name : 'UnknownError';
+
 /**
  * NativeContactsRepository
  * Adapter that implements IContactsRepository using React Native's NativeModules.
@@ -40,7 +43,7 @@ export class NativeContactsRepository implements IContactsRepository {
       const result = await contactsModule.requestPermission();
       return Result.ok(ContactsPermissionStatus.fromDTO(result));
     } catch (error) {
-      console.warn('[contacts] requestPermission failed', error);
+      console.warn('[contacts] requestPermission failed', errorName(error));
       return Result.ok(new ContactsPermissionStatus(false, false));
     }
   }
@@ -59,7 +62,7 @@ export class NativeContactsRepository implements IContactsRepository {
       const contacts = await contactsModule.getContacts();
       return Result.ok(contacts.map(dto => Contact.fromDTO(dto)));
     } catch (error) {
-      console.warn('[contacts] getContacts failed', error);
+      console.warn('[contacts] getContacts failed', errorName(error));
       return Result.fail(new ContactsReadError());
     }
   }
