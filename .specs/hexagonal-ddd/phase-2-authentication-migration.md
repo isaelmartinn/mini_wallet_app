@@ -1,5 +1,7 @@
 # Phase 2 — Authentication Context Migration
 
+Status: Completed. The store, hooks and LoginScreen now live in `src/contexts/authentication` and use the context through DI. The legacy `src/api/auth.ts`, `src/store/authStore`, `src/features/auth` and `src/utils/validation` are removed, with no re-export shim because no imports remained. Deviations from this plan: the validation rules live in the `Email`, `PhoneNumber` and `Identifier` value objects; `IAuthRepository.logout` is a synchronous no-op because the mock API has no session; `useLogout` still resets the wallet and transaction stores from presentation until those contexts migrate. Lint, tests and the type check pass. The manual device checks (invalid identifier message, session persistence and logout) are pending.
+
 Goal: migrate Authentication into `src/contexts/authentication` with hexagonal layering.
 
 ## References
