@@ -9,6 +9,10 @@ jest.mock('react-native', () => ({
   },
 }));
 
+const setContactsModule = (contactsModule: unknown): void => {
+  (NativeModules as Record<string, unknown>).ContactsModule = contactsModule;
+};
+
 describe('NativeContactsRepository', () => {
   let repository: NativeContactsRepository;
 
@@ -19,19 +23,19 @@ describe('NativeContactsRepository', () => {
 
   describe('isAvailable', () => {
     it('should return false when ContactsModule is not available', () => {
-      (NativeModules.ContactsModule as any) = null;
+      setContactsModule(null);
       expect(repository.isAvailable()).toBe(false);
     });
 
     it('should return true when ContactsModule is available', () => {
-      (NativeModules.ContactsModule as any) = { requestPermission: jest.fn() };
+      setContactsModule({ requestPermission: jest.fn() });
       expect(repository.isAvailable()).toBe(true);
     });
   });
 
   describe('requestPermission', () => {
     it('should return ContactsUnavailableError when module is not available', async () => {
-      (NativeModules.ContactsModule as any) = null;
+      setContactsModule(null);
       const result = await repository.requestPermission();
 
       expect(result.isFail()).toBe(true);
@@ -40,9 +44,9 @@ describe('NativeContactsRepository', () => {
 
     it('should return permission status when module is available', async () => {
       const mockPermissionStatus = { granted: true, canAskAgain: false };
-      (NativeModules.ContactsModule as any) = {
+      setContactsModule({
         requestPermission: jest.fn().mockResolvedValue(mockPermissionStatus),
-      };
+      });
 
       const result = await repository.requestPermission();
 
@@ -52,11 +56,11 @@ describe('NativeContactsRepository', () => {
     });
 
     it('should return denied status gracefully on error', async () => {
-      (NativeModules.ContactsModule as any) = {
+      setContactsModule({
         requestPermission: jest
           .fn()
           .mockRejectedValue(new Error('Native error')),
-      };
+      });
 
       const result = await repository.requestPermission();
 
@@ -68,7 +72,7 @@ describe('NativeContactsRepository', () => {
 
   describe('getContacts', () => {
     it('should return ContactsUnavailableError when module is not available', async () => {
-      (NativeModules.ContactsModule as any) = null;
+      setContactsModule(null);
       const result = await repository.getContacts();
 
       expect(result.isFail()).toBe(true);
@@ -80,9 +84,9 @@ describe('NativeContactsRepository', () => {
         { id: '1', name: 'John Doe', phoneNumber: '+1234567890' },
         { id: '2', name: 'Jane Doe', phoneNumber: '+0987654321' },
       ];
-      (NativeModules.ContactsModule as any) = {
+      setContactsModule({
         getContacts: jest.fn().mockResolvedValue(mockContacts),
-      };
+      });
 
       const result = await repository.getContacts();
 
@@ -93,11 +97,11 @@ describe('NativeContactsRepository', () => {
     });
 
     it('should return error when getContacts fails', async () => {
-      (NativeModules.ContactsModule as any) = {
+      setContactsModule({
         getContacts: jest
           .fn()
           .mockRejectedValue(new Error('Permission denied')),
-      };
+      });
 
       const result = await repository.getContacts();
 

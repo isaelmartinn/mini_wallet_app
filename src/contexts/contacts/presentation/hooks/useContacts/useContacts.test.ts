@@ -14,11 +14,11 @@ describe('useContacts', () => {
   beforeEach(() => {
     mockRequestPermissionUseCase = {
       execute: jest.fn(),
-    } as any;
+    } as unknown as jest.Mocked<RequestContactsPermissionUseCase>;
 
     mockGetContactsUseCase = {
       execute: jest.fn(),
-    } as any;
+    } as unknown as jest.Mocked<GetContactsUseCase>;
   });
 
   it('should initialize with default values', () => {

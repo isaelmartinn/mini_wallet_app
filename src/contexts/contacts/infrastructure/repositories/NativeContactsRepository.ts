@@ -6,7 +6,13 @@ import { ContactsPermissionStatus } from '../../domain/value-objects/ContactsPer
 import { ContactsUnavailableError } from '../../domain/errors/ContactsUnavailableError';
 import { ContactsPermissionError } from '../../domain/errors/ContactsPermissionError';
 
-const { ContactsModule } = NativeModules;
+interface ContactsModuleContract {
+  requestPermission(): Promise<{ granted: boolean; canAskAgain: boolean }>;
+  getContacts(): Promise<{ id: string; name: string; phoneNumber: string }[]>;
+}
+
+const getContactsModule = (): ContactsModuleContract | null =>
+  (NativeModules.ContactsModule as ContactsModuleContract | undefined) ?? null;
 
 /**
  * NativeContactsRepository
@@ -15,12 +21,13 @@ const { ContactsModule } = NativeModules;
  */
 export class NativeContactsRepository implements IContactsRepository {
   isAvailable(): boolean {
-    return ContactsModule !== null && ContactsModule !== undefined;
+    return getContactsModule() !== null;
   }
 
   async requestPermission(): Promise<Result<ContactsPermissionStatus>> {
     try {
-      if (!this.isAvailable()) {
+      const contactsModule = getContactsModule();
+      if (!contactsModule) {
         return Result.fail(
           new ContactsUnavailableError(
             'ContactsModule is not available. Make sure native module is properly linked.',
@@ -28,7 +35,7 @@ export class NativeContactsRepository implements IContactsRepository {
         );
       }
 
-      const result = await ContactsModule.requestPermission();
+      const result = await contactsModule.requestPermission();
       const status = ContactsPermissionStatus.fromDTO(result);
       return Result.ok(status);
     } catch (error) {
@@ -40,7 +47,8 @@ export class NativeContactsRepository implements IContactsRepository {
 
   async getContacts(): Promise<Result<Contact[]>> {
     try {
-      if (!this.isAvailable()) {
+      const contactsModule = getContactsModule();
+      if (!contactsModule) {
         return Result.fail(
           new ContactsUnavailableError(
             'ContactsModule is not available. Make sure native module is properly linked.',
@@ -48,8 +56,8 @@ export class NativeContactsRepository implements IContactsRepository {
         );
       }
 
-      const contacts = await ContactsModule.getContacts();
-      const contactEntities = contacts.map((dto: any) => Contact.fromDTO(dto));
+      const contacts = await contactsModule.getContacts();
+      const contactEntities = contacts.map(dto => Contact.fromDTO(dto));
       return Result.ok(contactEntities);
     } catch (error) {
       const errorMessage =
