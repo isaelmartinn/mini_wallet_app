@@ -15,8 +15,9 @@ import {
   normalizePhoneNumber,
 } from '@/features/transactions/utils';
 import { Recipient } from '@/features/transactions/types';
-import { Button, Input, ContactPicker } from '@/components';
+import { Button, Input } from '@/components';
 import { Contact } from '@contexts/contacts/domain';
+import { ContactPicker } from '@contexts/contacts/presentation';
 import { di } from '@core/di';
 import { AppStackParamList } from '@/navigation/types';
 import { styles } from './RecipientScreen.styles';
