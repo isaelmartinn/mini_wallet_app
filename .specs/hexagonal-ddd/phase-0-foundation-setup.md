@@ -1,5 +1,7 @@
 # Phase 0 — Foundation Setup (Hexagonal + DDD)
 
+Status: Completed. Lint, tests and type check pass. The manual check "App builds/runs as before" is not verified yet.
+
 Goal: introduce the minimal **foundation** required to support hexagonal architecture across contexts, without changing app behavior.
 
 This plan is designed to be executed independently.
