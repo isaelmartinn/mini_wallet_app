@@ -1,0 +1,1 @@
+export { WalletApiRepository } from './WalletApiRepository';

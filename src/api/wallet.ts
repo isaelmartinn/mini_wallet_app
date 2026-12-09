@@ -1,18 +1,27 @@
-import { Transaction } from '@/types';
 import {
   MOCK_USERS,
   DEFAULT_BALANCE_IN_CENTS,
 } from '@/utils/constants/constants';
 import { centsToPesos } from '@/utils/currency/currency';
 
+export interface WalletTransactionDto {
+  id: string;
+  amount: number;
+  date: string;
+  description: string;
+  type: 'in' | 'out';
+  status: 'completed' | 'pending' | 'failed';
+  recipient?: string;
+}
+
 interface WalletDataResponse {
   success: boolean;
   balance: number;
-  transactions: Transaction[];
+  transactions: WalletTransactionDto[];
   error?: string;
 }
 
-const MOCK_TRANSACTIONS: Transaction[] = [
+const MOCK_TRANSACTIONS: WalletTransactionDto[] = [
   {
     id: '1',
     amount: 1250.5,

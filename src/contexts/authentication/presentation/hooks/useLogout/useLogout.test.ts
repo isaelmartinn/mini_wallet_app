@@ -1,11 +1,11 @@
 import { renderHook, act } from '@testing-library/react-native';
 import { useLogout } from './useLogout';
 import { useAuthStore } from '@contexts/authentication/presentation/store';
-import { useWalletStore } from '@/store/walletStore';
+import { useWalletStore } from '@contexts/wallet/presentation/store';
 import { useTransactionFlowStore } from '@/store/transactionFlowStore';
 
 jest.mock('@contexts/authentication/presentation/store');
-jest.mock('@/store/walletStore');
+jest.mock('@contexts/wallet/presentation/store');
 jest.mock('@/store/transactionFlowStore');
 
 describe('useLogout', () => {

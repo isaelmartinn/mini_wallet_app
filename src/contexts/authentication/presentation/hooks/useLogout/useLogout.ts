@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useAuthStore } from '@contexts/authentication/presentation/store';
-import { useWalletStore } from '@/store/walletStore';
+import { useWalletStore } from '@contexts/wallet/presentation/store';
 import { useTransactionFlowStore } from '@/store/transactionFlowStore';
 
 export interface UseLogoutReturn {

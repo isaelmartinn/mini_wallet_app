@@ -1,1 +1,1 @@
-export * from './walletStore';
+export * from '@contexts/wallet/presentation/store';
