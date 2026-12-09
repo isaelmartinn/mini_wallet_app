@@ -1,12 +1,12 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import { HomeScreen } from './HomeScreen';
-import { useAuthStore } from '@/store/authStore';
+import { useAuthStore } from '@contexts/authentication/presentation/store';
 import { useWallet } from '../../hooks';
 import { DrawerNavigationProp } from '@react-navigation/drawer';
 import { AppStackParamList } from '@/navigation/types';
 
-jest.mock('@/store/authStore');
+jest.mock('@contexts/authentication/presentation/store');
 jest.mock('../../hooks');
 jest.mock('./components', () => {
   // eslint-disable-next-line @typescript-eslint/no-var-requires

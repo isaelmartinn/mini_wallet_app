@@ -1,10 +1,10 @@
 import { renderHook, act, waitFor } from '@testing-library/react-native';
 import { useWalletStore } from './walletStore';
 import { walletApi } from '@/api/wallet';
-import { useAuthStore } from '@/store/authStore/authStore';
+import { useAuthStore } from '@contexts/authentication/presentation/store';
 
 jest.mock('@/api/wallet');
-jest.mock('@/store/authStore/authStore');
+jest.mock('@contexts/authentication/presentation/store');
 
 describe('walletStore', () => {
   beforeEach(() => {

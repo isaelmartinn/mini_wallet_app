@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { WalletState } from '@/types';
 import { walletApi } from '@/api/wallet';
-import { useAuthStore } from '@/store/authStore/authStore';
+import { useAuthStore } from '@contexts/authentication/presentation/store';
 
 export const useWalletStore = create<WalletState>((set, get) => ({
   balance: 0,
