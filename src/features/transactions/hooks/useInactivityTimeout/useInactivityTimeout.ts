@@ -17,7 +17,7 @@ export const useInactivityTimeout = ({
   onTimeout,
   enabled = true,
 }: UseInactivityTimeoutParams): UseInactivityTimeoutReturn => {
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasTimedOutRef = useRef<boolean>(false);
   const [remainingTime, setRemainingTime] = useState<number>(timeoutMs);
   const [isActive, setIsActive] = useState<boolean>(enabled);
