@@ -1,3 +1,5 @@
+import { DomainError } from '@shared/domain/errors';
+
 /**
  * A Result type that represents either a successful value (Ok) or a failure (Fail).
  * Provides a type-safe way to handle operations that may fail.
@@ -5,7 +7,7 @@
 export class Result<T> {
   private constructor(
     private readonly _value?: T,
-    private readonly _error?: Error,
+    private readonly _error?: DomainError,
   ) {}
 
   /**
@@ -18,7 +20,7 @@ export class Result<T> {
   /**
    * Creates a failed Result with the given error.
    */
-  static fail<U>(error: Error): Result<U> {
+  static fail<U>(error: DomainError): Result<U> {
     return new Result<U>(undefined, error);
   }
 
@@ -46,7 +48,7 @@ export class Result<T> {
   /**
    * Returns the error if failed, undefined otherwise.
    */
-  get error(): Error | undefined {
+  get error(): DomainError | undefined {
     return this._error;
   }
 
@@ -83,7 +85,7 @@ export class Result<T> {
   /**
    * Executes a function for side effects if failed.
    */
-  onFail(fn: (error: Error) => void): Result<T> {
+  onFail(fn: (error: DomainError) => void): Result<T> {
     if (this.isFail()) {
       fn(this._error!);
     }

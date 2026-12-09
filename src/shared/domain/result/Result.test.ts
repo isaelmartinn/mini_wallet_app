@@ -1,3 +1,4 @@
+import { DomainError } from '@shared/domain/errors';
 import { Result } from './Result';
 
 describe('Result', () => {
@@ -21,7 +22,7 @@ describe('Result', () => {
 
   describe('fail', () => {
     it('should create a failed Result', () => {
-      const error = new Error('Something went wrong');
+      const error = new DomainError('Something went wrong');
       const result = Result.fail<number>(error);
       expect(result.isOk()).toBe(false);
       expect(result.isFail()).toBe(true);
@@ -36,7 +37,7 @@ describe('Result', () => {
     });
 
     it('should return false for failed Results', () => {
-      expect(Result.fail(new Error()).isOk()).toBe(false);
+      expect(Result.fail(new DomainError('')).isOk()).toBe(false);
     });
   });
 
@@ -46,7 +47,7 @@ describe('Result', () => {
     });
 
     it('should return true for failed Results', () => {
-      expect(Result.fail(new Error()).isFail()).toBe(true);
+      expect(Result.fail(new DomainError('')).isFail()).toBe(true);
     });
   });
 
@@ -58,7 +59,7 @@ describe('Result', () => {
     });
 
     it('should preserve the error if failed', () => {
-      const error = new Error('Failed');
+      const error = new DomainError('Failed');
       const result = Result.fail<number>(error).map(x => x * 2);
       expect(result.isFail()).toBe(true);
       expect(result.error).toBe(error);
@@ -75,7 +76,7 @@ describe('Result', () => {
     });
 
     it('should short-circuit on first failure', () => {
-      const error = new Error('Failed at step 1');
+      const error = new DomainError('Failed at step 1');
       const result = Result.ok(5)
         .flatMap(() => Result.fail<number>(error))
         .flatMap(() => Result.ok(100));
@@ -94,7 +95,7 @@ describe('Result', () => {
 
     it('should not execute callback on failed Result', () => {
       const callback = jest.fn();
-      Result.fail(new Error()).onSuccess(callback);
+      Result.fail(new DomainError('')).onSuccess(callback);
       expect(callback).not.toHaveBeenCalled();
     });
 
@@ -111,7 +112,7 @@ describe('Result', () => {
   describe('onFail', () => {
     it('should execute callback on failed Result', () => {
       const callback = jest.fn();
-      const error = new Error('Failed');
+      const error = new DomainError('Failed');
       Result.fail<number>(error).onFail(callback);
       expect(callback).toHaveBeenCalledWith(error);
     });
@@ -129,7 +130,7 @@ describe('Result', () => {
     });
 
     it('should return the default value if failed', () => {
-      expect(Result.fail<number>(new Error()).getOrElse(0)).toBe(0);
+      expect(Result.fail<number>(new DomainError('')).getOrElse(0)).toBe(0);
     });
   });
 
@@ -139,7 +140,7 @@ describe('Result', () => {
     });
 
     it('should throw the error if failed', () => {
-      const error = new Error('Failed');
+      const error = new DomainError('Failed');
       expect(() => {
         Result.fail<number>(error).getOrThrow();
       }).toThrow(error);
