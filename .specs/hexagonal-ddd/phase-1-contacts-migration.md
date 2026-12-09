@@ -1,6 +1,6 @@
 # Phase 1 — Contacts Context Migration
 
-Status: Implemented. The legacy hook, service and types are removed, and ContactPicker and RecipientScreen use the contacts context through DI. Lint, tests and the type check pass. Permission accepted and denied were checked on the iOS simulator; the missing-module case is covered by tests only. Deviations from this plan: `ContactsPermissionError` was removed because no code path returns it, and failed reads use `ContactsReadError`. Cucumber was tried and removed.
+Status: Completed. The legacy hook, service and types are removed, and ContactPicker and RecipientScreen use the contacts context through DI. Lint, tests and the type check pass. Permission accepted and denied were checked on the iOS simulator; the missing-module case is covered by tests, as the Verification section allows. Deviations from this plan: `ContactsPermissionError` was removed because no code path returns it, and failed reads use `ContactsReadError`. `ContactPicker` lives in `src/contexts/contacts/presentation/components/` instead of `src/components/`, and the legacy hook was removed in the same change instead of being kept temporarily. Cucumber was tried and removed.
 
 Goal: migrate the **Contacts** capability (native module + permission handling + hook) into a hexagonal bounded context under `src/contexts/contacts`.
 
