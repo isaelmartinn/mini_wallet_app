@@ -3,7 +3,7 @@ import { render } from '@testing-library/react-native';
 import { TransactionItem } from './TransactionItem';
 import { Transaction } from '@contexts/wallet/domain';
 
-jest.mock('@/utils/currency', () => ({
+jest.mock('@shared/presentation/currency', () => ({
   formatCurrency: jest.fn((amount: number) => `$${amount.toFixed(2)}`),
 }));
 

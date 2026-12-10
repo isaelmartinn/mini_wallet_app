@@ -4,7 +4,7 @@ import { HomeScreen } from './HomeScreen';
 import { useCurrentUser } from '@contexts/authentication/presentation/hooks';
 import { useWallet } from '@contexts/wallet/presentation/hooks';
 import { DrawerNavigationProp } from '@react-navigation/drawer';
-import { AppStackParamList } from '@/navigation/types';
+import { AppStackParamList } from '@shared/presentation/navigation';
 
 jest.mock('@contexts/authentication/presentation/hooks');
 jest.mock('@contexts/wallet/presentation/hooks');

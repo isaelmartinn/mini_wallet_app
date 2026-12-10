@@ -2,9 +2,9 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import { Send } from 'lucide-react-native';
 import { styles } from './BalanceCard.styles';
-import { formatCurrency } from '@/utils/currency';
-import { Button } from '@/components';
-import { Theme } from '@/theme';
+import { formatCurrency } from '@shared/presentation/currency';
+import { Button } from '@shared/presentation/components';
+import { Theme } from '@shared/presentation/theme';
 
 interface BalanceCardProps {
   balance: number;

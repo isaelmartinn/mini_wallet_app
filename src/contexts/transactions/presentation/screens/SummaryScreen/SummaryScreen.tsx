@@ -1,9 +1,9 @@
 import React from 'react';
 import { View, Text, SafeAreaView, ScrollView } from 'react-native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { Button } from '@/components';
-import { formatAmount } from '@/utils/currency';
-import { AppStackParamList } from '@/navigation/types';
+import { Button } from '@shared/presentation/components';
+import { formatAmount } from '@shared/presentation/currency';
+import { AppStackParamList } from '@shared/presentation/navigation';
 import { useTransactionFlowStore } from '@contexts/transactions/presentation/store';
 import { styles } from './SummaryScreen.styles';
 

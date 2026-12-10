@@ -4,4 +4,8 @@ export {
   type RecordDebitInput,
 } from './application/use-cases';
 export { walletUseCases } from './presentation/store';
-export { useWalletBalance, useWalletReset } from './presentation/hooks';
+export {
+  useLoadWalletData,
+  useWalletBalance,
+  useWalletReset,
+} from './presentation/hooks';

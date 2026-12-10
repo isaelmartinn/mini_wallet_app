@@ -1,8 +1,8 @@
 import {
   MOCK_USERS,
   DEFAULT_BALANCE_IN_CENTS,
-} from '@/utils/constants/constants';
-import { centsToPesos } from '@/utils/currency/currency';
+} from '@shared/infrastructure/mock';
+import { Money } from '@contexts/wallet/domain';
 
 export interface WalletTransactionDto {
   id: string;
@@ -146,7 +146,9 @@ export const walletApi = {
       ? mockUser.balanceInCents
       : DEFAULT_BALANCE_IN_CENTS;
 
-    const balanceInPesos = centsToPesos(balanceInCents);
+    const balanceInPesos = Money.fromCents(balanceInCents)
+      .getOrThrow()
+      .toPesos();
 
     return {
       success: true,

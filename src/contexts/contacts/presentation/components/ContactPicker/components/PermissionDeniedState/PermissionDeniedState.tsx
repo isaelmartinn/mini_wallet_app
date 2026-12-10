@@ -6,12 +6,14 @@ interface PermissionDeniedStateProps {
   canAskAgain: boolean;
   onOpenSettings: () => void;
   onManualEntry: () => void;
+  settingsErrorMessage?: string | null;
 }
 
 export const PermissionDeniedState: React.FC<PermissionDeniedStateProps> = ({
   canAskAgain,
   onOpenSettings,
   onManualEntry,
+  settingsErrorMessage,
 }) => {
   return (
     <View style={styles.container}>
@@ -31,6 +33,12 @@ export const PermissionDeniedState: React.FC<PermissionDeniedStateProps> = ({
           activeOpacity={0.8}>
           <Text style={styles.buttonTextPrimary}>Abrir Configuración</Text>
         </TouchableOpacity>
+      )}
+
+      {settingsErrorMessage && (
+        <Text style={styles.error} accessibilityRole="alert">
+          {settingsErrorMessage}
+        </Text>
       )}
 
       <TouchableOpacity

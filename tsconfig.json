@@ -16,7 +16,6 @@
     "forceConsistentCasingInFileNames": true,
     "types": ["jest", "@testing-library/react-native"],
     "paths": {
-      "@/*": ["./src/*"],
       "@contexts/*": ["./src/contexts/*"],
       "@shared/*": ["./src/shared/*"],
       "@core/*": ["./src/core/*"]

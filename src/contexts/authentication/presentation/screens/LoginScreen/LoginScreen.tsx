@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, Text, KeyboardAvoidingView, Platform } from 'react-native';
 import { Mail } from 'lucide-react-native';
-import { Input, Button } from '@/components';
-import { Theme } from '@/theme';
+import { Input, Button } from '@shared/presentation/components';
+import { Theme } from '@shared/presentation/theme';
 import { useLogin } from '@contexts/authentication/presentation/hooks';
 import { styles } from './LoginScreen.styles';
 

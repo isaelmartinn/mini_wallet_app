@@ -10,7 +10,7 @@ import {
   InsufficientBalanceError,
 } from '@contexts/transactions/domain';
 import { Result } from '@shared/domain/result';
-import { AppStackParamList } from '@/navigation/types';
+import { AppStackParamList } from '@shared/presentation/navigation';
 
 jest.mock('@contexts/wallet', () => ({
   useWalletBalance: jest.fn(),

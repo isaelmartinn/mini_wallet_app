@@ -1,7 +1,9 @@
 import { useState, useCallback } from 'react';
 import { Contact } from '@contexts/contacts/domain';
+import type { Result } from '@shared/domain/result';
 import {
   GetContactsUseCase,
+  OpenDeviceSettingsUseCase,
   RequestContactsPermissionUseCase,
 } from '@contexts/contacts/application';
 import { CONTACTS_MESSAGES } from '@contexts/contacts/presentation/messages';
@@ -19,6 +21,7 @@ export interface UseContactsReturn {
   status: ContactsViewStatus;
   requestPermission: () => Promise<boolean>;
   fetchContacts: () => Promise<void>;
+  openSettings: () => Promise<Result<void>>;
   reset: () => void;
 }
 
@@ -31,6 +34,7 @@ export const useContacts = (
   requestPermissionUseCase: RequestContactsPermissionUseCase,
   getContactsUseCase: GetContactsUseCase,
   isAvailable: boolean,
+  openDeviceSettingsUseCase: OpenDeviceSettingsUseCase,
 ): UseContactsReturn => {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -115,6 +119,11 @@ export const useContacts = (
     }
   }, [isAvailable, permissionGranted, requestPermission, getContactsUseCase]);
 
+  const openSettings = useCallback(
+    (): Promise<Result<void>> => openDeviceSettingsUseCase.execute(),
+    [openDeviceSettingsUseCase],
+  );
+
   const reset = useCallback((): void => {
     setContacts([]);
     setError(null);
@@ -142,6 +151,7 @@ export const useContacts = (
     status,
     requestPermission,
     fetchContacts,
+    openSettings,
     reset,
   };
 };

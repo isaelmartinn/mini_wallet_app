@@ -5,7 +5,7 @@ import { TransactionItem } from '@contexts/wallet/presentation/screens/HomeScree
 import { EmptyState } from './components/EmptyState';
 import { ErrorState } from './components/ErrorState';
 import { styles } from './TransactionList.styles';
-import { Theme } from '@/theme';
+import { Theme } from '@shared/presentation/theme';
 
 interface TransactionListProps {
   transactions: Transaction[];

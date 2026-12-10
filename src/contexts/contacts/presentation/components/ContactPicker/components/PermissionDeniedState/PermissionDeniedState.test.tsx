@@ -89,4 +89,17 @@ describe('PermissionDeniedState', () => {
 
     expect(getByText('📱')).toBeTruthy();
   });
+
+  it('renders the settings error message when provided', () => {
+    const { getByText } = render(
+      <PermissionDeniedState
+        canAskAgain={false}
+        onOpenSettings={mockOnOpenSettings}
+        onManualEntry={mockOnManualEntry}
+        settingsErrorMessage="No se pudo abrir la configuración"
+      />,
+    );
+
+    expect(getByText('No se pudo abrir la configuración')).toBeTruthy();
+  });
 });

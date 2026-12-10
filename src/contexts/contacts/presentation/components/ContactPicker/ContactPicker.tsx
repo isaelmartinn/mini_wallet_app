@@ -11,7 +11,7 @@ import {
 import { di } from '@core/di';
 import { useContacts } from '@contexts/contacts/presentation/hooks/useContacts';
 import { Contact } from '@contexts/contacts/domain';
-import { openDeviceSettings } from '@/utils/deviceSettings';
+import { CONTACTS_MESSAGES } from '@contexts/contacts/presentation/messages';
 import { PermissionDeniedState } from './components/PermissionDeniedState';
 import { ContactItem } from './components/ContactItem';
 import { LoadingState } from './components/LoadingState';
@@ -37,15 +37,20 @@ export const ContactPicker: React.FC<ContactPickerProps> = ({
     isAvailable,
     canAskAgain,
     fetchContacts,
+    openSettings,
     reset,
   } = useContacts(
     di.contacts.requestPermissionUseCase,
     di.contacts.getContactsUseCase,
     di.contacts.isAvailable,
+    di.contacts.openDeviceSettingsUseCase,
   );
 
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredContacts, setFilteredContacts] = useState<Contact[]>([]);
+  const [settingsErrorMessage, setSettingsErrorMessage] = useState<
+    string | null
+  >(null);
 
   useEffect(() => {
     if (visible && isAvailable) {
@@ -70,6 +75,12 @@ export const ContactPicker: React.FC<ContactPickerProps> = ({
     }
   }, [searchQuery, contacts]);
 
+  useEffect(() => {
+    if (visible) {
+      setSettingsErrorMessage(null);
+    }
+  }, [visible]);
+
   const handleClose = (): void => {
     setSearchQuery('');
     reset();
@@ -82,7 +93,10 @@ export const ContactPicker: React.FC<ContactPickerProps> = ({
   };
 
   const handleOpenSettings = async (): Promise<void> => {
-    await openDeviceSettings();
+    const result = await openSettings();
+    setSettingsErrorMessage(
+      result.isFail() ? CONTACTS_MESSAGES.settingsUnavailable : null,
+    );
   };
 
   const handleManualEntry = (): void => {
@@ -100,6 +114,7 @@ export const ContactPicker: React.FC<ContactPickerProps> = ({
           canAskAgain={canAskAgain}
           onOpenSettings={handleOpenSettings}
           onManualEntry={handleManualEntry}
+          settingsErrorMessage={settingsErrorMessage}
         />
       );
     }

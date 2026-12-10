@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import { Transaction } from '@contexts/wallet/domain';
 import { styles } from './TransactionItem.styles';
-import { formatCurrency } from '@/utils/currency';
+import { formatCurrency } from '@shared/presentation/currency';
 
 interface TransactionItemProps {
   transaction: Transaction;

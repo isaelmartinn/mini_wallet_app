@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Theme } from '@/theme/Theme';
+import { Theme } from '@shared/presentation/theme';
 
 export const styles = StyleSheet.create({
   container: {
@@ -25,6 +25,12 @@ export const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: Theme.spacing.xl,
     lineHeight: 24,
+  },
+  error: {
+    ...Theme.typography.bodySmall,
+    color: Theme.colors.error,
+    textAlign: 'center',
+    marginBottom: Theme.spacing.md,
   },
   buttonPrimary: {
     backgroundColor: Theme.colors.primary,

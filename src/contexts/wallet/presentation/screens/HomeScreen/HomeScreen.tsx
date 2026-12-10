@@ -12,8 +12,8 @@ import { useCurrentUser } from '@contexts/authentication/presentation/hooks';
 import { useWallet } from '@contexts/wallet/presentation/hooks';
 import { BalanceCard, TransactionList } from './components';
 import { styles } from './HomeScreen.styles';
-import { Theme } from '@/theme';
-import { AppStackParamList } from '@/navigation/types';
+import { Theme } from '@shared/presentation/theme';
+import { AppStackParamList } from '@shared/presentation/navigation';
 
 type HomeScreenProps = {
   navigation: DrawerNavigationProp<AppStackParamList, 'Home'>;

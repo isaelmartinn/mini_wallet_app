@@ -3,7 +3,7 @@ import { View, Text, SafeAreaView } from 'react-native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { TransactionErrorType } from '@contexts/transactions/domain';
 import { useTransactionFlowStore } from '@contexts/transactions/presentation/store';
-import { AppStackParamList } from '@/navigation/types';
+import { AppStackParamList } from '@shared/presentation/navigation';
 import { TransactionSuccess } from './components/TransactionSuccess';
 import { TransactionError } from './components/TransactionError';
 import { styles } from './ResultScreen.styles';

@@ -9,14 +9,14 @@ import {
   ScrollView,
 } from 'react-native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { Button, Input } from '@/components';
+import { Button, Input } from '@shared/presentation/components';
 import { Contact } from '@contexts/contacts/domain';
 import { ContactPicker } from '@contexts/contacts/presentation';
 import { useTransactionFlowStore } from '@contexts/transactions/presentation/store';
 import { normalizePhoneNumber } from '@contexts/transactions/presentation/utils';
 import { toRecipientErrorMessages } from '@contexts/transactions/presentation/messages';
 import { di } from '@core/di';
-import { AppStackParamList } from '@/navigation/types';
+import { AppStackParamList } from '@shared/presentation/navigation';
 import { styles } from './RecipientScreen.styles';
 
 type RecipientScreenProps = {

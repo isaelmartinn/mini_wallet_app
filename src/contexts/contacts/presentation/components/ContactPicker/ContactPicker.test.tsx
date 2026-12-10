@@ -2,39 +2,22 @@ import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { ContactPicker } from './ContactPicker';
 import { useContacts } from '@contexts/contacts/presentation/hooks/useContacts';
-import { openDeviceSettings } from '@/utils/deviceSettings';
-import { Contact } from '@contexts/contacts/domain';
+import {
+  Contact,
+  DeviceSettingsUnavailableError,
+} from '@contexts/contacts/domain';
+import { Result } from '@shared/domain/result';
 
 jest.mock('@contexts/contacts/presentation/hooks/useContacts');
-jest.mock('@/utils/deviceSettings');
-jest.mock('@/components', () => {
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const { TouchableOpacity, Text } = require('react-native');
-  return {
-    Button: ({
-      children,
-      onPress,
-    }: {
-      children: React.ReactNode;
-      onPress: () => void;
-    }) => {
-      return (
-        <TouchableOpacity onPress={onPress} testID="mock-button">
-          <Text>{children}</Text>
-        </TouchableOpacity>
-      );
-    },
-  };
-});
 
 describe('ContactPicker', () => {
   const mockOnClose = jest.fn();
   const mockOnSelectContact = jest.fn();
   const mockFetchContacts = jest.fn();
   const mockReset = jest.fn();
-  const mockOpenDeviceSettings = openDeviceSettings as jest.MockedFunction<
-    typeof openDeviceSettings
-  >;
+  const mockOpenSettings = jest
+    .fn()
+    .mockResolvedValue(Result.ok<void>(undefined));
 
   const mockContacts: Contact[] = [
     new Contact('1', 'John Doe', '1234567890'),
@@ -51,6 +34,7 @@ describe('ContactPicker', () => {
     permissionGranted: false,
     permissionDenied: false,
     fetchContacts: mockFetchContacts,
+    openSettings: mockOpenSettings,
     requestPermission: jest.fn(),
     reset: mockReset,
   };
@@ -419,7 +403,7 @@ describe('ContactPicker', () => {
       expect(queryByText('Abrir Configuración')).toBeNull();
     });
 
-    it('should call openDeviceSettings when "Abrir Configuración" is pressed', async () => {
+    it('should open device settings when "Abrir Configuración" is pressed', async () => {
       (useContacts as jest.Mock).mockReturnValue({
         ...defaultUseContactsReturn,
         permissionDenied: true,
@@ -438,7 +422,7 @@ describe('ContactPicker', () => {
       fireEvent.press(getByText('Abrir Configuración'));
 
       await waitFor(() => {
-        expect(mockOpenDeviceSettings).toHaveBeenCalled();
+        expect(mockOpenSettings).toHaveBeenCalled();
       });
     });
 
@@ -478,6 +462,108 @@ describe('ContactPicker', () => {
       fireEvent.press(getByText('Ingresar manualmente'));
 
       expect(mockOnClose).toHaveBeenCalled();
+    });
+
+    it('should show an inline error when device settings cannot be opened', async () => {
+      mockOpenSettings.mockResolvedValueOnce(
+        Result.fail(new DeviceSettingsUnavailableError()),
+      );
+      (useContacts as jest.Mock).mockReturnValue({
+        ...defaultUseContactsReturn,
+        permissionDenied: true,
+        error: 'Permiso de contactos denegado',
+        canAskAgain: false,
+      });
+
+      const { getByText, findByText } = render(
+        <ContactPicker
+          visible={true}
+          onClose={mockOnClose}
+          onSelectContact={mockOnSelectContact}
+        />,
+      );
+
+      fireEvent.press(getByText('Abrir Configuración'));
+
+      expect(
+        await findByText(
+          'No se pudo abrir la configuración del dispositivo. Intenta de nuevo o ingresa los datos manualmente.',
+        ),
+      ).toBeTruthy();
+    });
+
+    it('should clear the inline error when the modal is opened again', async () => {
+      mockOpenSettings.mockResolvedValueOnce(
+        Result.fail(new DeviceSettingsUnavailableError()),
+      );
+      (useContacts as jest.Mock).mockReturnValue({
+        ...defaultUseContactsReturn,
+        permissionDenied: true,
+        error: 'Permiso de contactos denegado',
+        canAskAgain: false,
+      });
+
+      const { getByText, findByText, queryByText, rerender } = render(
+        <ContactPicker
+          visible={true}
+          onClose={mockOnClose}
+          onSelectContact={mockOnSelectContact}
+        />,
+      );
+
+      fireEvent.press(getByText('Abrir Configuración'));
+      await findByText(
+        'No se pudo abrir la configuración del dispositivo. Intenta de nuevo o ingresa los datos manualmente.',
+      );
+
+      rerender(
+        <ContactPicker
+          visible={false}
+          onClose={mockOnClose}
+          onSelectContact={mockOnSelectContact}
+        />,
+      );
+      rerender(
+        <ContactPicker
+          visible={true}
+          onClose={mockOnClose}
+          onSelectContact={mockOnSelectContact}
+        />,
+      );
+
+      expect(
+        queryByText(
+          'No se pudo abrir la configuración del dispositivo. Intenta de nuevo o ingresa los datos manualmente.',
+        ),
+      ).toBeNull();
+    });
+
+    it('should not show the inline error when device settings open', async () => {
+      (useContacts as jest.Mock).mockReturnValue({
+        ...defaultUseContactsReturn,
+        permissionDenied: true,
+        error: 'Permiso de contactos denegado',
+        canAskAgain: false,
+      });
+
+      const { getByText, queryByText } = render(
+        <ContactPicker
+          visible={true}
+          onClose={mockOnClose}
+          onSelectContact={mockOnSelectContact}
+        />,
+      );
+
+      fireEvent.press(getByText('Abrir Configuración'));
+
+      await waitFor(() => {
+        expect(mockOpenSettings).toHaveBeenCalled();
+      });
+      expect(
+        queryByText(
+          'No se pudo abrir la configuración del dispositivo. Intenta de nuevo o ingresa los datos manualmente.',
+        ),
+      ).toBeNull();
     });
   });
 

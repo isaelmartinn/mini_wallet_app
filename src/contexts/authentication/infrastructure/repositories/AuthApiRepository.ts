@@ -7,9 +7,9 @@ import {
 } from '@contexts/authentication/domain';
 import {
   DEFAULT_BALANCE_IN_CENTS,
-  MOCK_LOGIN_DELAY,
   MOCK_USERS,
-} from '@/utils/constants';
+} from '@shared/infrastructure/mock';
+import { MOCK_LOGIN_DELAY } from '@contexts/authentication/infrastructure/api';
 
 const delay = (ms: number): Promise<void> =>
   new Promise(resolve => setTimeout(resolve, ms));

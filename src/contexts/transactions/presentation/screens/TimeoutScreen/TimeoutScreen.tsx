@@ -3,8 +3,8 @@ import { View, Text, SafeAreaView } from 'react-native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { Clock } from 'lucide-react-native';
 import { useTransactionFlowStore } from '@contexts/transactions/presentation/store';
-import { Button } from '@/components';
-import { Theme } from '@/theme';
+import { Button } from '@shared/presentation/components';
+import { Theme } from '@shared/presentation/theme';
 import { styles } from './TimeoutScreen.styles';
 
 interface TimeoutScreenProps {

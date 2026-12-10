@@ -8,15 +8,15 @@ import {
   TextInput,
 } from 'react-native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { Button } from '@/components';
-import { formatCurrency } from '@/utils/currency';
-import { AppStackParamList } from '@/navigation/types';
+import { Button } from '@shared/presentation/components';
+import { formatCurrency } from '@shared/presentation/currency';
+import { AppStackParamList } from '@shared/presentation/navigation';
 import { useWalletBalance } from '@contexts/wallet';
 import { useTransactionFlowStore } from '@contexts/transactions/presentation/store';
 import { useInactivityTimeout } from '@contexts/transactions/presentation/hooks';
 import { TRANSACTION_TIMEOUT_MS } from '@contexts/transactions/presentation/constants';
 import { toAmountErrorMessage } from '@contexts/transactions/presentation/messages';
-import { Theme } from '@/theme';
+import { Theme } from '@shared/presentation/theme';
 import { styles } from './AmountScreen.styles';
 
 type AmountScreenProps = {
