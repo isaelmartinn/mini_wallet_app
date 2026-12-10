@@ -1,0 +1,118 @@
+import { TransactionValidationService } from './TransactionValidationService';
+import { Amount } from '@contexts/transactions/domain/value-objects/Amount';
+import {
+  InsufficientBalanceError,
+  InvalidAmountError,
+  InvalidRecipientError,
+} from '@contexts/transactions/domain/errors';
+
+const pesos = (value: number): Amount => Amount.fromPesos(value).getOrThrow();
+
+const fieldsOf = (error: unknown) => {
+  expect(error).toBeInstanceOf(InvalidRecipientError);
+  return (error as InvalidRecipientError).fields;
+};
+
+describe('TransactionValidationService', () => {
+  const service = new TransactionValidationService();
+
+  describe('validateAmount', () => {
+    it('accepts a positive amount within the balance', () => {
+      expect(service.validateAmount(pesos(100), pesos(500)).isOk()).toBe(true);
+    });
+
+    it('accepts an amount equal to the balance', () => {
+      expect(service.validateAmount(pesos(500), pesos(500)).isOk()).toBe(true);
+    });
+
+    it('rejects a zero amount', () => {
+      const result = service.validateAmount(pesos(0), pesos(500));
+
+      expect(result.error).toBeInstanceOf(InvalidAmountError);
+    });
+
+    it('rejects a negative amount', () => {
+      const result = service.validateAmount(pesos(-50), pesos(500));
+
+      expect(result.error).toBeInstanceOf(InvalidAmountError);
+    });
+
+    it('rejects an amount above the balance', () => {
+      const result = service.validateAmount(pesos(600), pesos(500));
+
+      expect(result.error).toBeInstanceOf(InsufficientBalanceError);
+    });
+  });
+
+  describe('validateRecipient', () => {
+    it('accepts complete recipient data', () => {
+      const result = service.validateRecipient('Juan Pérez', '1234567890');
+
+      expect(result.isOk()).toBe(true);
+      expect(result.value?.name.value).toBe('Juan Pérez');
+      expect(result.value?.accountOrPhone.value).toBe('1234567890');
+    });
+
+    it('rejects an empty name', () => {
+      const result = service.validateRecipient('', '1234567890');
+
+      expect(fieldsOf(result.error)).toEqual({ name: 'REQUIRED' });
+    });
+
+    it('rejects a name with only spaces', () => {
+      const result = service.validateRecipient('   ', '1234567890');
+
+      expect(fieldsOf(result.error)).toEqual({ name: 'REQUIRED' });
+    });
+
+    it('rejects a name shorter than 3 characters', () => {
+      const result = service.validateRecipient('AB', '1234567890');
+
+      expect(fieldsOf(result.error)).toEqual({ name: 'TOO_SHORT' });
+    });
+
+    it('accepts a name with exactly 3 characters', () => {
+      expect(service.validateRecipient('ABC', '1234567890').isOk()).toBe(true);
+    });
+
+    it('rejects an empty account', () => {
+      const result = service.validateRecipient('Juan Pérez', '');
+
+      expect(fieldsOf(result.error)).toEqual({ accountOrPhone: 'REQUIRED' });
+    });
+
+    it('rejects an account with only spaces', () => {
+      const result = service.validateRecipient('Juan Pérez', '   ');
+
+      expect(fieldsOf(result.error)).toEqual({ accountOrPhone: 'REQUIRED' });
+    });
+
+    it('reports both fields when both are empty', () => {
+      const result = service.validateRecipient('', '');
+
+      expect(fieldsOf(result.error)).toEqual({
+        name: 'REQUIRED',
+        accountOrPhone: 'REQUIRED',
+      });
+    });
+
+    it('rejects a phone number shorter than 10 digits', () => {
+      const result = service.validateRecipient('Juan Pérez', '123456789');
+
+      expect(fieldsOf(result.error)).toEqual({ accountOrPhone: 'INVALID' });
+    });
+
+    it('rejects a phone number longer than 10 digits', () => {
+      const result = service.validateRecipient('Juan Pérez', '12345678901');
+
+      expect(fieldsOf(result.error)).toEqual({ accountOrPhone: 'INVALID' });
+    });
+
+    it('strips non-numeric characters before checking the length', () => {
+      const result = service.validateRecipient('Juan Pérez', '123-456-7890');
+
+      expect(result.isOk()).toBe(true);
+      expect(result.value?.accountOrPhone.value).toBe('1234567890');
+    });
+  });
+});

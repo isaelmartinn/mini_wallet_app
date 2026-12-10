@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useAuthStore } from '@contexts/authentication/presentation/store';
-import { useWalletStore } from '@contexts/wallet/presentation/store';
-import { useTransactionFlowStore } from '@/store/transactionFlowStore';
+import { useWalletReset } from '@contexts/wallet';
+import { useTransactionFlowReset } from '@contexts/transactions';
 
 export interface UseLogoutReturn {
   logout: () => void;
@@ -9,8 +9,8 @@ export interface UseLogoutReturn {
 
 export const useLogout = (): UseLogoutReturn => {
   const authLogout = useAuthStore(state => state.logout);
-  const walletReset = useWalletStore(state => state.reset);
-  const transactionReset = useTransactionFlowStore(state => state.reset);
+  const walletReset = useWalletReset();
+  const transactionReset = useTransactionFlowReset();
 
   const logout = useCallback(() => {
     walletReset();

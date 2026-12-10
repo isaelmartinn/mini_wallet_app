@@ -1,12 +1,18 @@
 import { renderHook, act } from '@testing-library/react-native';
 import { useLogout } from './useLogout';
 import { useAuthStore } from '@contexts/authentication/presentation/store';
-import { useWalletStore } from '@contexts/wallet/presentation/store';
-import { useTransactionFlowStore } from '@/store/transactionFlowStore';
+import { useWalletReset } from '@contexts/wallet';
+import { useTransactionFlowReset } from '@contexts/transactions';
 
-jest.mock('@contexts/authentication/presentation/store');
-jest.mock('@contexts/wallet/presentation/store');
-jest.mock('@/store/transactionFlowStore');
+jest.mock('@contexts/authentication/presentation/store', () => ({
+  useAuthStore: jest.fn(),
+}));
+jest.mock('@contexts/wallet', () => ({
+  useWalletReset: jest.fn(),
+}));
+jest.mock('@contexts/transactions', () => ({
+  useTransactionFlowReset: jest.fn(),
+}));
 
 describe('useLogout', () => {
   const mockAuthLogout = jest.fn();
@@ -18,11 +24,9 @@ describe('useLogout', () => {
     (useAuthStore as unknown as jest.Mock).mockImplementation(selector =>
       selector({ logout: mockAuthLogout }),
     );
-    (useWalletStore as unknown as jest.Mock).mockImplementation(selector =>
-      selector({ reset: mockWalletReset }),
-    );
-    (useTransactionFlowStore as unknown as jest.Mock).mockImplementation(
-      selector => selector({ reset: mockTransactionReset }),
+    (useWalletReset as jest.Mock).mockReturnValue(mockWalletReset);
+    (useTransactionFlowReset as jest.Mock).mockReturnValue(
+      mockTransactionReset,
     );
   });
 

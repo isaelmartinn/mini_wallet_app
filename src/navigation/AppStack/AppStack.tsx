@@ -11,7 +11,7 @@ import {
   SummaryScreen,
   ResultScreen,
   TimeoutScreen,
-} from '@/features/transactions/screens';
+} from '@contexts/transactions/presentation/screens';
 import { AppStackParamList } from '@/navigation/types';
 import { CustomDrawerContent } from '@/navigation/CustomDrawerContent';
 import { useWalletStore } from '@contexts/wallet/presentation/store';
