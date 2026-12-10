@@ -1,5 +1,7 @@
 # Phase 4 — Transactions Context Migration
 
+Status: Completed. The flow now lives in `src/contexts/transactions` and the legacy `src/features/transactions`, `src/store/transactionFlowStore` and `src/store/walletStore` are removed. Deviations: wallet coordination goes through the wallet's published `GetBalanceUseCase` and `RecordDebitUseCase`, with the wallet store as the state holder behind `IWalletStateRepository` and a `WalletGateway` adapter in transactions; `Recipient` is a value object; the mock transactions API moves to `src/contexts/transactions/infrastructure/api` and is the data source of the adapter. Lint, tests, format and type checks pass. The manual device checks (full flow, timeout and error retry or home) are pending.
+
 Goal: migrate the full transaction flow into `src/contexts/transactions` with domain rules in the domain layer and orchestration in use cases.
 
 This is the largest context.
