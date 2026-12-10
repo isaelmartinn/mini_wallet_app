@@ -1,4 +1,7 @@
-import { walletApi, type WalletTransactionDto } from '@/api/wallet';
+import {
+  walletApi,
+  type WalletTransactionDto,
+} from '@contexts/wallet/infrastructure/api';
 import { Result } from '@shared/domain/result';
 import {
   Money,

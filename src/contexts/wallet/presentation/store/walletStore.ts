@@ -1,11 +1,18 @@
 import { create } from 'zustand';
 import type { GetCurrentUserUseCase } from '@contexts/authentication/application';
-import type {
-  GetWalletDataUseCase,
-  RefreshWalletDataUseCase,
+import {
+  GetBalanceUseCase,
+  RecordDebitUseCase,
+  type GetWalletDataUseCase,
+  type RefreshWalletDataUseCase,
 } from '@contexts/wallet/application';
-import { Money, Transaction, Wallet } from '@contexts/wallet/domain';
-import { di } from '@core/di/container';
+import {
+  Money,
+  Transaction,
+  Wallet,
+  type IWalletStateRepository,
+} from '@contexts/wallet/domain';
+import { WalletProvider } from '@core/di/providers/WalletProvider';
 
 export interface WalletState {
   wallet: Wallet;
@@ -114,4 +121,14 @@ export const createWalletStore = ({
   }));
 };
 
-export const useWalletStore = createWalletStore(di.wallet);
+export const useWalletStore = createWalletStore(WalletProvider);
+
+const walletStateRepository: IWalletStateRepository = {
+  getWallet: () => useWalletStore.getState().wallet,
+  saveWallet: wallet => useWalletStore.setState(walletState(wallet)),
+};
+
+export const walletUseCases = {
+  getBalanceUseCase: new GetBalanceUseCase(walletStateRepository),
+  recordDebitUseCase: new RecordDebitUseCase(walletStateRepository),
+};

@@ -1,4 +1,4 @@
-import { walletApi } from '@/api/wallet';
+import { walletApi } from '@contexts/wallet/infrastructure/api';
 import { WalletApiRepository } from './WalletApiRepository';
 import {
   Transaction,
@@ -6,7 +6,7 @@ import {
   WalletDataUnavailableError,
 } from '@contexts/wallet/domain';
 
-jest.mock('@/api/wallet');
+jest.mock('@contexts/wallet/infrastructure/api');
 
 const getWalletData = walletApi.getWalletData as jest.Mock;
 
