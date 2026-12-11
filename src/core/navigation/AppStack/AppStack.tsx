@@ -11,12 +11,15 @@ import {
   SummaryScreen,
   ResultScreen,
   TimeoutScreen,
-} from '@contexts/transactions/presentation/screens';
-import { AppStackParamList } from '@shared/presentation/navigation';
+} from '@contexts/transactions';
+import {
+  AppStackParamList,
+  RootDrawerParamList,
+} from '@shared/presentation/navigation';
 import { CustomDrawerContent } from '@core/navigation/CustomDrawerContent';
 import { useLoadWalletData } from '@contexts/wallet';
 
-const Drawer = createDrawerNavigator();
+const Drawer = createDrawerNavigator<RootDrawerParamList>();
 const Stack = createStackNavigator<AppStackParamList>();
 
 const MainStack: React.FC = () => {

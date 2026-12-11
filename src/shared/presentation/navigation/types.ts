@@ -11,4 +11,8 @@ export type AppStackParamList = {
   Timeout: undefined;
 };
 
+export type RootDrawerParamList = {
+  MainStack: undefined;
+};
+
 export type RootStackParamList = AuthStackParamList & AppStackParamList;
