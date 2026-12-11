@@ -61,7 +61,7 @@ The `Result<T>` contract makes error handling explicit and typed, but every use 
 
 Manual DI keeps the dependency count at zero, but wiring is written by hand in providers and the container. Adding a context means updating the composition root, and mistakes there surface at runtime rather than at compile time.
 
-Some project rules in `.ai/rules.md` conflict with this architecture and must be updated: the feature-based folder structure (`src/features/[feature]/`), the rule to place domain types in `src/types/`, and the reference to `DECISIONS.md`. Until those rules are updated, contributors and AI assistants will receive contradictory guidance. This ADR takes precedence for architecture decisions.
+Project rules live in `AGENTS.md` and `.devin/rules/`, and they follow this ADR. This ADR takes precedence for architecture decisions.
 
 Zustand stores stay in the presentation layer as UI state adapters. This keeps global state simple, but it means store logic must not contain business rules; those belong in use cases.
 
