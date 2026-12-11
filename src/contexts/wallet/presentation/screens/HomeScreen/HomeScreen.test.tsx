@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import { HomeScreen } from './HomeScreen';
-import { useCurrentUser } from '@contexts/authentication/presentation/hooks';
+import { useCurrentUser } from '@contexts/authentication';
 import { useWallet } from '@contexts/wallet/presentation/hooks';
 import { DrawerNavigationProp } from '@react-navigation/drawer';
 import { AppStackParamList } from '@shared/presentation/navigation';

@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { DrawerNavigationProp } from '@react-navigation/drawer';
 import { Menu } from 'lucide-react-native';
-import { useCurrentUser } from '@contexts/authentication/presentation/hooks';
+import { useCurrentUser } from '@contexts/authentication';
 import { useWallet } from '@contexts/wallet/presentation/hooks';
 import { BalanceCard, TransactionList } from './components';
 import { styles } from './HomeScreen.styles';
