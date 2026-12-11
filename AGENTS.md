@@ -20,6 +20,7 @@ Mini Wallet App is a React Native 0.76 app written in TypeScript. It is migratin
 - Tests: `yarn test`
 - Format check: `yarn format:check`
 - Type check: `npx tsc --noEmit`
+- Commit message check for a range: `yarn commitlint --from origin/main --to HEAD`
 
 ## Before finishing
 
