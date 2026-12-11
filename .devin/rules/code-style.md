@@ -16,14 +16,22 @@ trigger: always_on
 - Functions and hooks that take more than one parameter receive a single options object, typed with an interface. Do not use positional parameters.
 
 ## Imports
-- Do not use relative imports that go up a directory (`../..`). Use the configured aliases: `@contexts/*`, `@shared/*`, `@core/*`.
-- Order imports: external packages, then aliases, then relative imports within the same folder.
-- Import from the folder barrel (`@shared/presentation/components/Button`), not from the file inside it.
+- Do not use relative imports that go up more than one directory (`../../`). A relative import may go up one level only to reach a sibling module folder: `../Sibling/Sibling`.
+- Same module folder: `./File`. Child folder: `./Child/Child`.
+- Another module in the same context (any layer): alias to the module file, for example `@contexts/wallet/domain/entities/Wallet/Wallet`. Layers inside a context have no barrel.
+- Another context: its root only, for example `@contexts/wallet`. Never import its internal files. ESLint (`no-restricted-imports`) enforces this.
+- `core/di`, the composition root, may import module files of any context.
+- An import that would close a cycle through a barrel uses the module file alias.
+- Shared and core code: `@shared/domain`, `@shared/presentation`, `@shared/infrastructure`, `@core/di`, `@core/navigation`.
+- Order imports: external packages, then aliases, then relative imports.
 
 ## Folder layout
-- Each component, hook or screen lives in its own folder named after it, containing:
-  - `Name.tsx` (or `name.ts` for hooks and use cases), its unit tests, and `index.ts` (barrel export).
-  - `Name.styles.ts` for components with styles.
+- Each module lives in a folder with its exact name: `Name/Name.ts(x)`, its test `Name/Name.test.ts(x)`, and `Name/Name.styles.ts` for components. This applies to components, hooks, screens, use cases, entities, value objects, errors, repository ports, DTOs, stores, providers, messages and adapters.
+- Folders below a layer root contain only module folders, never loose module files.
+- Do not create `index.ts` inside module folders or category folders.
+- Each context has one `index.ts` at its root: its public API. It re-exports by name only what other contexts or `core/navigation` use.
+- Shared and core roots have one barrel each: `src/shared/{domain,presentation,infrastructure}/index.ts` and `src/core/navigation/index.ts`. `src/core/di/` has no barrel. Layers inside a context have no barrel.
+- These files stay loose: `src/App.tsx`, `src/contexts/transactions/presentation/{constants,types}.ts`, `src/shared/presentation/navigation/types.ts`, `src/shared/presentation/types/images.d.ts`, `src/core/di/container.ts`, `src/shared/presentation/theme/Theme.ts`.
 - Tests sit next to the module they test. Do not create `__tests__` folders.
 - Do not add new code under the legacy folders (`src/features/*`, `src/store/*`, `src/api/*`, `src/services/*`). New code goes under `src/contexts/*`, `src/shared/*` or `src/core/*`.
 
