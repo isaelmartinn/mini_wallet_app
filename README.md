@@ -19,18 +19,20 @@ This project uses **Yarn** as the package manager.
 
 ```
 src/
-  api/          # Mock services and API calls
+  App.tsx       # Entry point
   assets/       # Images, fonts, and static resources
-  components/   # Reusable UI components (Atom/Molecule)
-  features/     # Module-specific logic and screens
-    auth/       # Authentication screens
-    wallet/     # Wallet screens
-    transactions/ # Transaction screens
-  hooks/        # Global custom hooks
-  navigation/   # Navigators and route definitions
-  store/        # Zustand stores
-  theme/        # Colors, spacing, typography
-  utils/        # Helpers, constants, validations
+  contexts/     # Bounded contexts (hexagonal + DDD)
+    authentication/
+    contacts/
+    transactions/
+    wallet/
+  shared/       # Code shared across contexts
+    domain/         # Result, shared domain errors
+    infrastructure/ # Shared mock data
+    presentation/   # Components, theme, currency, navigation types
+  core/         # Composition root
+    di/             # Providers and the DI container
+    navigation/     # Navigators
 ```
 
 ## Getting Started
@@ -115,7 +117,7 @@ yarn format:check
 - **State Management**: walletStore with Zustand (loading, error, empty states)
 - **Mock API**: Realistic network simulation with 10 diverse transactions
 - **Custom Hook**: `useWallet` for clean UI/logic separation
-- **Tests**: 18 tests covering store, utils, and components
+- **Tests**: Unit tests live next to each module
 - **Performance**: Optimized with FlatList, prevented duplicate calls
 
 **Quick Start**: `./scripts/verify-wallet.sh`
@@ -153,23 +155,24 @@ yarn format:check
 
 ### Architecture
 
-The app follows a **feature-based architecture** where each domain is self-contained:
+The app follows **hexagonal architecture** with **Domain-Driven Design**. Each bounded context lives in `src/contexts/<context>/` and has four layers:
 
 ```
-features/
-  auth/
-    screens/      # LoginScreen
-    hooks/        # useLogin
-  wallet/
-    screens/      # HomeScreen
-  transactions/
-    screens/      # (upcoming)
+contexts/<context>/
+  domain/          # Entities, value objects, domain errors, repository ports
+  application/     # Use cases: orchestrate domain objects and call ports
+  infrastructure/  # Adapters that implement ports (mock APIs, native modules, storage)
+  presentation/    # Screens, components, hooks and Zustand stores
 ```
+
+Dependencies point inward: `presentation` and `infrastructure` depend on `application`, which depends on `domain`. Shared code lives in `shared/`, and dependency wiring lives only in `core/di/`.
+
+The contexts are `authentication`, `contacts`, `wallet` and `transactions`. See [ADR 0001](docs/adr/0001-hexagonal-ddd-architecture.md) and [ADR 0002](docs/adr/0002-use-case-input-and-output-contract.md) for the decisions behind this structure.
 
 **Benefits**:
-- Scalability: Features grow independently
-- Maintainability: Changes are localized
-- Clarity: Structure reflects business domains
+- Scalability: Contexts grow independently
+- Testability: Business rules are tested without rendering components
+- Replaceability: Adapters can change without touching use cases
 
 ### Development Rules
 
