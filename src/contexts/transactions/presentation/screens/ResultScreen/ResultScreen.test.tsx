@@ -5,12 +5,12 @@ import { ResultScreen } from './ResultScreen';
 import { useTransactionFlowStore } from '@contexts/transactions/presentation/store';
 import {
   AccountOrPhone,
-  Amount,
   Recipient,
   RecipientName,
   TransactionDraft,
   TransactionErrorType,
 } from '@contexts/transactions/domain';
+import { MXN, Money } from '@shared/domain/value-objects';
 import { AppStackParamList } from '@shared/presentation/navigation';
 
 jest.mock('@contexts/transactions/presentation/store');
@@ -21,7 +21,7 @@ const mockNavigation = {
 } as unknown as StackNavigationProp<AppStackParamList, 'Result'>;
 
 const draft = new TransactionDraft(
-  Amount.fromPesos(5000).getOrThrow(),
+  Money.fromPesos(5000, MXN).getOrThrow(),
   new Recipient(
     RecipientName.create('Juan Pérez').getOrThrow(),
     AccountOrPhone.create('1234567890').getOrThrow(),

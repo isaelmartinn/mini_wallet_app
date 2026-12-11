@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, SafeAreaView } from 'react-native';
 import { CheckCircle } from 'lucide-react-native';
 import { Button } from '@shared/presentation/components';
-import { formatAmount } from '@shared/presentation/currency';
+import { formatCurrency } from '@shared/presentation/currency';
 import { Theme } from '@shared/presentation/theme';
 import { styles } from './TransactionSuccess.styles';
 
@@ -46,7 +46,7 @@ export const TransactionSuccess: React.FC<TransactionSuccessProps> = ({
           <View style={styles.receiptRow}>
             <Text style={styles.receiptLabel}>Monto enviado</Text>
             <Text style={[styles.receiptValue, styles.amountValue]}>
-              ${formatAmount(amount)}
+              {formatCurrency(amount)}
             </Text>
           </View>
         </View>

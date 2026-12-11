@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { Result } from '@shared/domain/result';
+import { MXN, Money } from '@shared/domain/value-objects';
 import {
-  Amount,
   TransactionDraft,
   type Recipient,
 } from '@contexts/transactions/domain';
@@ -19,7 +19,7 @@ export interface TransactionFlowState {
   isProcessing: boolean;
   result: TransactionResult | null;
 
-  setAmount: (pesos: number) => Result<Amount>;
+  setAmount: (pesos: number) => Result<Money>;
   setRecipient: (name: string, accountOrPhone: string) => Result<Recipient>;
   processTransaction: () => Promise<TransactionResult>;
   reset: () => void;
@@ -31,7 +31,7 @@ export interface TransactionFlowDependencies {
   processTransactionUseCase: ProcessTransactionUseCase;
 }
 
-const initialDraft = new TransactionDraft(Amount.zero(), null);
+const initialDraft = new TransactionDraft(Money.zero(MXN), null);
 
 export const createTransactionFlowStore = ({
   setAmountUseCase,

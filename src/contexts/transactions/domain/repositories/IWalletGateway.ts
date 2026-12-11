@@ -1,15 +1,15 @@
 import type { Result } from '@shared/domain/result';
-import type { Amount } from '@contexts/transactions/domain/value-objects/Amount';
+import type { Money } from '@shared/domain/value-objects';
 
 export interface WalletDebit {
   id: string;
-  amount: Amount;
+  amount: Money;
   date: string;
   description: string;
   recipientName: string;
 }
 
 export interface IWalletGateway {
-  getBalance(): Result<Amount>;
+  getBalance(): Result<Money>;
   recordDebit(debit: WalletDebit): Result<void>;
 }

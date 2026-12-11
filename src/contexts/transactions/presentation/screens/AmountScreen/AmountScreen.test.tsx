@@ -5,11 +5,9 @@ import { AmountScreen } from './AmountScreen';
 import { useWalletBalance } from '@contexts/wallet';
 import { useTransactionFlowStore } from '@contexts/transactions/presentation/store';
 import { useInactivityTimeout } from '@contexts/transactions/presentation/hooks';
-import {
-  Amount,
-  InsufficientBalanceError,
-} from '@contexts/transactions/domain';
+import { InsufficientBalanceError } from '@contexts/transactions/domain';
 import { Result } from '@shared/domain/result';
+import { MXN, Money } from '@shared/domain/value-objects';
 import { AppStackParamList } from '@shared/presentation/navigation';
 
 jest.mock('@contexts/wallet', () => ({
@@ -39,7 +37,7 @@ describe('AmountScreen', () => {
     mockSetAmount.mockImplementation((pesos: number) =>
       pesos > 10000
         ? Result.fail(new InsufficientBalanceError())
-        : Result.ok(Amount.fromPesos(pesos).getOrThrow()),
+        : Result.ok(Money.fromPesos(pesos, MXN).getOrThrow()),
     );
     (useInactivityTimeout as jest.Mock).mockImplementation(({ onTimeout }) => {
       mockOnTimeout = onTimeout;

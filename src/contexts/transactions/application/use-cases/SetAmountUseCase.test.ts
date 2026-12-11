@@ -1,12 +1,12 @@
 import { SetAmountUseCase } from './SetAmountUseCase';
 import {
-  Amount,
   InsufficientBalanceError,
   InvalidAmountError,
   TransactionValidationService,
   type IWalletGateway,
 } from '@contexts/transactions/domain';
 import { Result } from '@shared/domain/result';
+import { MXN, Money } from '@shared/domain/value-objects';
 
 describe('SetAmountUseCase', () => {
   let walletGateway: jest.Mocked<IWalletGateway>;
@@ -16,7 +16,7 @@ describe('SetAmountUseCase', () => {
     walletGateway = {
       getBalance: jest
         .fn()
-        .mockReturnValue(Result.ok(Amount.fromPesos(500).getOrThrow())),
+        .mockReturnValue(Result.ok(Money.fromPesos(500, MXN).getOrThrow())),
       recordDebit: jest.fn(),
     };
     useCase = new SetAmountUseCase(

@@ -1,7 +1,6 @@
 import { ProcessTransactionUseCase } from './ProcessTransactionUseCase';
 import {
   AccountOrPhone,
-  Amount,
   InsufficientBalanceError,
   Recipient,
   RecipientName,
@@ -14,8 +13,10 @@ import {
   type ITransactionsRepository,
 } from '@contexts/transactions/domain';
 import { Result } from '@shared/domain/result';
+import { MXN, Money } from '@shared/domain/value-objects';
 
-const pesos = (value: number): Amount => Amount.fromPesos(value).getOrThrow();
+const pesos = (value: number): Money =>
+  Money.fromPesos(value, MXN).getOrThrow();
 
 const recipient = new Recipient(
   RecipientName.create('Juan Pérez').getOrThrow(),

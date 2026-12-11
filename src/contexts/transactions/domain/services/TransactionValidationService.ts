@@ -1,5 +1,6 @@
 import { Result } from '@shared/domain/result';
 import { DomainError } from '@shared/domain/errors';
+import type { Money } from '@shared/domain/value-objects';
 import {
   InsufficientBalanceError,
   InvalidAmountError,
@@ -7,7 +8,6 @@ import {
   type RecipientFieldErrors,
 } from '@contexts/transactions/domain/errors';
 import { AccountOrPhone } from '@contexts/transactions/domain/value-objects/AccountOrPhone';
-import { Amount } from '@contexts/transactions/domain/value-objects/Amount';
 import { Recipient } from '@contexts/transactions/domain/value-objects/Recipient';
 import { RecipientName } from '@contexts/transactions/domain/value-objects/RecipientName';
 
@@ -15,16 +15,18 @@ const fieldErrorsOf = (error?: DomainError): RecipientFieldErrors =>
   error instanceof InvalidRecipientError ? error.fields : {};
 
 export class TransactionValidationService {
-  validateAmount(amount: Amount, balance: Amount): Result<Amount> {
+  validateAmount(amount: Money, balance: Money): Result<Money> {
     if (!amount.isPositive()) {
       return Result.fail(new InvalidAmountError());
     }
 
-    if (amount.exceeds(balance)) {
-      return Result.fail(new InsufficientBalanceError());
-    }
-
-    return Result.ok(amount);
+    return amount
+      .exceeds(balance)
+      .flatMap(exceeds =>
+        exceeds
+          ? Result.fail<Money>(new InsufficientBalanceError())
+          : Result.ok(amount),
+      );
   }
 
   validateRecipient(name: string, accountOrPhone: string): Result<Recipient> {

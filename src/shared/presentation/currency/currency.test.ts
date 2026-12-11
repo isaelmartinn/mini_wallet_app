@@ -1,4 +1,5 @@
-import { formatCurrency } from './currency';
+import { formatCurrency, formatMoney } from './currency';
+import { MXN, Money } from '@shared/domain/value-objects';
 
 describe('formatCurrency', () => {
   it('should format positive amounts correctly', () => {
@@ -25,5 +26,16 @@ describe('formatCurrency', () => {
   it('should handle large amounts', () => {
     expect(formatCurrency(1000000)).toBe('$1,000,000.00');
     expect(formatCurrency(9999999.99)).toBe('$9,999,999.99');
+  });
+});
+
+describe('formatMoney', () => {
+  it('formats a Money value in MXN with the same output as formatCurrency', () => {
+    expect(formatMoney(Money.fromPesos(1234.56, MXN).getOrThrow())).toBe(
+      '$1,234.56',
+    );
+    expect(formatMoney(Money.fromPesos(-500, MXN).getOrThrow())).toBe(
+      '-$500.00',
+    );
   });
 });

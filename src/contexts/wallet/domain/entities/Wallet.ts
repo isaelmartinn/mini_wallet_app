@@ -1,4 +1,6 @@
-import type { Money } from '@contexts/wallet/domain/value-objects';
+import { Result } from '@shared/domain/result';
+import type { Money } from '@shared/domain/value-objects';
+import { InsufficientBalanceError } from '@contexts/wallet/domain/errors';
 import type { Transaction } from './Transaction';
 
 export class Wallet {
@@ -15,7 +17,13 @@ export class Wallet {
     return new Wallet(this.balance, [transaction, ...this.transactions]);
   }
 
-  debit(amount: Money): Wallet {
-    return new Wallet(this.balance.subtract(amount), this.transactions);
+  debit(amount: Money): Result<Wallet> {
+    return this.balance
+      .subtract(amount)
+      .flatMap(balance =>
+        balance.cents < 0
+          ? Result.fail<Wallet>(new InsufficientBalanceError())
+          : Result.ok(new Wallet(balance, this.transactions)),
+      );
   }
 }

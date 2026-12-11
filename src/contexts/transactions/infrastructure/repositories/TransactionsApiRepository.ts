@@ -1,11 +1,11 @@
 import { transactionsApi } from '@contexts/transactions/infrastructure/api';
 import { Result } from '@shared/domain/result';
+import type { Money } from '@shared/domain/value-objects';
 import {
   TransactionErrorType,
   TransactionFailedError,
   type ITransactionsRepository,
   type TransactionReceipt,
-  type Amount,
   type Recipient,
 } from '@contexts/transactions/domain';
 
@@ -14,7 +14,7 @@ const errorName = (error: unknown): string =>
 
 export class TransactionsApiRepository implements ITransactionsRepository {
   async sendMoney(
-    amount: Amount,
+    amount: Money,
     recipient: Recipient,
   ): Promise<Result<TransactionReceipt>> {
     try {

@@ -1,12 +1,14 @@
 import { TransactionValidationService } from './TransactionValidationService';
-import { Amount } from '@contexts/transactions/domain/value-objects/Amount';
+import { ValidationError } from '@shared/domain/errors';
+import { MXN, Money } from '@shared/domain/value-objects';
 import {
   InsufficientBalanceError,
   InvalidAmountError,
   InvalidRecipientError,
 } from '@contexts/transactions/domain/errors';
 
-const pesos = (value: number): Amount => Amount.fromPesos(value).getOrThrow();
+const pesos = (value: number): Money =>
+  Money.fromPesos(value, MXN).getOrThrow();
 
 const fieldsOf = (error: unknown) => {
   expect(error).toBeInstanceOf(InvalidRecipientError);
@@ -35,6 +37,14 @@ describe('TransactionValidationService', () => {
       const result = service.validateAmount(pesos(-50), pesos(500));
 
       expect(result.error).toBeInstanceOf(InvalidAmountError);
+    });
+
+    it('rejects an amount in a different currency than the balance', () => {
+      const usdBalance = { cents: 50000, currency: 'USD' } as unknown as Money;
+
+      const result = service.validateAmount(pesos(100), usdBalance);
+
+      expect(result.error).toBeInstanceOf(ValidationError);
     });
 
     it('rejects an amount above the balance', () => {

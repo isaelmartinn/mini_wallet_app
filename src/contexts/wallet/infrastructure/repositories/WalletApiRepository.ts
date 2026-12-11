@@ -3,8 +3,8 @@ import {
   type WalletTransactionDto,
 } from '@contexts/wallet/infrastructure/api';
 import { Result } from '@shared/domain/result';
+import { MXN, Money } from '@shared/domain/value-objects';
 import {
-  Money,
   Transaction,
   Wallet,
   WalletConnectionError,
@@ -35,7 +35,7 @@ export class WalletApiRepository implements IWalletRepository {
         return Result.fail(new WalletDataUnavailableError(response.error));
       }
 
-      return Money.fromPesos(response.balance).flatMap(balance =>
+      return Money.fromCents(response.balanceInCents, MXN).flatMap(balance =>
         Result.ok(
           new Wallet(balance, response.transactions.map(toTransaction)),
         ),

@@ -1,6 +1,6 @@
 import { Result } from '@shared/domain/result';
+import { MXN, Money } from '@shared/domain/value-objects';
 import {
-  Money,
   Transaction,
   type IWalletStateRepository,
 } from '@contexts/wallet/domain';
@@ -23,20 +23,23 @@ export class RecordDebitUseCase {
     description,
     recipient,
   }: RecordDebitInput): Result<void> {
-    return Money.fromPesos(amount).map(money => {
-      const transaction = new Transaction(
-        id,
-        amount,
-        date,
-        description,
-        'out',
-        'completed',
-        recipient,
-      );
+    return Money.fromPesos(amount, MXN).flatMap(money =>
+      this.walletState
+        .getWallet()
+        .debit(money)
+        .map(wallet => {
+          const transaction = new Transaction(
+            id,
+            amount,
+            date,
+            description,
+            'out',
+            'completed',
+            recipient,
+          );
 
-      this.walletState.saveWallet(
-        this.walletState.getWallet().debit(money).addTransaction(transaction),
-      );
-    });
+          this.walletState.saveWallet(wallet.addTransaction(transaction));
+        }),
+    );
   }
 }

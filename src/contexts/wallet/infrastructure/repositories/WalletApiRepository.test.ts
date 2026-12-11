@@ -1,4 +1,5 @@
 import { walletApi } from '@contexts/wallet/infrastructure/api';
+import { ValidationError } from '@shared/domain/errors';
 import { WalletApiRepository } from './WalletApiRepository';
 import {
   Transaction,
@@ -31,7 +32,7 @@ describe('WalletApiRepository', () => {
   it('maps the api response to a wallet entity', async () => {
     getWalletData.mockResolvedValue({
       success: true,
-      balance: 5835.01,
+      balanceInCents: 583501,
       transactions: [apiTransaction],
     });
 
@@ -55,7 +56,7 @@ describe('WalletApiRepository', () => {
   it('passes the user id to the api', async () => {
     getWalletData.mockResolvedValue({
       success: true,
-      balance: 0,
+      balanceInCents: 0,
       transactions: [],
     });
 
@@ -67,7 +68,7 @@ describe('WalletApiRepository', () => {
   it('maps an unsuccessful api response to WalletDataUnavailableError with the api message', async () => {
     getWalletData.mockResolvedValue({
       success: false,
-      balance: 0,
+      balanceInCents: 0,
       transactions: [],
       error: 'API Error',
     });
@@ -77,6 +78,19 @@ describe('WalletApiRepository', () => {
     expect(result.isFail()).toBe(true);
     expect(result.error).toBeInstanceOf(WalletDataUnavailableError);
     expect(result.error?.message).toBe('API Error');
+  });
+
+  it('maps a non-integer balance in cents to a ValidationError without throwing', async () => {
+    getWalletData.mockResolvedValue({
+      success: true,
+      balanceInCents: 10.5,
+      transactions: [],
+    });
+
+    const result = await repository.getWallet('1');
+
+    expect(result.isFail()).toBe(true);
+    expect(result.error).toBeInstanceOf(ValidationError);
   });
 
   it('maps a thrown error to WalletConnectionError', async () => {

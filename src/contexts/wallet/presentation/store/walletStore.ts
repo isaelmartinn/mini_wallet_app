@@ -6,8 +6,8 @@ import {
   type GetWalletDataUseCase,
   type RefreshWalletDataUseCase,
 } from '@contexts/wallet/application';
+import { MXN, Money } from '@shared/domain/value-objects';
 import {
-  Money,
   Transaction,
   Wallet,
   type IWalletStateRepository,
@@ -40,7 +40,7 @@ export interface WalletStoreDependencies {
   getCurrentUserUseCase: GetCurrentUserUseCase;
 }
 
-const EMPTY_WALLET = new Wallet(Money.zero());
+const EMPTY_WALLET = new Wallet(Money.zero(MXN));
 
 const walletState = (wallet: Wallet) => ({
   wallet,
@@ -101,9 +101,10 @@ export const createWalletStore = ({
     },
 
     updateBalance: amount => {
-      Money.fromPesos(amount).onSuccess(money =>
-        set(state => walletState(state.wallet.debit(money))),
-      );
+      Money.fromPesos(amount, MXN)
+        .flatMap(money => get().wallet.debit(money))
+        .onSuccess(wallet => set(walletState(wallet)))
+        .onFail(error => set({ error: error.message }));
     },
 
     clearError: () => {

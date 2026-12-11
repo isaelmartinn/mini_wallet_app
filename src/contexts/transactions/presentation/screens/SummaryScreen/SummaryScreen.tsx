@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, SafeAreaView, ScrollView } from 'react-native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { Button } from '@shared/presentation/components';
-import { formatAmount } from '@shared/presentation/currency';
+import { formatMoney } from '@shared/presentation/currency';
 import { AppStackParamList } from '@shared/presentation/navigation';
 import { useTransactionFlowStore } from '@contexts/transactions/presentation/store';
 import { styles } from './SummaryScreen.styles';
@@ -19,9 +19,7 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({ navigation }) => {
     navigation.navigate('Result');
   };
 
-  const amount = draft.amount.toPesos();
-  const fee = draft.fee.toPesos();
-  const total = amount + fee;
+  const total = draft.amount.add(draft.fee);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -56,11 +54,11 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({ navigation }) => {
             <Text style={styles.sectionTitle}>Detalles del pago</Text>
             <View style={styles.row}>
               <Text style={styles.label}>Monto</Text>
-              <Text style={styles.value}>${formatAmount(amount)}</Text>
+              <Text style={styles.value}>{formatMoney(draft.amount)}</Text>
             </View>
             <View style={styles.row}>
               <Text style={styles.label}>Comisión</Text>
-              <Text style={styles.value}>${formatAmount(fee)}</Text>
+              <Text style={styles.value}>{formatMoney(draft.fee)}</Text>
             </View>
           </View>
 
@@ -68,7 +66,9 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({ navigation }) => {
 
           <View style={styles.totalSection}>
             <Text style={styles.totalLabel}>Total a enviar</Text>
-            <Text style={styles.totalAmount}>${formatAmount(total)}</Text>
+            <Text style={styles.totalAmount}>
+              {total.value ? formatMoney(total.value) : null}
+            </Text>
           </View>
         </View>
       </ScrollView>

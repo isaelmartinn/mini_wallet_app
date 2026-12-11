@@ -2,11 +2,8 @@ import {
   RecordDebitUseCase,
   type RecordDebitInput,
 } from './RecordDebitUseCase';
-import {
-  Money,
-  Wallet,
-  type IWalletStateRepository,
-} from '@contexts/wallet/domain';
+import { MXN, Money } from '@shared/domain/value-objects';
+import { Wallet, type IWalletStateRepository } from '@contexts/wallet/domain';
 
 const input: RecordDebitInput = {
   id: 'TXN-1',
@@ -23,7 +20,7 @@ describe('RecordDebitUseCase', () => {
     walletState = {
       getWallet: jest
         .fn()
-        .mockReturnValue(new Wallet(Money.fromPesos(1000).getOrThrow())),
+        .mockReturnValue(new Wallet(Money.fromPesos(1000, MXN).getOrThrow())),
       saveWallet: jest.fn(),
     };
   });

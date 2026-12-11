@@ -2,7 +2,6 @@ import {
   MOCK_USERS,
   DEFAULT_BALANCE_IN_CENTS,
 } from '@shared/infrastructure/mock';
-import { Money } from '@contexts/wallet/domain';
 
 export interface WalletTransactionDto {
   id: string;
@@ -16,7 +15,7 @@ export interface WalletTransactionDto {
 
 interface WalletDataResponse {
   success: boolean;
-  balance: number;
+  balanceInCents: number;
   transactions: WalletTransactionDto[];
   error?: string;
 }
@@ -134,7 +133,7 @@ export const walletApi = {
     if (!isSuccessfulRequest()) {
       return {
         success: false,
-        balance: 0,
+        balanceInCents: 0,
         transactions: [],
         error: 'Error al cargar los datos de la wallet. Intenta de nuevo.',
       };
@@ -146,13 +145,9 @@ export const walletApi = {
       ? mockUser.balanceInCents
       : DEFAULT_BALANCE_IN_CENTS;
 
-    const balanceInPesos = Money.fromCents(balanceInCents)
-      .getOrThrow()
-      .toPesos();
-
     return {
       success: true,
-      balance: balanceInPesos,
+      balanceInCents,
       transactions: MOCK_TRANSACTIONS,
     };
   },

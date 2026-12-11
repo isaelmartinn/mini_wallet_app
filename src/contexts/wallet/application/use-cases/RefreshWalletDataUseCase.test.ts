@@ -1,6 +1,6 @@
 import { RefreshWalletDataUseCase } from './RefreshWalletDataUseCase';
+import { MXN, Money } from '@shared/domain/value-objects';
 import {
-  Money,
   Wallet,
   WalletConnectionError,
   type IWalletRepository,
@@ -19,7 +19,7 @@ describe('RefreshWalletDataUseCase', () => {
   });
 
   it('returns the refreshed wallet from the repository', async () => {
-    const wallet = new Wallet(Money.fromPesos(6000).getOrThrow());
+    const wallet = new Wallet(Money.fromPesos(6000, MXN).getOrThrow());
     repository.getWallet.mockResolvedValue(Result.ok(wallet));
 
     const result = await useCase.execute('1');

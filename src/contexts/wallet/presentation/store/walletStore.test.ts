@@ -1,12 +1,12 @@
 import { createWalletStore } from './walletStore';
-import { GetCurrentUserUseCase } from '@contexts/authentication/application';
+import { GetCurrentUserUseCase } from '@contexts/authentication';
 import { User } from '@contexts/authentication/domain';
 import {
   GetWalletDataUseCase,
   RefreshWalletDataUseCase,
 } from '@contexts/wallet/application';
+import { MXN, Money } from '@shared/domain/value-objects';
 import {
-  Money,
   Transaction,
   Wallet,
   WalletConnectionError,
@@ -28,7 +28,7 @@ const transaction = (id: string): Transaction =>
   );
 
 const walletWith = (pesos: number, transactions: Transaction[] = []): Wallet =>
-  new Wallet(Money.fromPesos(pesos).getOrThrow(), transactions);
+  new Wallet(Money.fromPesos(pesos, MXN).getOrThrow(), transactions);
 
 type WalletStoreApi = ReturnType<typeof createWalletStore>;
 
@@ -192,6 +192,18 @@ describe('walletStore', () => {
       store.getState().updateBalance(100);
 
       expect(store.getState().balance).toBe(5735.01);
+    });
+
+    it('keeps the balance and sets the error when the amount exceeds it', () => {
+      const store = buildStore();
+      seedWallet(store, walletWith(100));
+
+      store.getState().updateBalance(500);
+
+      expect(store.getState().balance).toBe(100);
+      expect(store.getState().error).toBe(
+        'El monto supera el saldo disponible',
+      );
     });
   });
 

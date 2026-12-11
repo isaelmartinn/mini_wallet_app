@@ -2,18 +2,18 @@ import { TransactionsApiRepository } from './TransactionsApiRepository';
 import { transactionsApi } from '@contexts/transactions/infrastructure/api';
 import {
   AccountOrPhone,
-  Amount,
   Recipient,
   RecipientName,
   TransactionErrorType,
   TransactionFailedError,
 } from '@contexts/transactions/domain';
+import { MXN, Money } from '@shared/domain/value-objects';
 
 jest.mock('@contexts/transactions/infrastructure/api');
 
 const sendMoney = transactionsApi.sendMoney as jest.Mock;
 
-const amount = Amount.fromPesos(100).getOrThrow();
+const amount = Money.fromPesos(100, MXN).getOrThrow();
 const recipient = new Recipient(
   RecipientName.create('Juan Pérez').getOrThrow(),
   AccountOrPhone.create('1234567890').getOrThrow(),

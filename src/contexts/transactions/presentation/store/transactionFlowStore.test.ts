@@ -5,7 +5,6 @@ import {
   SetRecipientUseCase,
 } from '@contexts/transactions/application';
 import {
-  Amount,
   TransactionErrorType,
   TransactionFailedError,
   TransactionValidationService,
@@ -13,6 +12,7 @@ import {
   type ITransactionsRepository,
 } from '@contexts/transactions/domain';
 import { Result } from '@shared/domain/result';
+import { MXN, Money } from '@shared/domain/value-objects';
 
 describe('transactionFlowStore', () => {
   let repository: jest.Mocked<ITransactionsRepository>;
@@ -42,7 +42,7 @@ describe('transactionFlowStore', () => {
     walletGateway = {
       getBalance: jest
         .fn()
-        .mockReturnValue(Result.ok(Amount.fromPesos(1000).getOrThrow())),
+        .mockReturnValue(Result.ok(Money.fromPesos(1000, MXN).getOrThrow())),
       recordDebit: jest.fn().mockReturnValue(Result.ok(undefined)),
     };
   });
@@ -65,7 +65,7 @@ describe('transactionFlowStore', () => {
 
   it('keeps the draft unchanged when the amount exceeds the balance', () => {
     walletGateway.getBalance.mockReturnValue(
-      Result.ok(Amount.fromPesos(100).getOrThrow()),
+      Result.ok(Money.fromPesos(100, MXN).getOrThrow()),
     );
     const store = buildStore();
 

@@ -1,14 +1,14 @@
-import { Amount } from '@contexts/transactions/domain/value-objects/Amount';
+import { MXN, Money } from '@shared/domain/value-objects';
 import type { Recipient } from '@contexts/transactions/domain/value-objects/Recipient';
 
 export class TransactionDraft {
   constructor(
-    readonly amount: Amount,
+    readonly amount: Money,
     readonly recipient: Recipient | null,
-    readonly fee: Amount = Amount.zero(),
+    readonly fee: Money = Money.zero(MXN),
   ) {}
 
-  withAmount(amount: Amount): TransactionDraft {
+  withAmount(amount: Money): TransactionDraft {
     return new TransactionDraft(amount, this.recipient, this.fee);
   }
 
