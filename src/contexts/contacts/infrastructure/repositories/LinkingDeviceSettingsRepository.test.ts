@@ -58,6 +58,22 @@ describe('LinkingDeviceSettingsRepository', () => {
       expect(result.isOk()).toBe(true);
     });
 
+    it('should not retry Linking.openSettings on Android when it fails', async () => {
+      Platform.OS = 'android';
+      const error = new Error('Failed to open settings');
+      (Linking.openSettings as jest.Mock).mockRejectedValue(error);
+
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+
+      const result = await repository.openSettings();
+
+      expect(Linking.openSettings).toHaveBeenCalledTimes(1);
+      expect(result.isFail()).toBe(true);
+      expect(result.error).toBeInstanceOf(DeviceSettingsUnavailableError);
+
+      consoleErrorSpy.mockRestore();
+    });
+
     it('should handle errors gracefully with fallback', async () => {
       Platform.OS = 'ios';
       const error = new Error('Failed to open settings');
@@ -70,7 +86,8 @@ describe('LinkingDeviceSettingsRepository', () => {
 
       expect(result.isOk()).toBe(true);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
-        'Error opening device settings:',
+        '[contacts] openSettings failed',
+        'ios',
         error,
       );
       expect(Linking.openSettings).toHaveBeenCalledTimes(1);
@@ -90,7 +107,12 @@ describe('LinkingDeviceSettingsRepository', () => {
 
       expect(result.isFail()).toBe(true);
       expect(result.error).toBeInstanceOf(DeviceSettingsUnavailableError);
-      expect(consoleErrorSpy).toHaveBeenCalledTimes(2);
+      expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        '[contacts] openSettings failed',
+        'ios',
+        error,
+      );
 
       consoleErrorSpy.mockRestore();
     });

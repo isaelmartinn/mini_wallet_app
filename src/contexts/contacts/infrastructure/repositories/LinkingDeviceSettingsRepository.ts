@@ -36,13 +36,16 @@ export class LinkingDeviceSettingsRepository
       console.warn('openSettings is not supported on this platform');
       return Result.fail(new DeviceSettingsUnavailableError());
     } catch (error) {
-      console.error('Error opening device settings:', error);
+      console.error('[contacts] openSettings failed', Platform.OS, error);
+
+      if (Platform.OS === 'android') {
+        return Result.fail(new DeviceSettingsUnavailableError());
+      }
 
       try {
         await Linking.openSettings();
         return Result.ok<void>(undefined);
-      } catch (fallbackError) {
-        console.error('Error opening device settings:', fallbackError);
+      } catch {
         return Result.fail(new DeviceSettingsUnavailableError());
       }
     }
