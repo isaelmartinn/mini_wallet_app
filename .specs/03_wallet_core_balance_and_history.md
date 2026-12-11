@@ -1,5 +1,7 @@
 # Plan 03: Wallet Core (Balance & History)
 
+Status: Historical. Kept as a record of past work. Do not implement.
+
 This plan covers the main dashboard where users see their financial status.
 
 ## Context & Objectives

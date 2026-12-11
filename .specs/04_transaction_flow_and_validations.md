@@ -1,5 +1,7 @@
 # Plan 04: Transaction Flow & Validations
 
+Status: Historical. Kept as a record of past work. Do not implement.
+
 This plan implements the core business logic of sending money.
 
 ## Context & Objectives

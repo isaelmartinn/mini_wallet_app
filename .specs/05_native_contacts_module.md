@@ -1,5 +1,7 @@
 # Plan 05: Native Contacts Module (Bonus)
 
+Status: Historical. Kept as a record of past work. Do not implement.
+
 This plan covers the integration with native device APIs.
 
 ## Context & Objectives

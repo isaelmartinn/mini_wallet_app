@@ -1,5 +1,7 @@
 # Current State Analysis (Mini Wallet App)
 
+Status: Historical. Kept as a record of past work. Do not implement.
+
 This is a shared reference for the hexagonal/DDD migration plans.
 
 ## Current source tree (high-level)
