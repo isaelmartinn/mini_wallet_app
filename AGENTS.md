@@ -8,6 +8,12 @@ Mini Wallet App is a React Native 0.76 app written in TypeScript. It is migratin
 - Migration status: the phase plans in `.specs/hexagonal-ddd/`.
 - Project rules: `.devin/rules/*.md`. They are always on. Read the relevant file before changing code in its area.
 
+## Specs
+
+- `.specs/` contains task specs to implement, not reference documentation. Implement a spec with the `implement-spec` skill.
+- Do not use a spec as a source for API or architecture. The code and `docs/adr/` are the references.
+- When a spec is completed, update its `Status:` line.
+
 ## Commands
 
 - Lint: `yarn lint`

@@ -42,8 +42,7 @@ Source of truth: `docs/adr/0001-hexagonal-ddd-architecture.md` and `.specs/hexag
 - Do not add a DI library.
 - Adding a context means adding its provider and registering it in `container.ts`.
 
-## Migration
+## Post-migration
 
-- Do not break app behavior. Each change must keep `yarn lint` and `yarn test` passing.
-- Temporary re-export shims and wrapper hooks (for example `src/hooks/useContacts`) are allowed only while the migration is in progress. Remove them when all imports are redirected.
-- Legacy folders are removed only in the final cleanup phase, after no imports reference them.
+- No re-export shims or wrapper hooks. Imports point directly to the new paths.
+- Legacy folders (`src/features/`, `src/store/`, `src/api/`, `src/services/`, `src/hooks/`) are removed and must not be recreated.

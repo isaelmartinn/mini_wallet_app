@@ -13,6 +13,7 @@ trigger: always_on
 - Do not use `any`. Use specific types, interfaces or `unknown` when the type is truly unknown.
 - Type props, state and function return values explicitly.
 - Prefer interfaces for object shapes and union types for finite states.
+- Functions and hooks that take more than one parameter receive a single options object, typed with an interface. Do not use positional parameters.
 
 ## Imports
 - Do not use relative imports that go up a directory (`../..`). Use the configured aliases: `@contexts/*`, `@shared/*`, `@core/*`.
