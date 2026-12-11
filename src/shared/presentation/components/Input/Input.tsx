@@ -43,6 +43,7 @@ export const Input: React.FC<InputProps> = ({
         />
         {rightIcon && (
           <TouchableOpacity
+            testID="input-right-icon"
             style={styles.rightIcon}
             onPress={onRightIconPress}
             disabled={!onRightIconPress}>
@@ -50,7 +51,11 @@ export const Input: React.FC<InputProps> = ({
           </TouchableOpacity>
         )}
       </View>
-      {hasError && <Text style={styles.errorText}>{error}</Text>}
+      {hasError && (
+        <Text testID="input-error" style={styles.errorText}>
+          {error}
+        </Text>
+      )}
     </View>
   );
 };

@@ -11,13 +11,13 @@ describe('Input', () => {
     });
 
     it('should render the error message when provided', () => {
-      const { getByText } = render(<Input error="Campo requerido" />);
-      expect(getByText('Campo requerido')).toBeTruthy();
+      const { getByTestId } = render(<Input error="Campo requerido" />);
+      expect(getByTestId('input-error').props.children).toBe('Campo requerido');
     });
 
     it('should not render an error message when none is provided', () => {
-      const { queryByText } = render(<Input label="Monto" />);
-      expect(queryByText('Campo requerido')).toBeNull();
+      const { queryByTestId } = render(<Input label="Monto" />);
+      expect(queryByTestId('input-error')).toBeNull();
     });
 
     it('should render left and right icons', () => {
@@ -43,21 +43,29 @@ describe('Input', () => {
 
     it('should call onRightIconPress when the right icon is pressed', () => {
       const onRightIconPress = jest.fn();
-      const { getByText } = render(
+      const { getByTestId, getByText } = render(
         <Input
           rightIcon={<Text>eye</Text>}
           onRightIconPress={onRightIconPress}
         />,
       );
 
+      expect(
+        getByTestId('input-right-icon').props.accessibilityState.disabled,
+      ).toBe(false);
       fireEvent.press(getByText('eye'));
 
       expect(onRightIconPress).toHaveBeenCalledTimes(1);
     });
 
-    it('should not fail when the right icon is pressed without a handler', () => {
-      const { getByText } = render(<Input rightIcon={<Text>eye</Text>} />);
+    it('should disable the right icon and not fail when pressed without a handler', () => {
+      const { getByTestId, getByText } = render(
+        <Input rightIcon={<Text>eye</Text>} />,
+      );
 
+      expect(
+        getByTestId('input-right-icon').props.accessibilityState.disabled,
+      ).toBe(true);
       expect(() => fireEvent.press(getByText('eye'))).not.toThrow();
     });
   });
