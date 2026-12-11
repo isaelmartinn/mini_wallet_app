@@ -1,5 +1,7 @@
 # Plan de Implementación: Timeout en AmountScreen
 
+Status: Historical. Kept as a record of past work. Do not implement.
+
 ## 📋 Metadata
 - **Feature**: Transaction Timeout
 - **Screen**: `AmountScreen.tsx`

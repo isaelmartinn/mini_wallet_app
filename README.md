@@ -19,18 +19,20 @@ This project uses **Yarn** as the package manager.
 
 ```
 src/
-  api/          # Mock services and API calls
+  App.tsx       # Entry point
   assets/       # Images, fonts, and static resources
-  components/   # Reusable UI components (Atom/Molecule)
-  features/     # Module-specific logic and screens
-    auth/       # Authentication screens
-    wallet/     # Wallet screens
-    transactions/ # Transaction screens
-  hooks/        # Global custom hooks
-  navigation/   # Navigators and route definitions
-  store/        # Zustand stores
-  theme/        # Colors, spacing, typography
-  utils/        # Helpers, constants, validations
+  contexts/     # Bounded contexts (hexagonal + DDD)
+    authentication/
+    contacts/
+    transactions/
+    wallet/
+  shared/       # Code shared across contexts
+    domain/         # Result, shared domain errors
+    infrastructure/ # Shared mock data
+    presentation/   # Components, theme, currency, navigation types
+  core/         # Composition root
+    di/             # Providers and the DI container
+    navigation/     # Navigators
 ```
 
 ## Getting Started
@@ -94,42 +96,98 @@ yarn format
 yarn format:check
 ```
 
+<<<<<<< HEAD
+=======
+## Features
+
+### ✅ Plan 02: Authentication & Session (Completed)
+
+- **Login Screen**: Modern UI with email/phone validation
+- **Session Persistence**: AsyncStorage integration via Zustand persist
+- **Navigation Guard**: Conditional rendering (AuthStack vs AppStack)
+- **Mock Authentication**: Simulated API with validation
+- **Error Handling**: Inline validation feedback
+- **Logout Functionality**: Clear session and redirect
+
+### ✅ Plan 03: Wallet Core - Balance & History (Completed)
+
+- **Balance Card**: Apple Wallet-style display with MXN formatting
+- **Transaction List**: FlatList with pull-to-refresh and virtualización
+- **Transaction Items**: Visual icons, relative dates, status badges
+- **State Management**: walletStore with Zustand (loading, error, empty states)
+- **Mock API**: Realistic network simulation with 10 diverse transactions
+- **Custom Hook**: `useWallet` for clean UI/logic separation
+- **Tests**: Unit tests live next to each module
+- **Performance**: Optimized with FlatList, prevented duplicate calls
+
+**Quick Start**: `./scripts/verify-wallet.sh`
+
+### ✅ Infrastructure
+
+- TypeScript strict mode (no `any` allowed)
+- Path aliases (`@contexts/`, `@shared/`, `@core/`) configured in Babel and TypeScript
+- Feature-based architecture
+- Centralized theme system
+- Reusable components (Input, Button, BalanceCard, TransactionItem, TransactionList)
+- Development rules documented in `AGENTS.md` and `.devin/rules/`
+- Automated testing with Jest & React Native Testing Library
+
+### ✅ Plan 05: Native Contacts Module (Completed)
+
+- **Custom Native Module**: Legacy Bridge implementation for iOS & Android
+- **Contact Picker**: Modal with search, FlatList optimization, avatar initials
+- **Permission Handling**: Runtime permission requests with graceful fallback
+- **Service Layer**: `ContactsService` abstraction over NativeModules
+- **Custom Hook**: `useContacts` for state management (contacts, loading, error, permissions)
+- **Fallback Support**: Manual input always available if permission denied
+- **Performance**: Limited to 100 contacts, local search, deduplication
+- **Tests**: Unit tests for service and hook with mocked NativeModules
+- **Documentation**: Complete setup guide in `NATIVE_MODULE_SETUP.md`
+
+**⚠️ iOS Setup Required**: See `NATIVE_MODULE_SETUP.md` for Xcode configuration
+
+### 🚧 Upcoming Features
+
+- Plan 04: Transaction Flow & Validations (In Progress)
+
+>>>>>>> 539c6f1 (docs(rules): replace .ai rules with devin rules and testing rule)
 ## Development
 
 ### Architecture
 
-The app follows a **feature-based architecture** where each domain is self-contained:
+The app follows **hexagonal architecture** with **Domain-Driven Design**. Each bounded context lives in `src/contexts/<context>/` and has four layers:
 
 ```
-features/
-  auth/
-    screens/      # LoginScreen
-    hooks/        # useLogin
-  wallet/
-    screens/      # HomeScreen
-  transactions/
-    screens/      # (upcoming)
+contexts/<context>/
+  domain/          # Entities, value objects, domain errors, repository ports
+  application/     # Use cases: orchestrate domain objects and call ports
+  infrastructure/  # Adapters that implement ports (mock APIs, native modules, storage)
+  presentation/    # Screens, components, hooks and Zustand stores
 ```
+
+Dependencies point inward: `presentation` and `infrastructure` depend on `application`, which depends on `domain`. Shared code lives in `shared/`, and dependency wiring lives only in `core/di/`.
+
+The contexts are `authentication`, `contacts`, `wallet` and `transactions`. See [ADR 0001](docs/adr/0001-hexagonal-ddd-architecture.md) and [ADR 0002](docs/adr/0002-use-case-input-and-output-contract.md) for the decisions behind this structure.
 
 **Benefits**:
-- Scalability: Features grow independently
-- Maintainability: Changes are localized
-- Clarity: Structure reflects business domains
+- Scalability: Contexts grow independently
+- Testability: Business rules are tested without rendering components
+- Replaceability: Adapters can change without touching use cases
 
 ### Development Rules
 
-All code must follow the rules in `.ai/rules.md`:
+All code must follow the rules in `AGENTS.md` and `.devin/rules/`:
 - ❌ No `any` types
 - ❌ No inline styles
 - ❌ No relative paths
-- ✅ Use `@/` aliases
+- ✅ Use `@contexts/`, `@shared/` and `@core/` aliases
 - ✅ StyleSheet.create() in `.styles.ts` files
 - ✅ Validations in services/hooks, not just UI
 - ✅ Props typed with interfaces
 
 ### Theme
 
-Centralized in `src/theme/Theme.ts`:
+Centralized in `src/shared/presentation/theme/Theme.ts`:
 - **Colors**: primary, secondary, success, error, backgrounds, text
 - **Spacing**: xs (4) → xxl (48)
 - **Typography**: h1-h4, body, caption, button

@@ -1,5 +1,7 @@
 # Archivos con Problemas de ESLint
 
+Status: Historical. Kept as a record of past work. Do not implement.
+
 **Total:** 22 problemas (21 errores, 1 warning)
 
 ---

@@ -1,5 +1,7 @@
 # Refactoring: Component Extraction
 
+Status: Historical. Kept as a record of past work. Do not implement.
+
 ## Context
 
 During code review, a pattern of `render*` functions returning JSX was identified that could be extracted as independent components, following the same pattern applied in `ContactPicker`.
@@ -25,6 +27,7 @@ During code review, a pattern of `render*` functions returning JSX was identifie
 **Inline components found:**
 
 #### a) `EmptyState` (lines 17-23)
+
 ```tsx
 const EmptyState: React.FC = () => (
   <View style={styles.emptyContainer}>
@@ -36,11 +39,13 @@ const EmptyState: React.FC = () => (
 ```
 
 **Suggested action:**
+
 - ✅ **Already a separate component** within the same file
 - ⚠️ **Could be improved:** Move it to its own folder following the pattern
 - Proposed location: `src/features/wallet/screens/HomeScreen/components/TransactionList/components/EmptyState/`
 
 #### b) `ErrorState` (lines 25-32)
+
 ```tsx
 const ErrorState: React.FC<{ onRetry: () => void }> = ({ onRetry }) => (
   <View style={styles.errorContainer}>
@@ -53,6 +58,7 @@ const ErrorState: React.FC<{ onRetry: () => void }> = ({ onRetry }) => (
 ```
 
 **Suggested action:**
+
 - ✅ **Already a separate component** within the same file
 - ⚠️ **Could be improved:** Move it to its own folder following the pattern
 - Proposed location: `src/features/wallet/screens/HomeScreen/components/TransactionList/components/ErrorState/`
@@ -64,6 +70,7 @@ const ErrorState: React.FC<{ onRetry: () => void }> = ({ onRetry }) => (
 **File:** `src/features/transactions/screens/ResultScreen/ResultScreen.tsx`
 
 **Function found (lines 128-139):**
+
 ```tsx
 const getErrorIcon = (): JSX.Element => {
   switch (result.errorType) {
@@ -80,6 +87,7 @@ const getErrorIcon = (): JSX.Element => {
 ```
 
 **Suggested action:**
+
 - ⚠️ **DO NOT extract as separate component**
 - **Reason:** It's a simple helper function that returns icons based on error type
 - **Alternative:** Could be a helper/utility if reused elsewhere
@@ -92,6 +100,7 @@ const getErrorIcon = (): JSX.Element => {
 **File:** `src/features/transactions/screens/ResultScreen/ResultScreen.tsx`
 
 #### a) Success State (lines 84-125)
+
 ```tsx
 if (result.success) {
   return (
@@ -109,12 +118,14 @@ if (result.success) {
 ```
 
 **Suggested action:**
+
 - ✅ **Extract as component**
 - Name: `TransactionSuccess`
 - Location: `src/features/transactions/screens/ResultScreen/components/TransactionSuccess/`
 - Props: `{ transactionId: string; recipientName: string; amount: number; onGoHome: () => void; onNewTransaction: () => void }`
 
 #### b) Error State (lines 145-169)
+
 ```tsx
 return (
   <SafeAreaView style={styles.container}>
@@ -128,6 +139,7 @@ return (
 ```
 
 **Suggested action:**
+
 - ✅ **Extract as component**
 - Name: `TransactionError`
 - Location: `src/features/transactions/screens/ResultScreen/components/TransactionError/`
@@ -140,6 +152,7 @@ return (
 **File:** `src/components/ContactPicker/ContactPicker.tsx`
 
 **Function found (lines 94-132):**
+
 ```tsx
 const renderEmptyState = (): React.ReactElement => {
   if (isLoading) {
@@ -182,6 +195,7 @@ const renderEmptyState = (): React.ReactElement => {
 ```
 
 **Suggested action:**
+
 - ⚠️ **DO NOT extract completely**
 - **Reason:** It's a conditional logic function that orchestrates different states
 - **Alternative:** Extract individual states:
@@ -196,6 +210,7 @@ const renderEmptyState = (): React.ReactElement => {
 **File:** `src/features/transactions/screens/RecipientScreen/RecipientScreen.tsx`
 
 **Inline code (lines 118-127):**
+
 ```tsx
 {isContactsAvailable && (
   <TouchableOpacity
@@ -210,6 +225,7 @@ const renderEmptyState = (): React.ReactElement => {
 ```
 
 **Suggested action:**
+
 - ⚠️ **DO NOT extract**
 - **Reason:** Too simple (single button with text)
 - **Alternative:** If reused, use `Button` component with custom variant
@@ -219,6 +235,7 @@ const renderEmptyState = (): React.ReactElement => {
 ## Summary of Recommended Actions
 
 ### High Priority (Extract)
+
 1. ✅ `ResultScreen` → `TransactionSuccess` component
 2. ✅ `ResultScreen` → `TransactionError` component
 3. ✅ `ContactPicker` → `LoadingState` component
@@ -226,10 +243,12 @@ const renderEmptyState = (): React.ReactElement => {
 5. ✅ `ContactPicker` → `NoContactsState` component
 
 ### Medium Priority (Improve existing structure)
+
 6. ⚠️ `TransactionList` → Move `EmptyState` to separate folder
 7. ⚠️ `TransactionList` → Move `ErrorState` to separate folder
 
 ### Low Priority (Keep as is)
+
 8. ❌ `ResultScreen.getErrorIcon` → Keep as helper function
 9. ❌ `RecipientScreen` contacts button → Too simple
 
@@ -277,6 +296,7 @@ src/
 ## Criteria for Component Extraction
 
 ### ✅ Extract when:
+
 1. JSX code has more than 15-20 lines
 2. Has its own presentation logic
 3. Could be reusable in the future
@@ -284,6 +304,7 @@ src/
 5. Has multiple elements and its own styles
 
 ### ❌ DO NOT extract when:
+
 1. It's a simple element (< 10 lines)
 2. It's only conditional logic without complex JSX
 3. It's tightly coupled to the parent component

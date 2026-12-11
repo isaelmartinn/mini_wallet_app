@@ -1,5 +1,7 @@
 # Plan 02: Authentication & Session
 
+Status: Historical. Kept as a record of past work. Do not implement.
+
 This plan focuses on the user entry point and session persistence logic.
 
 ## Context & Objectives
