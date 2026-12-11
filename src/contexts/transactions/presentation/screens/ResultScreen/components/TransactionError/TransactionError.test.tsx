@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import { TransactionError } from './TransactionError';
-import { TransactionErrorType } from '@contexts/transactions/domain';
+import { TransactionErrorType } from '@contexts/transactions/domain/errors/TransactionFailedError/TransactionFailedError';
 
 describe('TransactionError', () => {
   const mockProps = {

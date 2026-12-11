@@ -42,5 +42,106 @@ module.exports = {
         'jest/globals': true,
       },
     },
+    {
+      files: ['src/contexts/authentication/**/*.{ts,tsx}'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                group: [
+                  '@contexts/contacts/**',
+                  '@contexts/transactions/**',
+                  '@contexts/wallet/**',
+                ],
+                message:
+                  'Import other contexts through their root (@contexts/<name>), not their internal files.',
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      files: ['src/contexts/contacts/**/*.{ts,tsx}'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                group: [
+                  '@contexts/authentication/**',
+                  '@contexts/transactions/**',
+                  '@contexts/wallet/**',
+                ],
+                message:
+                  'Import other contexts through their root (@contexts/<name>), not their internal files.',
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      files: ['src/contexts/transactions/**/*.{ts,tsx}'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                group: [
+                  '@contexts/authentication/**',
+                  '@contexts/contacts/**',
+                  '@contexts/wallet/**',
+                ],
+                message:
+                  'Import other contexts through their root (@contexts/<name>), not their internal files.',
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      files: ['src/contexts/wallet/**/*.{ts,tsx}'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                group: [
+                  '@contexts/authentication/**',
+                  '@contexts/contacts/**',
+                  '@contexts/transactions/**',
+                ],
+                message:
+                  'Import other contexts through their root (@contexts/<name>), not their internal files.',
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      files: ['src/core/navigation/**/*.{ts,tsx}'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                group: ['@contexts/*/**'],
+                message:
+                  'Import contexts through their root (@contexts/<name>), not their internal files.',
+              },
+            ],
+          },
+        ],
+      },
+    },
   ],
 };

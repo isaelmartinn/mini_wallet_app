@@ -1,4 +1,4 @@
-import type { TransactionErrorType } from '@contexts/transactions/domain';
+import type { TransactionErrorType } from '@contexts/transactions/domain/errors/TransactionFailedError/TransactionFailedError';
 
 export interface TransactionResult {
   success: boolean;

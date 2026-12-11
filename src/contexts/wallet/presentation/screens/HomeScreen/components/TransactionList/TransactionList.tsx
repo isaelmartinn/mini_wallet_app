@@ -1,11 +1,11 @@
 import React from 'react';
 import { FlatList, RefreshControl, View, Text } from 'react-native';
-import { Transaction } from '@contexts/wallet/domain';
-import { TransactionItem } from '@contexts/wallet/presentation/screens/HomeScreen/components/TransactionItem';
-import { EmptyState } from './components/EmptyState';
-import { ErrorState } from './components/ErrorState';
+import { Transaction } from '@contexts/wallet/domain/entities/Transaction/Transaction';
+import { TransactionItem } from '../TransactionItem/TransactionItem';
+import { EmptyState } from './components/EmptyState/EmptyState';
+import { ErrorState } from './components/ErrorState/ErrorState';
 import { styles } from './TransactionList.styles';
-import { Theme } from '@shared/presentation/theme';
+import { Theme } from '@shared/presentation';
 
 interface TransactionListProps {
   transactions: Transaction[];

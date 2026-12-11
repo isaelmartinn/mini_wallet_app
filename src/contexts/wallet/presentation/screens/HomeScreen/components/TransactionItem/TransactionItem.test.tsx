@@ -1,9 +1,9 @@
 import React from 'react';
 import { render } from '@testing-library/react-native';
 import { TransactionItem } from './TransactionItem';
-import { Transaction } from '@contexts/wallet/domain';
+import { Transaction } from '@contexts/wallet/domain/entities/Transaction/Transaction';
 
-jest.mock('@shared/presentation/currency', () => ({
+jest.mock('@shared/presentation/currency/currency', () => ({
   formatCurrency: jest.fn((amount: number) => `$${amount.toFixed(2)}`),
 }));
 

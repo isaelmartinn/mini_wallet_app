@@ -8,7 +8,7 @@ import {
   TextStyle,
 } from 'react-native';
 import { styles } from './Button.styles';
-import { Theme } from '@shared/presentation/theme';
+import { Theme } from '@shared/presentation/theme/Theme';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
 export type ButtonSize = 'small' | 'medium' | 'large';

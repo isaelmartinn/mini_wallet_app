@@ -1,7 +1,7 @@
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
-import { LoginScreen } from '@contexts/authentication/presentation/screens';
-import { AuthStackParamList } from '@shared/presentation/navigation';
+import { LoginScreen } from '@contexts/authentication';
+import { AuthStackParamList } from '@shared/presentation';
 
 const Stack = createStackNavigator<AuthStackParamList>();
 

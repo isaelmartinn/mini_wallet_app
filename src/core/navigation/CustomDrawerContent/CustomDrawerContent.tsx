@@ -5,8 +5,9 @@ import {
   DrawerContentComponentProps,
 } from '@react-navigation/drawer';
 import { LogOut, User } from 'lucide-react-native';
-import { useAuthSession, useLogout } from '@contexts/authentication';
-import { Theme } from '@shared/presentation/theme';
+import { useAuthSession } from '@contexts/authentication';
+import { Theme } from '@shared/presentation';
+import { useLogout } from '../useLogout/useLogout';
 import { styles } from './CustomDrawerContent.styles';
 
 export const CustomDrawerContent: React.FC<

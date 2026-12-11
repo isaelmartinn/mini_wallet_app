@@ -3,20 +3,25 @@ import { render, fireEvent } from '@testing-library/react-native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { AmountScreen } from './AmountScreen';
 import { useWalletBalance } from '@contexts/wallet';
-import { useTransactionFlowStore } from '@contexts/transactions/presentation/store';
-import { useInactivityTimeout } from '@contexts/transactions/presentation/hooks';
-import { InsufficientBalanceError } from '@contexts/transactions/domain';
-import { Result } from '@shared/domain/result';
-import { MXN, Money } from '@shared/domain/value-objects';
-import { AppStackParamList } from '@shared/presentation/navigation';
+import { useTransactionFlowStore } from '@core/di/providers/TransactionsProvider/TransactionsProvider';
+import { useInactivityTimeout } from '@contexts/transactions/presentation/hooks/useInactivityTimeout/useInactivityTimeout';
+import { InsufficientBalanceError } from '@contexts/transactions/domain/errors/InsufficientBalanceError/InsufficientBalanceError';
+import { Result } from '@shared/domain';
+import { MXN, Money } from '@shared/domain';
+import { AppStackParamList } from '@shared/presentation';
 
 jest.mock('@contexts/wallet', () => ({
   useWalletBalance: jest.fn(),
 }));
-jest.mock('@contexts/transactions/presentation/store', () => ({
-  useTransactionFlowStore: jest.fn(),
-}));
-jest.mock('@contexts/transactions/presentation/hooks');
+jest.mock(
+  '@core/di/providers/TransactionsProvider/TransactionsProvider',
+  () => ({
+    useTransactionFlowStore: jest.fn(),
+  }),
+);
+jest.mock(
+  '@contexts/transactions/presentation/hooks/useInactivityTimeout/useInactivityTimeout',
+);
 
 const mockNavigation = {
   navigate: jest.fn(),

@@ -1,5 +1,5 @@
 import { formatCurrency, formatMoney } from './currency';
-import { MXN, Money } from '@shared/domain/value-objects';
+import { MXN, Money } from '@shared/domain';
 
 describe('formatCurrency', () => {
   it('should format positive amounts correctly', () => {

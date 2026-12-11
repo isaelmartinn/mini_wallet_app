@@ -1,1 +1,0 @@
-export { WalletGateway } from './WalletGateway';

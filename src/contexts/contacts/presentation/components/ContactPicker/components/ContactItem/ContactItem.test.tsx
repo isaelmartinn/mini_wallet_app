@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import { ContactItem } from './ContactItem';
-import { Contact } from '@contexts/contacts/domain';
+import { Contact } from '@contexts/contacts/domain/entities/Contact/Contact';
 
 describe('ContactItem', () => {
   const mockContact = new Contact('1', 'John Doe', '+1234567890');

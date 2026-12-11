@@ -13,6 +13,8 @@ trigger: always_on
 - Use selectors to subscribe to the smallest slice of state a component needs.
 - Use `persist` middleware only for data that must survive app restarts (for example the session), backed by AsyncStorage through an infrastructure adapter.
 - Do not read another context's store. Use its use case or published type.
+- The store module exports only its factory (for example `createAuthStore`) and never imports `core/`.
+- The store instance is created in its provider, `src/core/di/providers/<Name>Provider/<Name>Provider.ts`, next to the use cases it needs (for example `useAuthStore` in `AuthProvider.ts`). Hooks and screens import the instance from that provider module.
 
 ## Hooks
 - Hooks connect presentation to use cases. They return state and callbacks, not raw use case objects.

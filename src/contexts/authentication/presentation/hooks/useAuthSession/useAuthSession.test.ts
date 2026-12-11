@@ -1,9 +1,9 @@
 import { renderHook } from '@testing-library/react-native';
 import { useAuthSession } from './useAuthSession';
-import { useAuthStore } from '@contexts/authentication/presentation/store';
-import { User } from '@contexts/authentication/domain';
+import { useAuthStore } from '@core/di/providers/AuthProvider/AuthProvider';
+import { User } from '@contexts/authentication/domain/entities/User/User';
 
-jest.mock('@contexts/authentication/presentation/store');
+jest.mock('@core/di/providers/AuthProvider/AuthProvider');
 
 describe('useAuthSession', () => {
   beforeEach(() => {

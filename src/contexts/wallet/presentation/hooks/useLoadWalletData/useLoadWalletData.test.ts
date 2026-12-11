@@ -1,8 +1,8 @@
 import { renderHook } from '@testing-library/react-native';
 import { useLoadWalletData } from './useLoadWalletData';
-import { useWalletStore } from '@contexts/wallet/presentation/store';
+import { useWalletStore } from '@core/di/providers/WalletProvider/WalletProvider';
 
-jest.mock('@contexts/wallet/presentation/store');
+jest.mock('@core/di/providers/WalletProvider/WalletProvider');
 
 describe('useLoadWalletData', () => {
   beforeEach(() => {

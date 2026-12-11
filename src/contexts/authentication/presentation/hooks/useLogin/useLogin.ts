@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { useAuthStore } from '@contexts/authentication/presentation/store';
+import { useAuthStore } from '@core/di/providers/AuthProvider/AuthProvider';
 
 export interface UseLoginReturn {
   identifier: string;

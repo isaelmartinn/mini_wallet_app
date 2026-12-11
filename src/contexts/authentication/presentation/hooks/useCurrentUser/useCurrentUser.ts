@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { di } from '@core/di/container';
-import type { User } from '@contexts/authentication/domain';
+import type { User } from '@contexts/authentication/domain/entities/User/User';
 
 export interface UseCurrentUserReturn {
   user: User | null;

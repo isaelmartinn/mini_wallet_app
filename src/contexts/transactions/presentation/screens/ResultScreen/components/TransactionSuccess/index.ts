@@ -1,1 +1,0 @@
-export { TransactionSuccess } from './TransactionSuccess';

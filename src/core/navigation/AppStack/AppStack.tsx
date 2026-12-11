@@ -4,7 +4,7 @@ import {
   DrawerContentComponentProps,
 } from '@react-navigation/drawer';
 import { createStackNavigator } from '@react-navigation/stack';
-import { HomeScreen } from '@contexts/wallet/presentation/screens';
+import { HomeScreen } from '@contexts/wallet';
 import {
   AmountScreen,
   RecipientScreen,
@@ -12,11 +12,8 @@ import {
   ResultScreen,
   TimeoutScreen,
 } from '@contexts/transactions';
-import {
-  AppStackParamList,
-  RootDrawerParamList,
-} from '@shared/presentation/navigation';
-import { CustomDrawerContent } from '@core/navigation/CustomDrawerContent';
+import { AppStackParamList, RootDrawerParamList } from '@shared/presentation';
+import { CustomDrawerContent } from '../CustomDrawerContent/CustomDrawerContent';
 import { useLoadWalletData } from '@contexts/wallet';
 
 const Drawer = createDrawerNavigator<RootDrawerParamList>();

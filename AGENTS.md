@@ -23,11 +23,11 @@ Mini Wallet App is a React Native 0.76 app written in TypeScript. It is migratin
 
 ## Before finishing
 
-When source, docs, rules or specs change, invoke the `verify` skill. Report every check result. Do not say the task is done if a check fails.
+When source or rules change, invoke the `verify` skill. Changes that only touch `.specs/` or `docs/` do not require `verify`. Report every check result. Do not say the task is done if a check fails.
 
 ## Conventions
 
-- Use the `@contexts/`, `@shared/` and `@core/` aliases. Do not use relative imports that go up a directory.
+- Use the `@contexts/`, `@shared/` and `@core/` aliases. Do not use relative imports that go up more than one directory. A relative import may go up one level only to reach a sibling module folder (`../Sibling/Sibling`).
 - New code goes under `src/contexts/`, `src/shared/` or `src/core/`. Do not add code to the legacy folders (`src/features/`, `src/store/`, `src/api/`, `src/services/`).
 - Do not use `any`.
 - Use Yarn. Pin exact versions in `package.json`. Keep `yarn.lock` in sync with `package.json` in the same change.
