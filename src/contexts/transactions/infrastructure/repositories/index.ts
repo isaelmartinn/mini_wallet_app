@@ -1,1 +1,0 @@
-export { TransactionsApiRepository } from './TransactionsApiRepository';

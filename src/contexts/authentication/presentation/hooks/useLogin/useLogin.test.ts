@@ -1,8 +1,8 @@
 import { renderHook, act } from '@testing-library/react-native';
 import { useLogin } from './useLogin';
-import { useAuthStore } from '@contexts/authentication/presentation/store';
+import { useAuthStore } from '@core/di/providers/AuthProvider/AuthProvider';
 
-jest.mock('@contexts/authentication/presentation/store');
+jest.mock('@core/di/providers/AuthProvider/AuthProvider');
 
 type StoreState = ReturnType<typeof useAuthStore.getState>;
 

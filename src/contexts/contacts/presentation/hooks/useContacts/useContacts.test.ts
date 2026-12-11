@@ -1,19 +1,15 @@
 import { renderHook, act } from '@testing-library/react-native';
 import { useContacts } from './useContacts';
-import {
-  GetContactsUseCase,
-  OpenDeviceSettingsUseCase,
-  RequestContactsPermissionUseCase,
-} from '@contexts/contacts/application';
-import {
-  Contact,
-  ContactsPermissionStatus,
-  ContactsReadError,
-  ContactsUnavailableError,
-  DeviceSettingsUnavailableError,
-} from '@contexts/contacts/domain';
-import { CONTACTS_MESSAGES } from '@contexts/contacts/presentation/messages';
-import { Result } from '@shared/domain/result';
+import { GetContactsUseCase } from '@contexts/contacts/application/use-cases/GetContactsUseCase/GetContactsUseCase';
+import { OpenDeviceSettingsUseCase } from '@contexts/contacts/application/use-cases/OpenDeviceSettingsUseCase/OpenDeviceSettingsUseCase';
+import { RequestContactsPermissionUseCase } from '@contexts/contacts/application/use-cases/RequestContactsPermissionUseCase/RequestContactsPermissionUseCase';
+import { Contact } from '@contexts/contacts/domain/entities/Contact/Contact';
+import { ContactsPermissionStatus } from '@contexts/contacts/domain/value-objects/ContactsPermissionStatus/ContactsPermissionStatus';
+import { ContactsReadError } from '@contexts/contacts/domain/errors/ContactsReadError/ContactsReadError';
+import { ContactsUnavailableError } from '@contexts/contacts/domain/errors/ContactsUnavailableError/ContactsUnavailableError';
+import { DeviceSettingsUnavailableError } from '@contexts/contacts/domain/errors/DeviceSettingsUnavailableError/DeviceSettingsUnavailableError';
+import { CONTACTS_MESSAGES } from '@contexts/contacts/presentation/messages/contactsMessages/contactsMessages';
+import { Result } from '@shared/domain';
 
 describe('useContacts', () => {
   let mockRequestPermissionUseCase: jest.Mocked<RequestContactsPermissionUseCase>;

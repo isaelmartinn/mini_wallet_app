@@ -1,11 +1,11 @@
 import React from 'react';
 import { View, Text, SafeAreaView } from 'react-native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { TransactionErrorType } from '@contexts/transactions/domain';
-import { useTransactionFlowStore } from '@contexts/transactions/presentation/store';
-import { AppStackParamList } from '@shared/presentation/navigation';
-import { TransactionSuccess } from './components/TransactionSuccess';
-import { TransactionError } from './components/TransactionError';
+import { TransactionErrorType } from '@contexts/transactions/domain/errors/TransactionFailedError/TransactionFailedError';
+import { useTransactionFlowStore } from '@core/di/providers/TransactionsProvider/TransactionsProvider';
+import { AppStackParamList } from '@shared/presentation';
+import { TransactionSuccess } from './components/TransactionSuccess/TransactionSuccess';
+import { TransactionError } from './components/TransactionError/TransactionError';
 import { styles } from './ResultScreen.styles';
 
 type ResultScreenProps = {

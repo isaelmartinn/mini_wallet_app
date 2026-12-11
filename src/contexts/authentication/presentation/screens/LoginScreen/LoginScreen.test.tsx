@@ -2,9 +2,9 @@ import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import { ActivityIndicator } from 'react-native';
 import { LoginScreen } from './LoginScreen';
-import { useLogin } from '@contexts/authentication/presentation/hooks/useLogin';
+import { useLogin } from '@contexts/authentication/presentation/hooks/useLogin/useLogin';
 
-jest.mock('@contexts/authentication/presentation/hooks/useLogin');
+jest.mock('@contexts/authentication/presentation/hooks/useLogin/useLogin');
 
 describe('LoginScreen', () => {
   const mockHandleIdentifierChange = jest.fn();

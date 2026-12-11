@@ -1,8 +1,9 @@
 import { renderHook, waitFor } from '@testing-library/react-native';
 import { useCurrentUser } from './useCurrentUser';
 import { di } from '@core/di/container';
-import { AuthConnectionError, User } from '@contexts/authentication/domain';
-import { Result } from '@shared/domain/result';
+import { AuthConnectionError } from '@contexts/authentication/domain/errors/AuthConnectionError/AuthConnectionError';
+import { User } from '@contexts/authentication/domain/entities/User/User';
+import { Result } from '@shared/domain';
 
 jest.mock('@core/di/container', () => ({
   di: {

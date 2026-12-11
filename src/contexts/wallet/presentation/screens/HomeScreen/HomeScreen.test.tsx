@@ -2,13 +2,15 @@ import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import { HomeScreen } from './HomeScreen';
 import { useCurrentUser } from '@contexts/authentication';
-import { useWallet } from '@contexts/wallet/presentation/hooks';
+import { useWallet } from '@contexts/wallet/presentation/hooks/useWallet/useWallet';
 import { DrawerNavigationProp } from '@react-navigation/drawer';
-import { AppStackParamList } from '@shared/presentation/navigation';
+import { AppStackParamList } from '@shared/presentation';
 
-jest.mock('@contexts/authentication/presentation/hooks');
-jest.mock('@contexts/wallet/presentation/hooks');
-jest.mock('./components', () => {
+jest.mock(
+  '@contexts/authentication/presentation/hooks/useCurrentUser/useCurrentUser',
+);
+jest.mock('@contexts/wallet/presentation/hooks/useWallet/useWallet');
+jest.mock('./components/BalanceCard/BalanceCard', () => {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   const { View, Text, TouchableOpacity } = require('react-native');
   return {
@@ -22,6 +24,12 @@ jest.mock('./components', () => {
         </View>
       );
     }),
+  };
+});
+jest.mock('./components/TransactionList/TransactionList', () => {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const { View, Text, TouchableOpacity } = require('react-native');
+  return {
     TransactionList: jest.fn(({ onRefresh, onRetry, hasError }) => {
       return (
         <View testID="transaction-list">

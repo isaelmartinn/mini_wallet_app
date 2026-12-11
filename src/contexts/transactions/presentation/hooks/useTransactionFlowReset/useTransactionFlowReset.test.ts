@@ -1,10 +1,13 @@
 import { renderHook } from '@testing-library/react-native';
 import { useTransactionFlowReset } from './useTransactionFlowReset';
-import { useTransactionFlowStore } from '@contexts/transactions/presentation/store';
+import { useTransactionFlowStore } from '@core/di/providers/TransactionsProvider/TransactionsProvider';
 
-jest.mock('@contexts/transactions/presentation/store', () => ({
-  useTransactionFlowStore: jest.fn(),
-}));
+jest.mock(
+  '@core/di/providers/TransactionsProvider/TransactionsProvider',
+  () => ({
+    useTransactionFlowStore: jest.fn(),
+  }),
+);
 
 describe('useTransactionFlowReset', () => {
   it('returns the reset action of the transaction flow store', () => {

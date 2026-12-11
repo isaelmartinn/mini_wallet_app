@@ -1,5 +1,5 @@
-import { useAuthStore } from '@contexts/authentication/presentation/store';
-import type { User } from '@contexts/authentication/domain';
+import { useAuthStore } from '@core/di/providers/AuthProvider/AuthProvider';
+import type { User } from '@contexts/authentication/domain/entities/User/User';
 
 export interface UseAuthSessionReturn {
   user: User | null;

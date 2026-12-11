@@ -2,9 +2,9 @@ import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { TimeoutScreen } from './TimeoutScreen';
-import { useTransactionFlowStore } from '@contexts/transactions/presentation/store';
+import { useTransactionFlowStore } from '@core/di/providers/TransactionsProvider/TransactionsProvider';
 
-jest.mock('@contexts/transactions/presentation/store');
+jest.mock('@core/di/providers/TransactionsProvider/TransactionsProvider');
 
 const mockNavigation = {
   replace: jest.fn(),

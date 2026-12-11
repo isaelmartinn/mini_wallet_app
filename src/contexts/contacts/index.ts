@@ -1,2 +1,2 @@
-export { ContactPicker } from './presentation/components/ContactPicker';
-export type { ContactDto } from './application/dto';
+export type { ContactDto } from './application/dto/ContactDto/ContactDto';
+export { ContactPicker } from './presentation/components/ContactPicker/ContactPicker';

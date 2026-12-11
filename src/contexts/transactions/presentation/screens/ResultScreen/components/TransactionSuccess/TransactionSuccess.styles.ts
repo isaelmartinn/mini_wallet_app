@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Theme } from '@shared/presentation/theme';
+import { Theme } from '@shared/presentation';
 
 export const styles = StyleSheet.create({
   container: {

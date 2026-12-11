@@ -1,4 +1,4 @@
-import { useWalletStore } from '@contexts/wallet/presentation/store';
+import { useWalletStore } from '@core/di/providers/WalletProvider/WalletProvider';
 
 export const useWalletBalance = (): number =>
   useWalletStore(state => state.balance);

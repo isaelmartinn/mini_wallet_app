@@ -1,9 +1,9 @@
 import React from 'react';
 import { View, Text, KeyboardAvoidingView, Platform } from 'react-native';
 import { Mail } from 'lucide-react-native';
-import { Input, Button } from '@shared/presentation/components';
-import { Theme } from '@shared/presentation/theme';
-import { useLogin } from '@contexts/authentication/presentation/hooks';
+import { Input, Button } from '@shared/presentation';
+import { Theme } from '@shared/presentation';
+import { useLogin } from '@contexts/authentication/presentation/hooks/useLogin/useLogin';
 import { styles } from './LoginScreen.styles';
 
 export const LoginScreen: React.FC = () => {

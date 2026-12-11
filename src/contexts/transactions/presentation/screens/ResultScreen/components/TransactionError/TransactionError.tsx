@@ -1,9 +1,9 @@
 import React from 'react';
 import { View, Text, SafeAreaView } from 'react-native';
 import { XCircle, WifiOff, Clock, AlertCircle } from 'lucide-react-native';
-import { Button } from '@shared/presentation/components';
-import { TransactionErrorType } from '@contexts/transactions/domain';
-import { Theme } from '@shared/presentation/theme';
+import { Button } from '@shared/presentation';
+import { TransactionErrorType } from '@contexts/transactions/domain/errors/TransactionFailedError/TransactionFailedError';
+import { Theme } from '@shared/presentation';
 import { styles } from './TransactionError.styles';
 
 interface TransactionErrorProps {

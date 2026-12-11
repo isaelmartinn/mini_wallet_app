@@ -1,10 +1,10 @@
 import React from 'react';
 import { View, Text, SafeAreaView, ScrollView } from 'react-native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { Button } from '@shared/presentation/components';
-import { formatMoney } from '@shared/presentation/currency';
-import { AppStackParamList } from '@shared/presentation/navigation';
-import { useTransactionFlowStore } from '@contexts/transactions/presentation/store';
+import { Button } from '@shared/presentation';
+import { formatMoney } from '@shared/presentation';
+import { AppStackParamList } from '@shared/presentation';
+import { useTransactionFlowStore } from '@core/di/providers/TransactionsProvider/TransactionsProvider';
 import { styles } from './SummaryScreen.styles';
 
 type SummaryScreenProps = {

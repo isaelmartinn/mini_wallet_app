@@ -1,9 +1,7 @@
-import {
-  AuthProvider,
-  ContactsProvider,
-  TransactionsProvider,
-  WalletProvider,
-} from './providers';
+import { AuthProvider } from './providers/AuthProvider/AuthProvider';
+import { ContactsProvider } from './providers/ContactsProvider/ContactsProvider';
+import { TransactionsProvider } from './providers/TransactionsProvider/TransactionsProvider';
+import { WalletProvider } from './providers/WalletProvider/WalletProvider';
 
 /**
  * Dependency Injection Container.

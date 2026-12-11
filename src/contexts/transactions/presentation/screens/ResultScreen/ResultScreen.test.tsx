@@ -2,18 +2,16 @@ import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { ResultScreen } from './ResultScreen';
-import { useTransactionFlowStore } from '@contexts/transactions/presentation/store';
-import {
-  AccountOrPhone,
-  Recipient,
-  RecipientName,
-  TransactionDraft,
-  TransactionErrorType,
-} from '@contexts/transactions/domain';
-import { MXN, Money } from '@shared/domain/value-objects';
-import { AppStackParamList } from '@shared/presentation/navigation';
+import { useTransactionFlowStore } from '@core/di/providers/TransactionsProvider/TransactionsProvider';
+import { AccountOrPhone } from '@contexts/transactions/domain/value-objects/AccountOrPhone/AccountOrPhone';
+import { Recipient } from '@contexts/transactions/domain/value-objects/Recipient/Recipient';
+import { RecipientName } from '@contexts/transactions/domain/value-objects/RecipientName/RecipientName';
+import { TransactionDraft } from '@contexts/transactions/domain/entities/TransactionDraft/TransactionDraft';
+import { TransactionErrorType } from '@contexts/transactions/domain/errors/TransactionFailedError/TransactionFailedError';
+import { MXN, Money } from '@shared/domain';
+import { AppStackParamList } from '@shared/presentation';
 
-jest.mock('@contexts/transactions/presentation/store');
+jest.mock('@core/di/providers/TransactionsProvider/TransactionsProvider');
 
 const mockNavigation = {
   navigate: jest.fn(),

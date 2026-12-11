@@ -1,4 +1,4 @@
-import { useWalletStore } from '@contexts/wallet/presentation/store';
+import { useWalletStore } from '@core/di/providers/WalletProvider/WalletProvider';
 
 export const useWalletReset = (): (() => void) =>
   useWalletStore(state => state.reset);

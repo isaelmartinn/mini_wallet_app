@@ -9,11 +9,12 @@ import {
 import { DrawerNavigationProp } from '@react-navigation/drawer';
 import { Menu } from 'lucide-react-native';
 import { useCurrentUser } from '@contexts/authentication';
-import { useWallet } from '@contexts/wallet/presentation/hooks';
-import { BalanceCard, TransactionList } from './components';
+import { useWallet } from '@contexts/wallet/presentation/hooks/useWallet/useWallet';
+import { BalanceCard } from './components/BalanceCard/BalanceCard';
+import { TransactionList } from './components/TransactionList/TransactionList';
 import { styles } from './HomeScreen.styles';
-import { Theme } from '@shared/presentation/theme';
-import { AppStackParamList } from '@shared/presentation/navigation';
+import { Theme } from '@shared/presentation';
+import { AppStackParamList } from '@shared/presentation';
 
 type HomeScreenProps = {
   navigation: DrawerNavigationProp<AppStackParamList, 'Home'>;

@@ -2,24 +2,21 @@ import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import { RefreshControl, FlatList } from 'react-native';
 import { TransactionList } from './TransactionList';
-import { Transaction } from '@contexts/wallet/domain';
+import { Transaction } from '@contexts/wallet/domain/entities/Transaction/Transaction';
 
-jest.mock(
-  '@contexts/wallet/presentation/screens/HomeScreen/components/TransactionItem',
-  () => {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { Text } = require('react-native');
-    return {
-      TransactionItem: ({ transaction }: { transaction: Transaction }) => {
-        return (
-          <Text testID={`transaction-${transaction.id}`}>
-            {transaction.description}
-          </Text>
-        );
-      },
-    };
-  },
-);
+jest.mock('../TransactionItem/TransactionItem', () => {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const { Text } = require('react-native');
+  return {
+    TransactionItem: ({ transaction }: { transaction: Transaction }) => {
+      return (
+        <Text testID={`transaction-${transaction.id}`}>
+          {transaction.description}
+        </Text>
+      );
+    },
+  };
+});
 
 describe('TransactionList', () => {
   const mockTransactions: Transaction[] = [

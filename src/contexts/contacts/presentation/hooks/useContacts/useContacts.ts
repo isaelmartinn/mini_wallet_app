@@ -1,12 +1,10 @@
 import { useState, useCallback } from 'react';
-import { Contact } from '@contexts/contacts/domain';
-import type { Result } from '@shared/domain/result';
-import {
-  GetContactsUseCase,
-  OpenDeviceSettingsUseCase,
-  RequestContactsPermissionUseCase,
-} from '@contexts/contacts/application';
-import { CONTACTS_MESSAGES } from '@contexts/contacts/presentation/messages';
+import { Contact } from '@contexts/contacts/domain/entities/Contact/Contact';
+import type { Result } from '@shared/domain';
+import { GetContactsUseCase } from '@contexts/contacts/application/use-cases/GetContactsUseCase/GetContactsUseCase';
+import { OpenDeviceSettingsUseCase } from '@contexts/contacts/application/use-cases/OpenDeviceSettingsUseCase/OpenDeviceSettingsUseCase';
+import { RequestContactsPermissionUseCase } from '@contexts/contacts/application/use-cases/RequestContactsPermissionUseCase/RequestContactsPermissionUseCase';
+import { CONTACTS_MESSAGES } from '@contexts/contacts/presentation/messages/contactsMessages/contactsMessages';
 
 export type ContactsViewStatus = 'loading' | 'error' | 'success' | 'empty';
 

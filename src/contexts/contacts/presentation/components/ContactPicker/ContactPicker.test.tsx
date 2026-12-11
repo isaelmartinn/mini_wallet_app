@@ -1,11 +1,11 @@
 import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { ContactPicker } from './ContactPicker';
-import { useContacts } from '@contexts/contacts/presentation/hooks/useContacts';
-import { Contact } from '@contexts/contacts/domain';
-import { Result } from '@shared/domain/result';
+import { useContacts } from '@contexts/contacts/presentation/hooks/useContacts/useContacts';
+import { Contact } from '@contexts/contacts/domain/entities/Contact/Contact';
+import { Result } from '@shared/domain';
 
-jest.mock('@contexts/contacts/presentation/hooks/useContacts');
+jest.mock('@contexts/contacts/presentation/hooks/useContacts/useContacts');
 
 describe('ContactPicker', () => {
   const mockOnClose = jest.fn();

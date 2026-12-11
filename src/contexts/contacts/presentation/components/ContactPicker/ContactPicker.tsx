@@ -8,15 +8,15 @@ import {
   TextInput,
   SafeAreaView,
 } from 'react-native';
-import { di } from '@core/di';
-import { useContacts } from '@contexts/contacts/presentation/hooks/useContacts';
-import { Contact } from '@contexts/contacts/domain';
-import type { ContactDto } from '@contexts/contacts/application/dto';
-import { PermissionDeniedState } from './components/PermissionDeniedState';
-import { ContactItem } from './components/ContactItem';
-import { LoadingState } from './components/LoadingState';
-import { NoResultsState } from './components/NoResultsState';
-import { NoContactsState } from './components/NoContactsState';
+import { di } from '@core/di/container';
+import { useContacts } from '@contexts/contacts/presentation/hooks/useContacts/useContacts';
+import { Contact } from '@contexts/contacts/domain/entities/Contact/Contact';
+import type { ContactDto } from '@contexts/contacts/application/dto/ContactDto/ContactDto';
+import { PermissionDeniedState } from './components/PermissionDeniedState/PermissionDeniedState';
+import { ContactItem } from './components/ContactItem/ContactItem';
+import { LoadingState } from './components/LoadingState/LoadingState';
+import { NoResultsState } from './components/NoResultsState/NoResultsState';
+import { NoContactsState } from './components/NoContactsState/NoContactsState';
 import { styles } from './ContactPicker.styles';
 
 interface ContactPickerProps {

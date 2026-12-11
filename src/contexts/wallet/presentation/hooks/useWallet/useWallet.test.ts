@@ -1,8 +1,8 @@
 import { renderHook } from '@testing-library/react-native';
 import { useWallet } from './useWallet';
-import { useWalletStore } from '@contexts/wallet/presentation/store';
+import { useWalletStore } from '@core/di/providers/WalletProvider/WalletProvider';
 
-jest.mock('@contexts/wallet/presentation/store', () => ({
+jest.mock('@core/di/providers/WalletProvider/WalletProvider', () => ({
   useWalletStore: jest.fn(),
 }));
 

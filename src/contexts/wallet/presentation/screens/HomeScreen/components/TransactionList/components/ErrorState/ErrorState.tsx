@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { Button } from '@shared/presentation/components';
+import { Button } from '@shared/presentation';
 import { styles } from './ErrorState.styles';
 
 interface ErrorStateProps {
