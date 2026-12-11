@@ -11,7 +11,7 @@ import {
 import { di } from '@core/di';
 import { useContacts } from '@contexts/contacts/presentation/hooks/useContacts';
 import { Contact } from '@contexts/contacts/domain';
-import { CONTACTS_MESSAGES } from '@contexts/contacts/presentation/messages';
+import type { ContactDto } from '@contexts/contacts/application/dto';
 import { PermissionDeniedState } from './components/PermissionDeniedState';
 import { ContactItem } from './components/ContactItem';
 import { LoadingState } from './components/LoadingState';
@@ -22,7 +22,7 @@ import { styles } from './ContactPicker.styles';
 interface ContactPickerProps {
   visible: boolean;
   onClose: () => void;
-  onSelectContact: (contact: Contact) => void;
+  onSelectContact: (contact: ContactDto) => void;
 }
 
 export const ContactPicker: React.FC<ContactPickerProps> = ({
@@ -36,21 +36,20 @@ export const ContactPicker: React.FC<ContactPickerProps> = ({
     permissionDenied,
     isAvailable,
     canAskAgain,
+    settingsError,
+    clearSettingsError,
     fetchContacts,
     openSettings,
     reset,
-  } = useContacts(
-    di.contacts.requestPermissionUseCase,
-    di.contacts.getContactsUseCase,
-    di.contacts.isAvailable,
-    di.contacts.openDeviceSettingsUseCase,
-  );
+  } = useContacts({
+    requestPermissionUseCase: di.contacts.requestPermissionUseCase,
+    getContactsUseCase: di.contacts.getContactsUseCase,
+    openDeviceSettingsUseCase: di.contacts.openDeviceSettingsUseCase,
+    isAvailable: di.contacts.isAvailable,
+  });
 
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredContacts, setFilteredContacts] = useState<Contact[]>([]);
-  const [settingsErrorMessage, setSettingsErrorMessage] = useState<
-    string | null
-  >(null);
 
   useEffect(() => {
     if (visible && isAvailable) {
@@ -77,9 +76,9 @@ export const ContactPicker: React.FC<ContactPickerProps> = ({
 
   useEffect(() => {
     if (visible) {
-      setSettingsErrorMessage(null);
+      clearSettingsError();
     }
-  }, [visible]);
+  }, [visible, clearSettingsError]);
 
   const handleClose = (): void => {
     setSearchQuery('');
@@ -88,15 +87,12 @@ export const ContactPicker: React.FC<ContactPickerProps> = ({
   };
 
   const handleSelectContact = (contact: Contact): void => {
-    onSelectContact(contact);
+    onSelectContact(contact.toDTO());
     handleClose();
   };
 
   const handleOpenSettings = async (): Promise<void> => {
-    const result = await openSettings();
-    setSettingsErrorMessage(
-      result.isFail() ? CONTACTS_MESSAGES.settingsUnavailable : null,
-    );
+    await openSettings();
   };
 
   const handleManualEntry = (): void => {
@@ -114,7 +110,7 @@ export const ContactPicker: React.FC<ContactPickerProps> = ({
           canAskAgain={canAskAgain}
           onOpenSettings={handleOpenSettings}
           onManualEntry={handleManualEntry}
-          settingsErrorMessage={settingsErrorMessage}
+          settingsErrorMessage={settingsError}
         />
       );
     }

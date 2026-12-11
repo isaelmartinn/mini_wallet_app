@@ -1,3 +1,2 @@
-export * from './domain';
-export * from './application';
-export * from './presentation';
+export { ContactPicker } from './presentation/components/ContactPicker';
+export type { ContactDto } from './application/dto';

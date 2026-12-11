@@ -10,8 +10,7 @@ import {
 } from 'react-native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { Button, Input } from '@shared/presentation/components';
-import { Contact } from '@contexts/contacts/domain';
-import { ContactPicker } from '@contexts/contacts/presentation';
+import { ContactPicker, type ContactDto } from '@contexts/contacts';
 import { useTransactionFlowStore } from '@contexts/transactions/presentation/store';
 import { normalizePhoneNumber } from '@contexts/transactions/presentation/utils';
 import { toRecipientErrorMessages } from '@contexts/transactions/presentation/messages';
@@ -85,7 +84,7 @@ export const RecipientScreen: React.FC<RecipientScreenProps> = ({
     setShowContactPicker(false);
   };
 
-  const handleSelectContact = (contact: Contact): void => {
+  const handleSelectContact = (contact: ContactDto): void => {
     setName(contact.name);
     setIsFromContact(true);
     setAccountOrPhone(contact.phoneNumber);

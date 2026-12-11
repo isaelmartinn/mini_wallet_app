@@ -20,6 +20,16 @@ describe('useContacts', () => {
   let mockGetContactsUseCase: jest.Mocked<GetContactsUseCase>;
   let mockOpenDeviceSettingsUseCase: jest.Mocked<OpenDeviceSettingsUseCase>;
 
+  const renderContacts = (isAvailable = true) =>
+    renderHook(() =>
+      useContacts({
+        requestPermissionUseCase: mockRequestPermissionUseCase,
+        getContactsUseCase: mockGetContactsUseCase,
+        openDeviceSettingsUseCase: mockOpenDeviceSettingsUseCase,
+        isAvailable,
+      }),
+    );
+
   beforeEach(() => {
     mockRequestPermissionUseCase = {
       execute: jest.fn(),
@@ -35,18 +45,12 @@ describe('useContacts', () => {
   });
 
   it('should initialize with default values', () => {
-    const { result } = renderHook(() =>
-      useContacts(
-        mockRequestPermissionUseCase,
-        mockGetContactsUseCase,
-        true,
-        mockOpenDeviceSettingsUseCase,
-      ),
-    );
+    const { result } = renderContacts();
 
     expect(result.current.contacts).toEqual([]);
     expect(result.current.isLoading).toBe(false);
     expect(result.current.error).toBeNull();
+    expect(result.current.settingsError).toBeNull();
     expect(result.current.permissionGranted).toBe(false);
     expect(result.current.permissionDenied).toBe(false);
     expect(result.current.canAskAgain).toBe(true);
@@ -55,14 +59,7 @@ describe('useContacts', () => {
   });
 
   it('should return isAvailable as false when module is unavailable', () => {
-    const { result } = renderHook(() =>
-      useContacts(
-        mockRequestPermissionUseCase,
-        mockGetContactsUseCase,
-        false,
-        mockOpenDeviceSettingsUseCase,
-      ),
-    );
+    const { result } = renderContacts(false);
 
     expect(result.current.isAvailable).toBe(false);
   });
@@ -73,14 +70,7 @@ describe('useContacts', () => {
       Result.ok(permissionStatus),
     );
 
-    const { result } = renderHook(() =>
-      useContacts(
-        mockRequestPermissionUseCase,
-        mockGetContactsUseCase,
-        true,
-        mockOpenDeviceSettingsUseCase,
-      ),
-    );
+    const { result } = renderContacts();
 
     let permissionGranted = false;
     await act(async () => {
@@ -100,14 +90,7 @@ describe('useContacts', () => {
       Result.ok(permissionStatus),
     );
 
-    const { result } = renderHook(() =>
-      useContacts(
-        mockRequestPermissionUseCase,
-        mockGetContactsUseCase,
-        true,
-        mockOpenDeviceSettingsUseCase,
-      ),
-    );
+    const { result } = renderContacts();
 
     let permissionGranted = false;
     await act(async () => {
@@ -124,14 +107,7 @@ describe('useContacts', () => {
     const error = new ContactsUnavailableError();
     mockRequestPermissionUseCase.execute.mockResolvedValue(Result.fail(error));
 
-    const { result } = renderHook(() =>
-      useContacts(
-        mockRequestPermissionUseCase,
-        mockGetContactsUseCase,
-        true,
-        mockOpenDeviceSettingsUseCase,
-      ),
-    );
+    const { result } = renderContacts();
 
     let permissionGranted = false;
     await act(async () => {
@@ -155,14 +131,7 @@ describe('useContacts', () => {
     );
     mockGetContactsUseCase.execute.mockResolvedValue(Result.ok(contacts));
 
-    const { result } = renderHook(() =>
-      useContacts(
-        mockRequestPermissionUseCase,
-        mockGetContactsUseCase,
-        true,
-        mockOpenDeviceSettingsUseCase,
-      ),
-    );
+    const { result } = renderContacts();
 
     await act(async () => {
       await result.current.fetchContacts();
@@ -182,14 +151,7 @@ describe('useContacts', () => {
     );
     mockGetContactsUseCase.execute.mockResolvedValue(Result.ok(contacts));
 
-    const { result } = renderHook(() =>
-      useContacts(
-        mockRequestPermissionUseCase,
-        mockGetContactsUseCase,
-        true,
-        mockOpenDeviceSettingsUseCase,
-      ),
-    );
+    const { result } = renderContacts();
 
     await act(async () => {
       await result.current.fetchContacts();
@@ -204,14 +166,7 @@ describe('useContacts', () => {
       Result.ok(new ContactsPermissionStatus(false, false)),
     );
 
-    const { result } = renderHook(() =>
-      useContacts(
-        mockRequestPermissionUseCase,
-        mockGetContactsUseCase,
-        true,
-        mockOpenDeviceSettingsUseCase,
-      ),
-    );
+    const { result } = renderContacts();
 
     await act(async () => {
       await result.current.fetchContacts();
@@ -230,14 +185,7 @@ describe('useContacts', () => {
       Result.fail(new ContactsReadError()),
     );
 
-    const { result } = renderHook(() =>
-      useContacts(
-        mockRequestPermissionUseCase,
-        mockGetContactsUseCase,
-        true,
-        mockOpenDeviceSettingsUseCase,
-      ),
-    );
+    const { result } = renderContacts();
 
     await act(async () => {
       await result.current.fetchContacts();
@@ -250,14 +198,7 @@ describe('useContacts', () => {
   });
 
   it('should not call use cases and report unavailability when module is missing', async () => {
-    const { result } = renderHook(() =>
-      useContacts(
-        mockRequestPermissionUseCase,
-        mockGetContactsUseCase,
-        false,
-        mockOpenDeviceSettingsUseCase,
-      ),
-    );
+    const { result } = renderContacts(false);
 
     await act(async () => {
       await result.current.fetchContacts();
@@ -270,14 +211,7 @@ describe('useContacts', () => {
   });
 
   it('should reset state', () => {
-    const { result } = renderHook(() =>
-      useContacts(
-        mockRequestPermissionUseCase,
-        mockGetContactsUseCase,
-        true,
-        mockOpenDeviceSettingsUseCase,
-      ),
-    );
+    const { result } = renderContacts();
 
     act(() => {
       result.current.reset();
@@ -295,14 +229,7 @@ describe('useContacts', () => {
       Result.ok(new ContactsPermissionStatus(false, true)),
     );
 
-    const { result } = renderHook(() =>
-      useContacts(
-        mockRequestPermissionUseCase,
-        mockGetContactsUseCase,
-        true,
-        mockOpenDeviceSettingsUseCase,
-      ),
-    );
+    const { result } = renderContacts();
 
     await act(async () => {
       await result.current.requestPermission();
@@ -322,14 +249,7 @@ describe('useContacts', () => {
       Result.ok<void>(undefined),
     );
 
-    const { result } = renderHook(() =>
-      useContacts(
-        mockRequestPermissionUseCase,
-        mockGetContactsUseCase,
-        true,
-        mockOpenDeviceSettingsUseCase,
-      ),
-    );
+    const { result } = renderContacts();
 
     let opened: Result<void> | undefined;
     await act(async () => {
@@ -338,20 +258,14 @@ describe('useContacts', () => {
 
     expect(mockOpenDeviceSettingsUseCase.execute).toHaveBeenCalledTimes(1);
     expect(opened?.isOk()).toBe(true);
+    expect(result.current.settingsError).toBeNull();
   });
 
   it('should return the failure when device settings cannot be opened', async () => {
     const error = new DeviceSettingsUnavailableError();
     mockOpenDeviceSettingsUseCase.execute.mockResolvedValue(Result.fail(error));
 
-    const { result } = renderHook(() =>
-      useContacts(
-        mockRequestPermissionUseCase,
-        mockGetContactsUseCase,
-        true,
-        mockOpenDeviceSettingsUseCase,
-      ),
-    );
+    const { result } = renderContacts();
 
     let opened: Result<void> | undefined;
     await act(async () => {
@@ -362,15 +276,80 @@ describe('useContacts', () => {
     expect(opened?.error).toBe(error);
   });
 
-  it('should return error when module is unavailable', async () => {
-    const { result } = renderHook(() =>
-      useContacts(
-        mockRequestPermissionUseCase,
-        mockGetContactsUseCase,
-        false,
-        mockOpenDeviceSettingsUseCase,
-      ),
+  it('should expose a settings error when device settings cannot be opened', async () => {
+    mockOpenDeviceSettingsUseCase.execute.mockResolvedValue(
+      Result.fail(new DeviceSettingsUnavailableError()),
     );
+
+    const { result } = renderContacts();
+
+    await act(async () => {
+      await result.current.openSettings();
+    });
+
+    expect(result.current.settingsError).toBe(
+      CONTACTS_MESSAGES.settingsUnavailable,
+    );
+  });
+
+  it('should clear the settings error when device settings open again', async () => {
+    mockOpenDeviceSettingsUseCase.execute
+      .mockResolvedValueOnce(Result.fail(new DeviceSettingsUnavailableError()))
+      .mockResolvedValueOnce(Result.ok<void>(undefined));
+
+    const { result } = renderContacts();
+
+    await act(async () => {
+      await result.current.openSettings();
+    });
+    expect(result.current.settingsError).not.toBeNull();
+
+    await act(async () => {
+      await result.current.openSettings();
+    });
+    expect(result.current.settingsError).toBeNull();
+  });
+
+  it('should clear the settings error on reset', async () => {
+    mockOpenDeviceSettingsUseCase.execute.mockResolvedValue(
+      Result.fail(new DeviceSettingsUnavailableError()),
+    );
+
+    const { result } = renderContacts();
+
+    await act(async () => {
+      await result.current.openSettings();
+    });
+    expect(result.current.settingsError).not.toBeNull();
+
+    act(() => {
+      result.current.reset();
+    });
+
+    expect(result.current.settingsError).toBeNull();
+  });
+
+  it('should clear the settings error on demand', async () => {
+    mockOpenDeviceSettingsUseCase.execute.mockResolvedValue(
+      Result.fail(new DeviceSettingsUnavailableError()),
+    );
+
+    const { result } = renderContacts();
+
+    await act(async () => {
+      await result.current.openSettings();
+    });
+    expect(result.current.settingsError).not.toBeNull();
+
+    act(() => {
+      result.current.clearSettingsError();
+    });
+
+    expect(result.current.settingsError).toBeNull();
+  });
+
+  it('should return error when module is unavailable', async () => {
+    const { result } = renderContacts(false);
 
     let permissionGranted = false;
     await act(async () => {

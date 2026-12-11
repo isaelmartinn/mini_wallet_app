@@ -10,10 +10,18 @@ import { CONTACTS_MESSAGES } from '@contexts/contacts/presentation/messages';
 
 export type ContactsViewStatus = 'loading' | 'error' | 'success' | 'empty';
 
+export interface UseContactsOptions {
+  requestPermissionUseCase: RequestContactsPermissionUseCase;
+  getContactsUseCase: GetContactsUseCase;
+  openDeviceSettingsUseCase: OpenDeviceSettingsUseCase;
+  isAvailable: boolean;
+}
+
 export interface UseContactsReturn {
   contacts: Contact[];
   isLoading: boolean;
   error: string | null;
+  settingsError: string | null;
   permissionDenied: boolean;
   permissionGranted: boolean;
   canAskAgain: boolean;
@@ -22,6 +30,7 @@ export interface UseContactsReturn {
   requestPermission: () => Promise<boolean>;
   fetchContacts: () => Promise<void>;
   openSettings: () => Promise<Result<void>>;
+  clearSettingsError: () => void;
   reset: () => void;
 }
 
@@ -30,15 +39,16 @@ export interface UseContactsReturn {
  * Manages contacts state and interactions with use cases.
  * Requires injected use cases for testability.
  */
-export const useContacts = (
-  requestPermissionUseCase: RequestContactsPermissionUseCase,
-  getContactsUseCase: GetContactsUseCase,
-  isAvailable: boolean,
-  openDeviceSettingsUseCase: OpenDeviceSettingsUseCase,
-): UseContactsReturn => {
+export const useContacts = ({
+  requestPermissionUseCase,
+  getContactsUseCase,
+  openDeviceSettingsUseCase,
+  isAvailable,
+}: UseContactsOptions): UseContactsReturn => {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [settingsError, setSettingsError] = useState<string | null>(null);
   const [permissionDenied, setPermissionDenied] = useState(false);
   const [permissionGranted, setPermissionGranted] = useState(false);
   const [canAskAgain, setCanAskAgain] = useState(true);
@@ -119,17 +129,25 @@ export const useContacts = (
     }
   }, [isAvailable, permissionGranted, requestPermission, getContactsUseCase]);
 
-  const openSettings = useCallback(
-    (): Promise<Result<void>> => openDeviceSettingsUseCase.execute(),
-    [openDeviceSettingsUseCase],
-  );
+  const openSettings = useCallback(async (): Promise<Result<void>> => {
+    const result = await openDeviceSettingsUseCase.execute();
+    setSettingsError(
+      result.isFail() ? CONTACTS_MESSAGES.settingsUnavailable : null,
+    );
+    return result;
+  }, [openDeviceSettingsUseCase]);
 
   const reset = useCallback((): void => {
     setContacts([]);
     setError(null);
+    setSettingsError(null);
     setIsLoading(false);
     setPermissionDenied(false);
     setCanAskAgain(true);
+  }, []);
+
+  const clearSettingsError = useCallback((): void => {
+    setSettingsError(null);
   }, []);
 
   const status: ContactsViewStatus = isLoading
@@ -144,6 +162,7 @@ export const useContacts = (
     contacts,
     isLoading,
     error,
+    settingsError,
     permissionDenied,
     permissionGranted,
     canAskAgain,
@@ -152,6 +171,7 @@ export const useContacts = (
     requestPermission,
     fetchContacts,
     openSettings,
+    clearSettingsError,
     reset,
   };
 };
