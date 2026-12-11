@@ -21,7 +21,7 @@ When source, docs, rules or specs change, invoke the `verify` skill. Report ever
 
 ## Conventions
 
-- Use the `@/`, `@contexts/`, `@shared/` and `@core/` aliases. Do not use relative imports that go up a directory.
+- Use the `@contexts/`, `@shared/` and `@core/` aliases. Do not use relative imports that go up a directory.
 - New code goes under `src/contexts/`, `src/shared/` or `src/core/`. Do not add code to the legacy folders (`src/features/`, `src/store/`, `src/api/`, `src/services/`).
 - Do not use `any`.
 - Use Yarn. Pin exact versions in `package.json`. Keep `yarn.lock` in sync with `package.json` in the same change.

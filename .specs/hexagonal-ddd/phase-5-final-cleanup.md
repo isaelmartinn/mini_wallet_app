@@ -1,5 +1,7 @@
 # Phase 5 — Final Cleanup
 
+Status: Completed. The legacy folders are removed and the app uses only `src/contexts`, `src/shared` and `src/core`. Deviations: `src/components`, `src/theme` and `src/navigation` were not in the plan and moved to `src/shared/presentation` and `src/core/navigation`, and the `@/` alias was removed. The device settings opener became a contacts port, adapter and use case, and `src/utils` and `src/types` were split into shared modules, with the currency conversions replaced by `Money`. `.ai/rules.md` was removed and `.devin/rules/testing.md` was added. Lint, tests, format and type checks pass. The manual smoke test passed.
+
 Goal: remove old architecture folders and ensure the app exclusively uses the new hexagonal/DDD structure.
 
 This phase should be executed only after Phases 1–4 are complete and stable.

@@ -15,9 +15,9 @@ trigger: always_on
 - Prefer interfaces for object shapes and union types for finite states.
 
 ## Imports
-- Do not use relative imports that go up a directory (`../..`). Use the configured aliases: `@/*`, `@contexts/*`, `@shared/*`, `@core/*`.
+- Do not use relative imports that go up a directory (`../..`). Use the configured aliases: `@contexts/*`, `@shared/*`, `@core/*`.
 - Order imports: external packages, then aliases, then relative imports within the same folder.
-- Import from the folder barrel (`@/components/Button`), not from the file inside it.
+- Import from the folder barrel (`@shared/presentation/components/Button`), not from the file inside it.
 
 ## Folder layout
 - Each component, hook or screen lives in its own folder named after it, containing:
@@ -28,7 +28,7 @@ trigger: always_on
 
 ## Styles
 - No inline styles. Use `StyleSheet.create()` in the `.styles.ts` file next to the component.
-- Take colors, spacing and typography from `src/theme/`. Do not hardcode design values in components.
+- Take colors, spacing and typography from `src/shared/presentation/theme/`. Do not hardcode design values in components.
 
 ## Components
 - Keep components small and with a single responsibility.

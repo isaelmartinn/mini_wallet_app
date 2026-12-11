@@ -55,7 +55,7 @@ Run the steps in order. Never skip the approval gate in step 3.
 
 ## 2. Explore the code
 
-- Use `code_search` and `grep` to find the code the spec touches, in both the legacy folders (`src/features/`, `src/store/`, `src/api/`, `src/services/`, `src/hooks/`) and the contexts under `src/contexts/`.
+- Use `code_search` and `grep` to find the code the spec touches, in the contexts under `src/contexts/`, `src/shared/` and `src/core/`, and in any legacy folder that still exists (`src/features/`, `src/store/`, `src/api/`, `src/services/`, `src/hooks/`).
 - Note which legacy files the spec replaces, which imports must be redirected, and which tests sit next to them.
 - Do not edit anything in this step.
 
@@ -86,7 +86,7 @@ After approval:
 - Follow the ADRs and `.devin/rules/*`:
   - Layer dependency direction, the `Result` contract and value objects.
   - Manual DI in `src/core/di/`.
-  - The `@/`, `@contexts/`, `@shared/` and `@core/` aliases, with no relative imports that go up a directory.
+  - The `@contexts/`, `@shared/` and `@core/` aliases, with no relative imports that go up a directory.
   - No `any`.
   - Styles in `.styles.ts` files.
   - New code only under `src/contexts/`, `src/shared/` and `src/core/`.

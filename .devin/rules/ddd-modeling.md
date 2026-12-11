@@ -17,7 +17,7 @@ trigger: always_on
 - Rules that involve several entities or aggregates: a domain service.
 - Sequencing, calling ports and combining results: a use case.
 - UI state, rendering and user feedback: presentation.
-- Do not put business rules in components, hooks, Zustand stores or API adapters. The current `src/features/transactions/utils/validation` and `src/store/*` logic must move to these locations as the migration progresses.
+- Do not put business rules in components, hooks, Zustand stores or API adapters. The validation and store logic that used to live in `src/features/` and `src/store/` was moved to these locations during the migration.
 
 ## Money and amounts
 - Model money with a `Money` or `Amount` value object that holds the currency and the value.

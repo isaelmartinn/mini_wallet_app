@@ -108,13 +108,17 @@ Presentation imports from DI (examples):
 - Tests: `yarn test`
 - Formatting check (optional if used in repo): `yarn format:check`
 
-## Notes about existing project constraints
+## Notes about the current project layout
 
 - The project uses:
-  - React Native 0.76
-  - Zustand stores in `src/store/*`
-  - Mock APIs in `src/api/*`
-  - Native module wrapper in `src/services/ContactsService/*`
-  - Path alias `@/* -> src/*`
+  - React Native 0.76 and TypeScript (strict)
+  - Zustand stores in `src/contexts/<context>/presentation/store/`
+  - Mock APIs in `src/contexts/<context>/infrastructure/api/` and `src/shared/infrastructure/mock/`
+  - Native module wrapper in `src/contexts/contacts/infrastructure/repositories/NativeContactsRepository.ts`
+  - Path aliases `@contexts/*`, `@shared/*` and `@core/*`
+  - Shared presentation in `src/shared/presentation/` (components, theme, currency and navigation types)
+  - Composition root in `src/core/` (DI in `src/core/di/`, navigators in `src/core/navigation/`)
 
-All phases should preserve runtime behavior while gradually redirecting imports to the new architecture.
+The legacy folders (`src/features/`, `src/store/`, `src/api/`, `src/services/` and `src/hooks/`) were removed in phase 5.
+
+Each phase should preserve runtime behavior while gradually redirecting imports to the new architecture.
