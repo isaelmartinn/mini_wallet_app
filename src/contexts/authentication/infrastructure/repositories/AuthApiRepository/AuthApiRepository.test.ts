@@ -2,6 +2,7 @@ import { AuthApiRepository } from './AuthApiRepository';
 import { Identifier } from '@contexts/authentication/domain/value-objects/Identifier/Identifier';
 import { DEFAULT_BALANCE_IN_CENTS } from '@shared/infrastructure';
 import { MOCK_LOGIN_DELAY } from '@contexts/authentication/infrastructure/api/authMock/authMock';
+import { AuthConnectionError } from '@contexts/authentication/domain/errors/AuthConnectionError/AuthConnectionError';
 
 const identifierOf = (value: string): Identifier => {
   const result = Identifier.create(value);
@@ -18,6 +19,7 @@ describe('AuthApiRepository', () => {
 
   afterEach(() => {
     jest.useRealTimers();
+    jest.restoreAllMocks();
   });
 
   const login = async (value: string) => {
@@ -80,6 +82,19 @@ describe('AuthApiRepository', () => {
     jest.advanceTimersByTime(1);
     await promise;
     expect(onResolved).toHaveBeenCalledTimes(1);
+  });
+
+  it('maps an unexpected failure to AuthConnectionError and logs only the error name', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    jest.spyOn(globalThis, 'setTimeout').mockImplementation(() => {
+      throw new Error('timer unavailable');
+    });
+
+    const result = await repository.login(identifierOf('juan@example.com'));
+
+    expect(result.isFail()).toBe(true);
+    expect(result.error).toBeInstanceOf(AuthConnectionError);
+    expect(warn).toHaveBeenCalledWith('[auth] login failed', 'Error');
   });
 
   it('logs out successfully', () => {

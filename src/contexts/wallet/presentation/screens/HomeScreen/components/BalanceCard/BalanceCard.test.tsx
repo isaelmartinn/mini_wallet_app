@@ -1,5 +1,5 @@
 import React from 'react';
-import { render } from '@testing-library/react-native';
+import { render, fireEvent } from '@testing-library/react-native';
 import { BalanceCard } from './BalanceCard';
 
 describe('BalanceCard', () => {
@@ -39,5 +39,22 @@ describe('BalanceCard', () => {
     const { getByText } = render(<BalanceCard balance={1234567.89} />);
 
     expect(getByText('$1,234,567.89')).toBeTruthy();
+  });
+
+  it('shows the send money button and calls onSendMoney when pressed', () => {
+    const onSendMoney = jest.fn();
+    const { getByText } = render(
+      <BalanceCard balance={5000} onSendMoney={onSendMoney} />,
+    );
+
+    fireEvent.press(getByText('Enviar dinero'));
+
+    expect(onSendMoney).toHaveBeenCalledTimes(1);
+  });
+
+  it('hides the send money button when there is no handler', () => {
+    const { queryByText } = render(<BalanceCard balance={5000} />);
+
+    expect(queryByText('Enviar dinero')).toBeNull();
   });
 });

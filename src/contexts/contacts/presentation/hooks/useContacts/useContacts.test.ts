@@ -344,6 +344,53 @@ describe('useContacts', () => {
     expect(result.current.settingsError).toBeNull();
   });
 
+  it('should report loading while contacts are being read', async () => {
+    mockRequestPermissionUseCase.execute.mockResolvedValue(
+      Result.ok(new ContactsPermissionStatus(true, false)),
+    );
+    let resolveContacts: (value: Result<Contact[]>) => void = () => undefined;
+    mockGetContactsUseCase.execute.mockReturnValue(
+      new Promise(resolve => {
+        resolveContacts = resolve;
+      }),
+    );
+
+    const { result } = renderContacts();
+
+    let pending: Promise<void> = Promise.resolve();
+    await act(async () => {
+      pending = result.current.fetchContacts();
+    });
+
+    expect(result.current.isLoading).toBe(true);
+    expect(result.current.status).toBe('loading');
+
+    await act(async () => {
+      resolveContacts(Result.ok([new Contact('1', 'John Doe', '+1234567890')]));
+      await pending;
+    });
+
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.status).toBe('success');
+  });
+
+  it('should report empty when reading succeeds without contacts', async () => {
+    mockRequestPermissionUseCase.execute.mockResolvedValue(
+      Result.ok(new ContactsPermissionStatus(true, false)),
+    );
+    mockGetContactsUseCase.execute.mockResolvedValue(Result.ok([]));
+
+    const { result } = renderContacts();
+
+    await act(async () => {
+      await result.current.fetchContacts();
+    });
+
+    expect(result.current.contacts).toEqual([]);
+    expect(result.current.error).toBeNull();
+    expect(result.current.status).toBe('empty');
+  });
+
   it('should return error when module is unavailable', async () => {
     const { result } = renderContacts(false);
 
