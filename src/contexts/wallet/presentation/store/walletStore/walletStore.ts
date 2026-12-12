@@ -1,5 +1,4 @@
 import { create } from 'zustand';
-import type { GetCurrentUserUseCase } from '@contexts/authentication';
 import { type GetWalletDataUseCase } from '@contexts/wallet/application/use-cases/GetWalletDataUseCase/GetWalletDataUseCase';
 import { type RefreshWalletDataUseCase } from '@contexts/wallet/application/use-cases/RefreshWalletDataUseCase/RefreshWalletDataUseCase';
 import { MXN, Money } from '@shared/domain';
@@ -17,8 +16,8 @@ export interface WalletState {
 }
 
 export interface WalletActions {
-  fetchWalletData: () => Promise<void>;
-  refreshWalletData: () => Promise<void>;
+  fetchWalletData: (userId?: string) => Promise<void>;
+  refreshWalletData: (userId?: string) => Promise<void>;
   addTransaction: (transaction: Transaction) => void;
   updateBalance: (amount: number) => void;
   clearError: () => void;
@@ -30,7 +29,6 @@ export type WalletStore = WalletState & WalletActions;
 export interface WalletStoreDependencies {
   getWalletDataUseCase: GetWalletDataUseCase;
   refreshWalletDataUseCase: RefreshWalletDataUseCase;
-  getCurrentUserUseCase: GetCurrentUserUseCase;
 }
 
 const EMPTY_WALLET = new Wallet(Money.zero(MXN));
@@ -44,25 +42,21 @@ const walletState = (wallet: Wallet) => ({
 export const createWalletStore = ({
   getWalletDataUseCase,
   refreshWalletDataUseCase,
-  getCurrentUserUseCase,
 }: WalletStoreDependencies) => {
-  const currentUserId = async (): Promise<string | undefined> =>
-    (await getCurrentUserUseCase.execute()).value?.id;
-
   return create<WalletStore>()((set, get) => ({
     ...walletState(EMPTY_WALLET),
     isLoading: false,
     isRefreshing: false,
     error: null,
 
-    fetchWalletData: async () => {
+    fetchWalletData: async userId => {
       if (get().isLoading) {
         return;
       }
 
       set({ isLoading: true, error: null });
 
-      const result = await getWalletDataUseCase.execute(await currentUserId());
+      const result = await getWalletDataUseCase.execute(userId);
 
       result
         .onSuccess(wallet =>
@@ -71,16 +65,14 @@ export const createWalletStore = ({
         .onFail(error => set({ error: error.message, isLoading: false }));
     },
 
-    refreshWalletData: async () => {
+    refreshWalletData: async userId => {
       if (get().isRefreshing) {
         return;
       }
 
       set({ isRefreshing: true, error: null });
 
-      const result = await refreshWalletDataUseCase.execute(
-        await currentUserId(),
-      );
+      const result = await refreshWalletDataUseCase.execute(userId);
 
       result
         .onSuccess(wallet =>

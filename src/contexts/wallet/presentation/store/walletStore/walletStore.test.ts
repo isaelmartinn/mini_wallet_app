@@ -1,5 +1,4 @@
 import { createWalletStore } from './walletStore';
-import { GetCurrentUserUseCase } from '@contexts/authentication';
 import { GetWalletDataUseCase } from '@contexts/wallet/application/use-cases/GetWalletDataUseCase/GetWalletDataUseCase';
 import { RefreshWalletDataUseCase } from '@contexts/wallet/application/use-cases/RefreshWalletDataUseCase/RefreshWalletDataUseCase';
 import { MXN, Money } from '@shared/domain';
@@ -9,8 +8,6 @@ import { WalletConnectionError } from '@contexts/wallet/domain/errors/WalletConn
 import { WalletDataUnavailableError } from '@contexts/wallet/domain/errors/WalletDataUnavailableError/WalletDataUnavailableError';
 import { type IWalletRepository } from '@contexts/wallet/domain/repositories/IWalletRepository/IWalletRepository';
 import { Result } from '@shared/domain';
-
-const juan = { id: '1' };
 
 const transaction = (id: string): Transaction =>
   new Transaction(
@@ -37,20 +34,15 @@ const seedWallet = (store: WalletStoreApi, wallet: Wallet): void => {
 
 describe('walletStore', () => {
   let repository: jest.Mocked<IWalletRepository>;
-  let session: Result<{ id: string } | null>;
 
   const buildStore = () =>
     createWalletStore({
       getWalletDataUseCase: new GetWalletDataUseCase(repository),
       refreshWalletDataUseCase: new RefreshWalletDataUseCase(repository),
-      getCurrentUserUseCase: new GetCurrentUserUseCase({
-        getCurrentUser: jest.fn().mockResolvedValue(session),
-      }),
     });
 
   beforeEach(() => {
     repository = { getWallet: jest.fn() };
-    session = Result.ok(juan);
   });
 
   describe('fetchWalletData', () => {
@@ -68,17 +60,16 @@ describe('walletStore', () => {
       expect(store.getState().error).toBeNull();
     });
 
-    it('fetches with the id of the current user', async () => {
+    it('fetches with the given user id', async () => {
       repository.getWallet.mockResolvedValue(Result.ok(walletWith(0)));
       const store = buildStore();
 
-      await store.getState().fetchWalletData();
+      await store.getState().fetchWalletData('1');
 
       expect(repository.getWallet).toHaveBeenCalledWith('1');
     });
 
-    it('fetches without a user id when there is no session', async () => {
-      session = Result.ok(null);
+    it('fetches without a user id when none is given', async () => {
       repository.getWallet.mockResolvedValue(Result.ok(walletWith(0)));
       const store = buildStore();
 
@@ -133,6 +124,15 @@ describe('walletStore', () => {
       expect(store.getState().balance).toBe(6000);
       expect(store.getState().isRefreshing).toBe(false);
       expect(store.getState().error).toBeNull();
+    });
+
+    it('refreshes with the given user id', async () => {
+      repository.getWallet.mockResolvedValue(Result.ok(walletWith(6000)));
+      const store = buildStore();
+
+      await store.getState().refreshWalletData('1');
+
+      expect(repository.getWallet).toHaveBeenCalledWith('1');
     });
 
     it('stores the error when the refresh fails', async () => {
