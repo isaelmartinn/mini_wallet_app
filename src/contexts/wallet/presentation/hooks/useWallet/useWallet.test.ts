@@ -1,9 +1,13 @@
 import { renderHook } from '@testing-library/react-native';
 import { useWallet } from './useWallet';
+import { useAuthSession } from '@contexts/authentication';
 import { useWalletStore } from '@core/di/providers/WalletProvider/WalletProvider';
 
 jest.mock('@core/di/providers/WalletProvider/WalletProvider', () => ({
   useWalletStore: jest.fn(),
+}));
+jest.mock('@contexts/authentication', () => ({
+  useAuthSession: jest.fn(),
 }));
 
 describe('useWallet', () => {
@@ -13,6 +17,10 @@ describe('useWallet', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    (useAuthSession as unknown as jest.Mock).mockReturnValue({
+      user: { id: '1' },
+      isAuthenticated: true,
+    });
     (useWalletStore as unknown as jest.Mock).mockReturnValue({
       balance: 1000,
       transactions: [],
@@ -35,21 +43,23 @@ describe('useWallet', () => {
     expect(result.current.error).toBeNull();
   });
 
-  it('should call refreshWalletData when handleRefresh is called', () => {
+  it('should call refreshWalletData with the session user id when handleRefresh is called', () => {
     const { result } = renderHook(() => useWallet());
 
     result.current.handleRefresh();
 
     expect(mockRefreshWalletData).toHaveBeenCalledTimes(1);
+    expect(mockRefreshWalletData).toHaveBeenCalledWith('1');
   });
 
-  it('should call clearError and fetchWalletData when handleRetry is called', () => {
+  it('should call clearError and fetchWalletData with the session user id when handleRetry is called', () => {
     const { result } = renderHook(() => useWallet());
 
     result.current.handleRetry();
 
     expect(mockClearError).toHaveBeenCalledTimes(1);
     expect(mockFetchWalletData).toHaveBeenCalledTimes(1);
+    expect(mockFetchWalletData).toHaveBeenCalledWith('1');
   });
 
   describe('status', () => {

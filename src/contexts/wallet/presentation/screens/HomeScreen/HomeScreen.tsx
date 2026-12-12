@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { DrawerNavigationProp } from '@react-navigation/drawer';
 import { Menu } from 'lucide-react-native';
-import { useCurrentUser } from '@contexts/authentication';
+import { useAuthSession } from '@contexts/authentication';
 import { useWallet } from '@contexts/wallet/presentation/hooks/useWallet/useWallet';
 import { BalanceCard } from './components/BalanceCard/BalanceCard';
 import { TransactionList } from './components/TransactionList/TransactionList';
@@ -21,7 +21,7 @@ type HomeScreenProps = {
 };
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
-  const { user } = useCurrentUser();
+  const { user } = useAuthSession();
   const {
     balance,
     transactions,

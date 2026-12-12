@@ -1,13 +1,13 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import { HomeScreen } from './HomeScreen';
-import { useCurrentUser } from '@contexts/authentication';
+import { useAuthSession } from '@contexts/authentication';
 import { useWallet } from '@contexts/wallet/presentation/hooks/useWallet/useWallet';
 import { DrawerNavigationProp } from '@react-navigation/drawer';
 import { AppStackParamList } from '@shared/presentation';
 
 jest.mock(
-  '@contexts/authentication/presentation/hooks/useCurrentUser/useCurrentUser',
+  '@contexts/authentication/presentation/hooks/useAuthSession/useAuthSession',
 );
 jest.mock('@contexts/wallet/presentation/hooks/useWallet/useWallet');
 jest.mock('./components/BalanceCard/BalanceCard', () => {
@@ -89,9 +89,9 @@ describe('HomeScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
 
-    (useCurrentUser as jest.Mock).mockReturnValue({
+    (useAuthSession as jest.Mock).mockReturnValue({
       user: mockUser,
-      isLoading: false,
+      isAuthenticated: true,
     });
 
     (useWallet as jest.Mock).mockReturnValue({
@@ -280,9 +280,9 @@ describe('HomeScreen', () => {
   });
 
   it('should render correctly when user is null', () => {
-    (useCurrentUser as jest.Mock).mockReturnValue({
+    (useAuthSession as jest.Mock).mockReturnValue({
       user: null,
-      isLoading: false,
+      isAuthenticated: false,
     });
 
     const { getByText, getByTestId } = render(

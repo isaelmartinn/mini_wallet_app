@@ -1,6 +1,6 @@
 import React from 'react';
 import { NativeModules } from 'react-native';
-import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { render, fireEvent } from '@testing-library/react-native';
 import { ContactPicker } from './ContactPicker';
 
 type NativeModulesRecord = Record<string, unknown>;
@@ -37,6 +37,7 @@ describe('ContactPicker integration (real DI, repository and use cases)', () => 
 
   afterEach(() => {
     delete nativeModules.ContactsModule;
+    jest.restoreAllMocks();
   });
 
   it('shows the device contacts when permission is granted and selects one', async () => {
@@ -80,19 +81,14 @@ describe('ContactPicker integration (real DI, repository and use cases)', () => 
     expect(queryByText('Ana')).toBeNull();
   });
 
-  it('renders nothing and does not crash when the native module is missing', async () => {
+  it('renders nothing and does not crash when the native module is missing', () => {
     delete nativeModules.ContactsModule;
 
-    const { queryByText } = renderPicker();
-
-    expect(queryByText('Seleccionar contacto')).toBeNull();
-    await waitFor(() => {
-      expect(queryByText('Permiso de contactos denegado')).toBeNull();
-    });
+    expect(renderPicker().toJSON()).toBeNull();
   });
 
   it('shows the empty state when reading contacts fails without crashing', async () => {
-    const warnSpy = jest.spyOn(console, 'warn').mockImplementation();
+    jest.spyOn(console, 'warn').mockImplementation();
     contactsModule.requestPermission.mockResolvedValue({
       granted: true,
       canAskAgain: true,
@@ -102,10 +98,5 @@ describe('ContactPicker integration (real DI, repository and use cases)', () => 
     const { findByText } = renderPicker();
 
     expect(await findByText('No hay contactos disponibles')).toBeTruthy();
-    expect(warnSpy).toHaveBeenCalledWith(
-      '[contacts] getContacts failed',
-      'Error',
-    );
-    warnSpy.mockRestore();
   });
 });

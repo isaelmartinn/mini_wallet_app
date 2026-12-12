@@ -7,12 +7,11 @@ import {
   createWalletStateRepository,
   createWalletStore,
 } from '@contexts/wallet/presentation/store/walletStore/walletStore';
-import { AuthProvider } from '../AuthProvider/AuthProvider';
 
 /**
  * Wallet context provider.
  * Provides dependency injection for wallet use cases and the repository.
- * The current user comes from the authentication context through its published use case.
+ * The current user is passed in by the presentation layer from the auth session.
  */
 const repository = new WalletApiRepository();
 
@@ -20,7 +19,6 @@ export const WalletProvider = {
   repository,
   getWalletDataUseCase: new GetWalletDataUseCase(repository),
   refreshWalletDataUseCase: new RefreshWalletDataUseCase(repository),
-  getCurrentUserUseCase: AuthProvider.getCurrentUserUseCase,
 };
 
 export const useWalletStore = createWalletStore(WalletProvider);

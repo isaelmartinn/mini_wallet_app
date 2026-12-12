@@ -1,3 +1,4 @@
+import { useAuthSession } from '@contexts/authentication';
 import { useWalletStore } from '@core/di/providers/WalletProvider/WalletProvider';
 
 export type WalletStatus = 'loading' | 'error' | 'success' | 'empty';
@@ -29,14 +30,15 @@ export const useWallet = () => {
     refreshWalletData,
     clearError,
   } = useWalletStore();
+  const { user } = useAuthSession();
 
   const handleRefresh = () => {
-    refreshWalletData();
+    refreshWalletData(user?.id);
   };
 
   const handleRetry = () => {
     clearError();
-    fetchWalletData();
+    fetchWalletData(user?.id);
   };
 
   return {
