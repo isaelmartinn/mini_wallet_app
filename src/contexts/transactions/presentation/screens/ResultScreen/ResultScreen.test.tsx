@@ -190,6 +190,22 @@ describe('ResultScreen', () => {
     });
   });
 
+  describe('Without result yet', () => {
+    beforeEach(() => {
+      mockFlow({ result: null });
+    });
+
+    it('should show the loading text until the transaction has a result', () => {
+      const { getByText, queryByText } = render(
+        <ResultScreen navigation={mockNavigation} />,
+      );
+
+      expect(getByText('Cargando...')).toBeTruthy();
+      expect(queryByText('Transacción fallida')).toBeNull();
+      expect(queryByText('¡Transacción exitosa!')).toBeNull();
+    });
+  });
+
   describe('Processing state', () => {
     beforeEach(() => {
       mockFlow({

@@ -1,5 +1,6 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
+import { AlertCircle, Clock, WifiOff, XCircle } from 'lucide-react-native';
 import { TransactionError } from './TransactionError';
 import { TransactionErrorType } from '@contexts/transactions/domain/errors/TransactionFailedError/TransactionFailedError';
 
@@ -56,6 +57,9 @@ describe('TransactionError', () => {
     );
 
     expect(getByText('Reintentando...')).toBeTruthy();
+
+    fireEvent.press(getByText('Reintentando...'));
+    expect(mockProps.onRetry).not.toHaveBeenCalled();
   });
 
   it('renders correct icon for INSUFFICIENT_FUNDS error', () => {
@@ -78,5 +82,20 @@ describe('TransactionError', () => {
     );
 
     expect(getByText('Transacción fallida')).toBeTruthy();
+  });
+
+  describe('Icon by error type', () => {
+    it.each([
+      [TransactionErrorType.NETWORK_ERROR, WifiOff],
+      [TransactionErrorType.INSUFFICIENT_FUNDS, AlertCircle],
+      [TransactionErrorType.TIMEOUT, Clock],
+      [TransactionErrorType.UNKNOWN, XCircle],
+    ])('renders the icon for %s', (errorType, Icon) => {
+      const { UNSAFE_getByType } = render(
+        <TransactionError {...mockProps} errorType={errorType} />,
+      );
+
+      expect(UNSAFE_getByType(Icon)).toBeTruthy();
+    });
   });
 });
