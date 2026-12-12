@@ -1,6 +1,6 @@
 # BDD with Gherkin and Cucumber
 
-Status: Approved decisions, not implemented. Co-location of feature files, step file naming (`X.spec.ts`) and the journey location (next to the orchestrating use case) were decided on 2026-12-12.
+Status: Completed. Deviations: `@types/node` is 24.19.4 (24.19.5 was under 7 days old), `tsconfig.json` `types` adds `node`, `test` runs Jest and then Cucumber through `posttest` so `yarn test --coverage` still works, and the pilot covers only `TransactionValidationService` (confirmation outcomes move to a later spec).
 
 Goal: write business rules as Gherkin feature files next to the module they test, and run them with Cucumber in `yarn test`, next to the existing Jest unit tests. Migrate coverage per bounded context, then add cross-context journeys.
 

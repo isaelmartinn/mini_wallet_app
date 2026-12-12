@@ -33,6 +33,7 @@ trigger: always_on
 - Shared and core roots have one barrel each: `src/shared/{domain,presentation,infrastructure}/index.ts` and `src/core/navigation/index.ts`. `src/core/di/` has no barrel. Layers inside a context have no barrel.
 - These files stay loose: `src/App.tsx`, `src/contexts/transactions/presentation/{constants,types}.ts`, `src/shared/presentation/navigation/types.ts`, `src/shared/presentation/types/images.d.ts`, `src/core/di/container.ts`, `src/shared/presentation/theme/Theme.ts`.
 - Tests sit next to the module they test. Do not create `__tests__` folders.
+- BDD files sit in the module folder too: `Name/Name.feature` and the step definitions in `Name/Name.spec.ts`.
 - Do not add new code under the legacy folders (`src/features/*`, `src/store/*`, `src/api/*`, `src/services/*`). New code goes under `src/contexts/*`, `src/shared/*` or `src/core/*`.
 
 ## Styles
