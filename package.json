@@ -11,7 +11,9 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,js,jsx,json}\"",
     "start": "react-native start",
-    "test": "jest"
+    "test": "jest",
+    "posttest": "cucumber-js",
+    "test:bdd": "cucumber-js"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.0.0",
@@ -36,6 +38,7 @@
     "@babel/runtime": "7.25.0",
     "@commitlint/cli": "20.5.3",
     "@commitlint/config-conventional": "20.5.3",
+    "@cucumber/cucumber": "13.3.0",
     "@react-native-community/cli": "20.2.0",
     "@react-native-community/cli-platform-apple": "20.2.0",
     "@react-native/babel-preset": "0.76.5",
@@ -44,6 +47,7 @@
     "@react-native/typescript-config": "0.76.5",
     "@testing-library/react-native": "12.8.1",
     "@types/jest": "29.5.12",
+    "@types/node": "24.19.4",
     "@types/react": "18.3.3",
     "@types/react-test-renderer": "18.3.0",
     "@typescript-eslint/eslint-plugin": "6.0.0",
@@ -61,10 +65,11 @@
     "lefthook": "2.2.4",
     "prettier": "2.8.8",
     "react-test-renderer": "18.3.1",
+    "tsx": "4.23.15",
     "typescript": "5.0.4"
   },
   "engines": {
-    "node": ">=20.19.4"
+    "node": ">=24.22.1"
   },
   "packageManager": "yarn@1.22.22"
 }

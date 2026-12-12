@@ -1,0 +1,35 @@
+Feature: Transaction validation
+  A transfer needs a positive amount that the wallet balance covers, and a recipient.
+
+  Scenario Outline: Reject an amount that is not positive
+    Given a wallet balance of 500 pesos
+    When the user enters an amount of <amount> pesos
+    Then the transaction is rejected because the amount is invalid
+
+    Examples:
+      | amount |
+      | 0      |
+      | -50    |
+
+  Scenario Outline: Accept an amount the balance covers
+    Given a wallet balance of 500 pesos
+    When the user enters an amount of <amount> pesos
+    Then the transaction amount is accepted
+
+    Examples:
+      | amount |
+      | 1      |
+      | 500    |
+
+  Scenario: Reject an amount above the balance
+    Given a wallet balance of 500 pesos
+    When the user enters an amount of 600 pesos
+    Then the transaction is rejected because the balance is insufficient
+
+  Scenario: Reject a recipient without a name
+    When the user enters the recipient name "" and account "1234567890"
+    Then the recipient is rejected because the name is required
+
+  Scenario: Reject a recipient without an account
+    When the user enters the recipient name "Juan Pérez" and account ""
+    Then the recipient is rejected because the account is required

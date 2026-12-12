@@ -39,7 +39,7 @@ src/
 
 ### Prerequisites
 
-- Node.js >= 18
+- Node.js 24.22.1 (pinned in `.nvmrc`)
 - Yarn 1.22+
 - Xcode (for iOS development)
 - Android Studio (for Android development)
@@ -70,8 +70,11 @@ yarn android
 ### Testing
 
 ```bash
-# Run tests
+# Run Jest and Cucumber tests
 yarn test
+
+# Run only the BDD scenarios
+yarn test:bdd
 
 # Run tests in watch mode
 yarn test --watch
@@ -96,8 +99,6 @@ yarn format
 yarn format:check
 ```
 
-<<<<<<< HEAD
-=======
 ## Features
 
 ### ✅ Plan 02: Authentication & Session (Completed)
@@ -150,7 +151,6 @@ yarn format:check
 
 - Plan 04: Transaction Flow & Validations (In Progress)
 
->>>>>>> 539c6f1 (docs(rules): replace .ai rules with devin rules and testing rule)
 ## Development
 
 ### Architecture

@@ -14,7 +14,7 @@
     "skipLibCheck": true,
     "allowJs": true,
     "forceConsistentCasingInFileNames": true,
-    "types": ["jest", "@testing-library/react-native"],
+    "types": ["jest", "@testing-library/react-native", "node"],
     "paths": {
       "@contexts/*": ["./src/contexts/*"],
       "@shared/*": ["./src/shared/*"],
