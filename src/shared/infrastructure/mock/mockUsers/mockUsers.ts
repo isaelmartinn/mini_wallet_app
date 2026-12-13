@@ -29,5 +29,3 @@ export const MOCK_USERS: MockUser[] = [
     balanceInCents: 750050,
   },
 ];
-
-export const DEFAULT_BALANCE_IN_CENTS = 1_000_000;

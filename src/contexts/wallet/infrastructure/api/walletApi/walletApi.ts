@@ -1,4 +1,4 @@
-import { MOCK_USERS, DEFAULT_BALANCE_IN_CENTS } from '@shared/infrastructure';
+import { MOCK_USERS } from '@shared/infrastructure';
 
 export interface WalletTransactionDto {
   id: string;
@@ -138,13 +138,18 @@ export const walletApi = {
 
     const mockUser = MOCK_USERS.find(user => user.id === userId);
 
-    const balanceInCents = mockUser
-      ? mockUser.balanceInCents
-      : DEFAULT_BALANCE_IN_CENTS;
+    if (!mockUser) {
+      return {
+        success: false,
+        balanceInCents: 0,
+        transactions: [],
+        error: 'Error al cargar los datos de la wallet. Intenta de nuevo.',
+      };
+    }
 
     return {
       success: true,
-      balanceInCents,
+      balanceInCents: mockUser.balanceInCents,
       transactions: MOCK_TRANSACTIONS,
     };
   },
