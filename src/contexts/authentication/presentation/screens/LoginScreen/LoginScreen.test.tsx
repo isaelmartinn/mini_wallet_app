@@ -112,8 +112,16 @@ describe('LoginScreen', () => {
     expect(input.props.value).toBe('test@example.com');
   });
 
-  it('debe mostrar el selector de resultado de transacción en desarrollo', () => {
-    const { getByTestId } = render(<LoginScreen />);
+  it('no debe mostrar el selector de resultado de transacción por defecto', () => {
+    const { queryByTestId } = render(<LoginScreen />);
+
+    expect(queryByTestId('debug-outcome-SUCCESS')).toBeNull();
+  });
+
+  it('debe mostrar el selector de resultado de transacción al mantener presionado el título en desarrollo', () => {
+    const { getByTestId, getByText } = render(<LoginScreen />);
+
+    fireEvent(getByText('Bienvenido'), 'longPress');
 
     expect(getByTestId('debug-outcome-SUCCESS')).toBeTruthy();
   });
@@ -125,7 +133,9 @@ describe('LoginScreen', () => {
       false,
     );
 
-    const { queryByTestId } = render(<LoginScreen />);
+    const { getByText, queryByTestId } = render(<LoginScreen />);
+
+    fireEvent(getByText('Bienvenido'), 'longPress');
 
     expect(queryByTestId('debug-outcome-SUCCESS')).toBeNull();
   });
