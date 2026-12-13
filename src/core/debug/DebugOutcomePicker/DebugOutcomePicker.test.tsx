@@ -1,11 +1,11 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
-import { debugTransactionOutcome } from '@shared/infrastructure/debugOutcome/debugOutcome';
+import { forcedOutcomeControl } from '@core/di/providers/TransactionsProvider/TransactionsProvider';
 import { DebugOutcomePicker } from './DebugOutcomePicker';
 
 describe('DebugOutcomePicker', () => {
   afterEach(() => {
-    debugTransactionOutcome.set(null);
+    forcedOutcomeControl.set(null);
   });
 
   it('renders one option for each forced outcome', () => {
@@ -27,7 +27,7 @@ describe('DebugOutcomePicker', () => {
 
     fireEvent.press(getByTestId('debug-outcome-NETWORK_ERROR'));
 
-    expect(debugTransactionOutcome.get()).toBe('NETWORK_ERROR');
+    expect(forcedOutcomeControl.get()).toBe('NETWORK_ERROR');
     expect(getByText('Resultado forzado: NETWORK_ERROR')).toBeTruthy();
   });
 

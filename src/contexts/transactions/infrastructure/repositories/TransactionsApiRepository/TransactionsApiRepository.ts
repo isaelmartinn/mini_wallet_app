@@ -1,4 +1,4 @@
-import { transactionsApi } from '@contexts/transactions/infrastructure/api/transactionsApi/transactionsApi';
+import { type TransactionsApi } from '@contexts/transactions/infrastructure/api/transactionsApi/transactionsApi';
 import { Result } from '@shared/domain';
 import type { Money } from '@shared/domain';
 import {
@@ -12,13 +12,23 @@ import { type Recipient } from '@contexts/transactions/domain/value-objects/Reci
 const errorName = (error: unknown): string =>
   error instanceof Error ? error.name : 'UnknownError';
 
+export interface TransactionsApiRepositoryOptions {
+  api: TransactionsApi;
+}
+
 export class TransactionsApiRepository implements ITransactionsRepository {
+  private readonly api: TransactionsApi;
+
+  constructor({ api }: TransactionsApiRepositoryOptions) {
+    this.api = api;
+  }
+
   async sendMoney(
     amount: Money,
     recipient: Recipient,
   ): Promise<Result<TransactionReceipt>> {
     try {
-      const response = await transactionsApi.sendMoney(
+      const response = await this.api.sendMoney(
         amount.toPesos(),
         recipient.name.value,
       );
