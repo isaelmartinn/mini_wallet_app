@@ -4,7 +4,9 @@ import {
   Text,
   SafeAreaView,
   KeyboardAvoidingView,
+  Keyboard,
   Platform,
+  Pressable,
   TextInput,
 } from 'react-native';
 import { StackNavigationProp } from '@react-navigation/stack';
@@ -102,7 +104,10 @@ export const AmountScreen: React.FC<AmountScreenProps> = ({ navigation }) => {
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardView}>
-        <View style={styles.content}>
+        <Pressable
+          style={styles.content}
+          onPress={Keyboard.dismiss}
+          accessible={false}>
           <View style={styles.header}>
             <Text style={styles.title}>¿Cuánto quieres enviar?</Text>
             <Text style={styles.balanceLabel}>Saldo disponible</Text>
@@ -112,6 +117,7 @@ export const AmountScreen: React.FC<AmountScreenProps> = ({ navigation }) => {
           <View style={styles.inputContainer}>
             <Text style={styles.currencySymbol}>$</Text>
             <TextInput
+              testID="amount-input"
               value={formatInputAmount(inputValue)}
               onChangeText={handleAmountChange}
               placeholder="0.00"
@@ -127,10 +133,11 @@ export const AmountScreen: React.FC<AmountScreenProps> = ({ navigation }) => {
               <Text style={styles.errorText}>{error}</Text>
             </View>
           )}
-        </View>
+        </Pressable>
 
         <View style={styles.footer}>
           <Button
+            testID="amount-continue"
             title="Continuar"
             onPress={handleContinue}
             disabled={isButtonDisabled}
