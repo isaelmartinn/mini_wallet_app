@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import {
-  debugTransactionOutcome,
-  type ForcedTransactionOutcome,
-} from '@shared/infrastructure/debugOutcome/debugOutcome';
+import type { ForcedTransactionOutcome } from '@contexts/transactions/infrastructure/api/transactionsApi/transactionsApi';
+import { forcedOutcomeControl } from '@core/di/providers/TransactionsProvider/TransactionsProvider';
 import { styles } from './DebugOutcomePicker.styles';
 
 interface DebugOutcomeOption {
@@ -21,11 +19,11 @@ const OPTIONS: DebugOutcomeOption[] = [
 
 export const DebugOutcomePicker: React.FC = () => {
   const [selected, setSelected] = useState<ForcedTransactionOutcome | null>(
-    debugTransactionOutcome.get(),
+    forcedOutcomeControl.get(),
   );
 
   const handleSelect = (outcome: ForcedTransactionOutcome): void => {
-    debugTransactionOutcome.set(outcome);
+    forcedOutcomeControl.set(outcome);
     setSelected(outcome);
   };
 

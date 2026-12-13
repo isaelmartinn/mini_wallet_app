@@ -1,11 +1,18 @@
-import { debugTransactionOutcome } from '@shared/infrastructure/debugOutcome/debugOutcome';
-import { transactionsApi } from './transactionsApi';
+import {
+  createTransactionsApi,
+  type ForcedTransactionOutcome,
+  type TransactionApiResponse,
+  type TransactionsApi,
+} from './transactionsApi';
 
-const sendMoney = (): ReturnType<typeof transactionsApi.sendMoney> =>
-  transactionsApi.sendMoney(100, 'Juan Pérez');
+const createApi = (
+  forced: ForcedTransactionOutcome | null = null,
+): TransactionsApi => createTransactionsApi({ getForcedOutcome: () => forced });
 
-const sendAndWait = async () => {
-  const promise = sendMoney();
+const sendAndWait = async (
+  api: TransactionsApi,
+): Promise<TransactionApiResponse> => {
+  const promise = api.sendMoney(100, 'Juan Pérez');
   await jest.advanceTimersByTimeAsync(2000);
   return promise;
 };
@@ -23,10 +30,12 @@ describe('transactionsApi.sendMoney', () => {
   it('answers after 2 seconds', async () => {
     jest.spyOn(Math, 'random').mockReturnValue(0.3);
     let answered = false;
-    const promise = sendMoney().then(response => {
-      answered = true;
-      return response;
-    });
+    const promise = createApi()
+      .sendMoney(100, 'Juan Pérez')
+      .then(response => {
+        answered = true;
+        return response;
+      });
 
     await jest.advanceTimersByTimeAsync(1999);
     expect(answered).toBe(false);
@@ -39,7 +48,7 @@ describe('transactionsApi.sendMoney', () => {
   it('returns a transaction id when the outcome is a success', async () => {
     jest.spyOn(Math, 'random').mockReturnValue(0.3);
 
-    const response = await sendAndWait();
+    const response = await sendAndWait(createApi());
 
     expect(response).toEqual({
       success: true,
@@ -77,29 +86,26 @@ describe('transactionsApi.sendMoney', () => {
     async (_name, random, errorType, errorMessage) => {
       jest.spyOn(Math, 'random').mockReturnValue(random);
 
-      const response = await sendAndWait();
+      const response = await sendAndWait(createApi());
 
       expect(response).toEqual({ success: false, errorType, errorMessage });
     },
   );
 });
 
-describe('transactionsApi.sendMoney with a debug forced outcome', () => {
+describe('transactionsApi.sendMoney with a forced outcome', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     jest.spyOn(Math, 'random').mockReturnValue(0.3);
   });
 
   afterEach(() => {
-    debugTransactionOutcome.set(null);
     jest.useRealTimers();
     jest.restoreAllMocks();
   });
 
   it('returns the forced failure instead of the random outcome', async () => {
-    debugTransactionOutcome.set('TIMEOUT');
-
-    const response = await sendAndWait();
+    const response = await sendAndWait(createApi('TIMEOUT'));
 
     expect(response).toEqual({
       success: false,
@@ -109,30 +115,13 @@ describe('transactionsApi.sendMoney with a debug forced outcome', () => {
   });
 
   it('returns a transaction id when the forced outcome is a success', async () => {
-    debugTransactionOutcome.set('SUCCESS');
     jest.spyOn(Math, 'random').mockReturnValue(0.97);
 
-    const response = await sendAndWait();
+    const response = await sendAndWait(createApi('SUCCESS'));
 
     expect(response).toEqual({
       success: true,
       transactionId: expect.stringMatching(/^TXN-\d+-[a-z0-9]+$/),
-    });
-  });
-
-  it('ignores the forced outcome when the app is not in development', async () => {
-    jest.replaceProperty(
-      global as unknown as { __DEV__: boolean },
-      '__DEV__',
-      false,
-    );
-    debugTransactionOutcome.set('NETWORK_ERROR');
-
-    const response = await sendAndWait();
-
-    expect(response).toEqual({
-      success: true,
-      transactionId: expect.any(String),
     });
   });
 });

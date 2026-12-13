@@ -51,12 +51,14 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     padding: Theme.spacing.md,
     borderRadius: Theme.borderRadius.md,
-    backgroundColor: Theme.colors.errorLight,
+    borderWidth: 1,
+    borderColor: Theme.colors.border,
+    backgroundColor: Theme.colors.surfaceSecondary,
     gap: Theme.spacing.sm,
   },
   logoutText: {
     fontSize: 16,
     fontWeight: '600',
-    color: Theme.colors.error,
+    color: Theme.colors.text,
   },
 });

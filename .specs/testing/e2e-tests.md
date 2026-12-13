@@ -1,6 +1,6 @@
 # E2E Tests
 
-Status: Completed. The outcome switch is a debug-only override (`src/shared/infrastructure/debugOutcome`) driven from a debug picker on Login, the iOS contacts seed edits the simulator AddressBook database, and the release check inspected the production JS bundle rather than an installed release build. E2E does not run in CI. The `pr` skill runs it locally before a pull request is opened (`.specs/tooling/ci-pipeline.md`).
+Status: Completed. The outcome switch is a debug-only override (`src/core/debug/ForcedOutcomeControl`, wired in `src/core/di/providers/TransactionsProvider`) driven from a debug picker that opens with a long press on the Login title, the iOS contacts seed edits the simulator AddressBook database, and the release check inspected the production JS bundle rather than an installed release build. E2E does not run in CI. The `pr` skill runs it locally before a pull request is opened (`.specs/tooling/ci-pipeline.md`).
 
 Goal: prove that the whole app works on a simulator or emulator, driven through its UI, with real navigation, real storage and the real native contacts module. E2E is the top level of the pyramid. It runs few flows, the critical ones.
 

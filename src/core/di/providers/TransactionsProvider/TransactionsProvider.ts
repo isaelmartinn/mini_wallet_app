@@ -2,17 +2,25 @@ import { ProcessTransactionUseCase } from '@contexts/transactions/application/us
 import { SetAmountUseCase } from '@contexts/transactions/application/use-cases/SetAmountUseCase/SetAmountUseCase';
 import { SetRecipientUseCase } from '@contexts/transactions/application/use-cases/SetRecipientUseCase/SetRecipientUseCase';
 import { TransactionValidationService } from '@contexts/transactions/domain/services/TransactionValidationService/TransactionValidationService';
+import { createTransactionsApi } from '@contexts/transactions/infrastructure/api/transactionsApi/transactionsApi';
 import { TransactionsApiRepository } from '@contexts/transactions/infrastructure/repositories/TransactionsApiRepository/TransactionsApiRepository';
 import { WalletGateway } from '@contexts/transactions/infrastructure/gateways/WalletGateway/WalletGateway';
 import { createTransactionFlowStore } from '@contexts/transactions/presentation/store/transactionFlowStore/transactionFlowStore';
+import { createForcedOutcomeControl } from '@core/debug/ForcedOutcomeControl/ForcedOutcomeControl';
 import { walletUseCases } from '../WalletProvider/WalletProvider';
 
 /**
  * Transactions context provider.
  * Provides dependency injection for transactions use cases, the repository and the wallet gateway.
  * The wallet is reached through its published use cases.
+ * The forced outcome is a debug-only control, enabled in __DEV__ builds only.
  */
-const repository = new TransactionsApiRepository();
+export const forcedOutcomeControl = createForcedOutcomeControl({
+  enabled: __DEV__,
+});
+const repository = new TransactionsApiRepository({
+  api: createTransactionsApi({ getForcedOutcome: forcedOutcomeControl.get }),
+});
 const validationService = new TransactionValidationService();
 const walletGateway = new WalletGateway(
   walletUseCases.getBalanceUseCase,

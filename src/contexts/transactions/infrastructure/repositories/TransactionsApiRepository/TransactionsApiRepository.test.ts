@@ -1,5 +1,4 @@
 import { TransactionsApiRepository } from './TransactionsApiRepository';
-import { transactionsApi } from '@contexts/transactions/infrastructure/api/transactionsApi/transactionsApi';
 import { AccountOrPhone } from '@contexts/transactions/domain/value-objects/AccountOrPhone/AccountOrPhone';
 import { Recipient } from '@contexts/transactions/domain/value-objects/Recipient/Recipient';
 import { RecipientName } from '@contexts/transactions/domain/value-objects/RecipientName/RecipientName';
@@ -9,11 +8,7 @@ import {
 } from '@contexts/transactions/domain/errors/TransactionFailedError/TransactionFailedError';
 import { MXN, Money } from '@shared/domain';
 
-jest.mock(
-  '@contexts/transactions/infrastructure/api/transactionsApi/transactionsApi',
-);
-
-const sendMoney = transactionsApi.sendMoney as jest.Mock;
+const sendMoney = jest.fn();
 
 const amount = Money.fromPesos(100, MXN).getOrThrow();
 const recipient = new Recipient(
@@ -26,7 +21,9 @@ describe('TransactionsApiRepository', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    repository = new TransactionsApiRepository();
+    repository = new TransactionsApiRepository({
+      api: { sendMoney },
+    });
   });
 
   it('sends the amount in pesos and the recipient name', async () => {

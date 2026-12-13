@@ -7,6 +7,8 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: 'Bienvenido'
     timeout: 60000
+- longPressOn:
+    id: 'login-title'
 - tapOn:
     id: 'debug-outcome-SUCCESS'
 - runFlow: subflows/login.yaml

@@ -1,4 +1,9 @@
-import { debugTransactionOutcome } from '@shared/infrastructure/debugOutcome/debugOutcome';
+export type ForcedTransactionOutcome =
+  | 'SUCCESS'
+  | 'INSUFFICIENT_FUNDS'
+  | 'NETWORK_ERROR'
+  | 'TIMEOUT'
+  | 'UNKNOWN';
 
 export type TransactionApiErrorType =
   | 'INSUFFICIENT_FUNDS'
@@ -11,6 +16,17 @@ export interface TransactionApiResponse {
   transactionId?: string;
   errorType?: TransactionApiErrorType;
   errorMessage?: string;
+}
+
+export interface TransactionsApi {
+  sendMoney: (
+    amount: number,
+    recipientName: string,
+  ) => Promise<TransactionApiResponse>;
+}
+
+export interface TransactionsApiOptions {
+  getForcedOutcome: () => ForcedTransactionOutcome | null;
 }
 
 const generateId = (): string => {
@@ -74,12 +90,12 @@ const getRandomOutcome = (): {
   return { success: false, errorType: 'UNKNOWN' };
 };
 
-const resolveOutcome = (): {
+const resolveOutcome = (
+  forced: ForcedTransactionOutcome | null,
+): {
   success: boolean;
   errorType?: TransactionApiErrorType;
 } => {
-  const forced = debugTransactionOutcome.get();
-
   if (!forced) {
     return getRandomOutcome();
   }
@@ -89,14 +105,16 @@ const resolveOutcome = (): {
     : { success: false, errorType: forced };
 };
 
-export const transactionsApi = {
+export const createTransactionsApi = ({
+  getForcedOutcome,
+}: TransactionsApiOptions): TransactionsApi => ({
   sendMoney: async (
     _amount: number,
     _recipientName: string,
   ): Promise<TransactionApiResponse> => {
     await delay(2000);
 
-    const outcome = resolveOutcome();
+    const outcome = resolveOutcome(getForcedOutcome());
 
     if (outcome.success) {
       return {
@@ -119,4 +137,4 @@ export const transactionsApi = {
       errorMessage: errorMessages[outcome.errorType!],
     };
   },
-};
+});

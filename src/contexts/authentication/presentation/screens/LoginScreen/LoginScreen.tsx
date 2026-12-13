@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, KeyboardAvoidingView, Platform } from 'react-native';
 import { Mail } from 'lucide-react-native';
 import { Input, Button } from '@shared/presentation';
@@ -10,6 +10,7 @@ import { styles } from './LoginScreen.styles';
 export const LoginScreen: React.FC = () => {
   const { identifier, handleIdentifierChange, handleLogin, isLoading, error } =
     useLogin();
+  const [isDebugVisible, setDebugVisible] = useState(false);
 
   return (
     <KeyboardAvoidingView
@@ -17,7 +18,12 @@ export const LoginScreen: React.FC = () => {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <View style={styles.content}>
         <View style={styles.header}>
-          <Text style={styles.title}>Bienvenido</Text>
+          <Text
+            testID="login-title"
+            style={styles.title}
+            onLongPress={__DEV__ ? () => setDebugVisible(true) : undefined}>
+            Bienvenido
+          </Text>
           <Text style={styles.subtitle}>
             Ingresa tu email o teléfono para continuar
           </Text>
@@ -47,7 +53,7 @@ export const LoginScreen: React.FC = () => {
           />
         </View>
 
-        {__DEV__ ? <DebugOutcomePicker /> : null}
+        {__DEV__ && isDebugVisible ? <DebugOutcomePicker /> : null}
       </View>
     </KeyboardAvoidingView>
   );
