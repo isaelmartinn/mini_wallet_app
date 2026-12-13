@@ -1,0 +1,12 @@
+appId: ${APP_ID}
+---
+- clearState
+- launchApp
+- runFlow: subflows/login.yaml
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "send-money-button"
+    timeout: 60000
+- assertVisible: "Hola, Juan Pérez"

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Keyboard } from 'react-native';
 import { render, fireEvent } from '@testing-library/react-native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { AmountScreen } from './AmountScreen';
@@ -52,6 +53,15 @@ describe('AmountScreen', () => {
         isActive: true,
       };
     });
+  });
+
+  it('dismisses the keyboard when the user taps outside the amount input', () => {
+    const dismissSpy = jest.spyOn(Keyboard, 'dismiss');
+    const { getByText } = render(<AmountScreen navigation={mockNavigation} />);
+
+    fireEvent.press(getByText('¿Cuánto quieres enviar?'));
+
+    expect(dismissSpy).toHaveBeenCalledTimes(1);
   });
 
   it('should render correctly', () => {

@@ -7,7 +7,7 @@ Goal: the project has four test levels. Each level has one spec in this folder.
 | Unit | Jest | `unit-tests.md` | Completed |
 | BDD | Cucumber | `bdd-cucumber-integration.md` | Proposed |
 | Integration | Jest and React Native Testing Library | `integration-tests.md` | Proposed. Not implemented |
-| E2E | Maestro | `e2e-tests.md` | Proposed. Not implemented |
+| E2E | Maestro | `e2e-tests.md` | Completed |
 
 Work in this order: unit first, then integration, BDD and E2E. BDD adds feature tests on top of unit tests. It does not replace them.
 

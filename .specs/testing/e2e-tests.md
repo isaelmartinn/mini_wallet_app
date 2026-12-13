@@ -1,6 +1,6 @@
 # E2E Tests
 
-Status: Proposed. The tool (Maestro), the location, the flow list and the outcome control (test-only switch) are approved on 2026-12-12. CI is deferred to a later spec. No test is written.
+Status: Completed. The outcome switch is a debug-only override (`src/shared/infrastructure/debugOutcome`) driven from a debug picker on Login, the iOS contacts seed edits the simulator AddressBook database, and the release check inspected the production JS bundle rather than an installed release build. CI is deferred to a later spec.
 
 Goal: prove that the whole app works on a simulator or emulator, driven through its UI, with real navigation, real storage and the real native contacts module. E2E is the top level of the pyramid. It runs few flows, the critical ones.
 

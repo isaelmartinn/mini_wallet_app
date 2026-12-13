@@ -75,6 +75,7 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({ navigation }) => {
 
       <View style={styles.footer}>
         <Button
+          testID="confirm-transaction-button"
           title={isProcessing ? 'Procesando...' : 'Confirmar transacción'}
           onPress={handleConfirm}
           disabled={isProcessing}

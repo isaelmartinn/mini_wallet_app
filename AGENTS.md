@@ -22,6 +22,7 @@ Mini Wallet App is a React Native 0.76 app written in TypeScript. It is migratin
 - Format check: `yarn format:check`
 - Type check: `npx tsc --noEmit`
 - Commit message check for a range: `yarn commitlint --from origin/main --to HEAD`
+- E2E (Maestro, local only, not run by `yarn test`): install the Maestro CLI with `curl -fsSL https://get.maestro.mobile.dev | bash` (Java 17+ required), install a debug build on a simulator or emulator, keep Metro running, then run `yarn e2e:android` or `yarn e2e:ios`. Bundle ids: Android `com.miniwalletapp`, iOS `org.reactjs.native.example.MiniWalletApp`. Use `maestro test --device <id> ...` when more than one device is running. Before the run, seed the contact: Android with `./e2e/scripts/seed-contacts.sh android`, iOS with `./e2e/scripts/seed-contacts.sh ios <udid>`. The iOS seed shuts the simulator down, edits its AddressBook database and boots it again.
 
 ## Before finishing
 

@@ -112,6 +112,24 @@ describe('LoginScreen', () => {
     expect(input.props.value).toBe('test@example.com');
   });
 
+  it('debe mostrar el selector de resultado de transacción en desarrollo', () => {
+    const { getByTestId } = render(<LoginScreen />);
+
+    expect(getByTestId('debug-outcome-SUCCESS')).toBeTruthy();
+  });
+
+  it('no debe mostrar el selector de resultado de transacción fuera de desarrollo', () => {
+    jest.replaceProperty(
+      global as unknown as { __DEV__: boolean },
+      '__DEV__',
+      false,
+    );
+
+    const { queryByTestId } = render(<LoginScreen />);
+
+    expect(queryByTestId('debug-outcome-SUCCESS')).toBeNull();
+  });
+
   it('debe tener el teclado configurado correctamente', () => {
     const { getByPlaceholderText } = render(<LoginScreen />);
 

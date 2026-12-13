@@ -1,0 +1,31 @@
+appId: ${APP_ID}
+---
+- clearState
+- launchApp:
+    permissions:
+      contacts: allow
+- extendedWaitUntil:
+    visible: "Bienvenido"
+    timeout: 60000
+- tapOn:
+    id: "debug-outcome-SUCCESS"
+- runFlow: subflows/login.yaml
+- tapOn:
+    id: "send-money-button"
+- tapOn:
+    id: "amount-input"
+- inputText: "20"
+- tapOn: "¿Cuánto quieres enviar?"
+- tapOn:
+    id: "amount-continue"
+- extendedWaitUntil:
+    visible:
+      id: "select-contact-button"
+    timeout: 30000
+- tapOn:
+    id: "select-contact-button"
+- tapOn: ".*Ana Seed.*"
+- tapOn:
+    id: "recipient-continue"
+- assertVisible: "Resumen de transacción"
+- assertVisible: "Ana Seed"

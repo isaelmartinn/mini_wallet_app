@@ -37,6 +37,7 @@ export const CustomDrawerContent: React.FC<
 
       <View style={styles.footer}>
         <TouchableOpacity
+          testID="logout-button"
           style={styles.logoutButton}
           onPress={handleLogout}
           activeOpacity={0.7}>

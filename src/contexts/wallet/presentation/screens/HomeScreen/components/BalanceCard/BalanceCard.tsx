@@ -28,6 +28,7 @@ export const BalanceCard: React.FC<BalanceCardProps> = ({
       {onSendMoney && (
         <View style={styles.actions}>
           <Button
+            testID="send-money-button"
             title="Enviar dinero"
             onPress={onSendMoney}
             leftIcon={<Send size={20} color={Theme.colors.background} />}
