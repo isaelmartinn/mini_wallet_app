@@ -7,6 +7,6 @@ appId: ${APP_ID}
 - launchApp
 - extendedWaitUntil:
     visible:
-      id: "send-money-button"
+      id: 'send-money-button'
     timeout: 60000
-- assertVisible: "Hola, Juan Pérez"
+- assertVisible: 'Hola, Juan Pérez'

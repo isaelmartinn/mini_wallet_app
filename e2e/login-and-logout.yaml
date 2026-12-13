@@ -3,10 +3,10 @@ appId: ${APP_ID}
 - clearState
 - launchApp
 - extendedWaitUntil:
-    visible: "Bienvenido"
+    visible: 'Bienvenido'
     timeout: 60000
 - runFlow: subflows/login.yaml
 - tapOn:
-    id: "menu-button"
-- tapOn: "Cerrar Sesión"
-- assertVisible: "Bienvenido"
+    id: 'menu-button'
+- tapOn: 'Cerrar Sesión'
+- assertVisible: 'Bienvenido'
