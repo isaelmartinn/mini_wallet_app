@@ -56,7 +56,6 @@ Types:
 - `hotfix/`: an urgent fix.
 - `release/`: preparing a release (for example `release/v1.2.0`).
 - `chore/`: non-code work such as dependencies, docs or tooling.
-- AI agent prefixes, used when the branch is created by an AI coding agent: `ai/` for any agent. Use `ai/` unless the user asks for a vendor-specific prefix such as `claude/`, `codex/`, `copilot/` or `cursor/`.
 
 Trunk branches (`main`, `master`, `develop`) never get a prefix. Do not create a branch named like a trunk branch.
 
@@ -74,7 +73,6 @@ Valid examples:
 - `feat/contacts-permission-flow`
 - `fix/transfer-negative-amount`
 - `chore/adopt-hexagonal-architecture` (also use `chore/` for refactors and documentation, since `refactor/` and `docs/` are not types in the spec)
-- `ai/add-verify-skill`
 
 Check the name against the rules before creating it. If it breaks a rule, fix it and show the user the corrected name.
 

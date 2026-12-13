@@ -1,6 +1,6 @@
 # E2E Tests
 
-Status: Completed. The outcome switch is a debug-only override (`src/shared/infrastructure/debugOutcome`) driven from a debug picker on Login, the iOS contacts seed edits the simulator AddressBook database, and the release check inspected the production JS bundle rather than an installed release build. CI is deferred to a later spec.
+Status: Completed. The outcome switch is a debug-only override (`src/shared/infrastructure/debugOutcome`) driven from a debug picker on Login, the iOS contacts seed edits the simulator AddressBook database, and the release check inspected the production JS bundle rather than an installed release build. E2E does not run in CI. The `pr` skill runs it locally before a pull request is opened (`.specs/tooling/ci-pipeline.md`).
 
 Goal: prove that the whole app works on a simulator or emulator, driven through its UI, with real navigation, real storage and the real native contacts module. E2E is the top level of the pyramid. It runs few flows, the critical ones.
 
@@ -58,17 +58,17 @@ Location: `e2e/` at the repository root (decided on 2026-12-12). It is the conve
 
 - **Random outcome.** The most important risk. The test-only switch touches production code and must not reach release builds. The mechanism is shown to the user before it is merged.
 - **Contacts seed and permissions.** Maestro does not manage the contact list. The seed must run before each run, with a script that works on both the iOS simulator and the Android emulator. How Maestro handles the permission dialogs must be verified in the spike.
-- **No CI yet.** The repository has no workflow under `.github/workflows`. E2E can run locally, but nothing runs it automatically.
+- **No CI run.** E2E does not run in CI (`.specs/tooling/ci-pipeline.md`). It runs only in the `pr` skill gate, so a break that lands on `main` without a gate run is not caught automatically.
 - **Speed.** The 2-second transaction delay makes each flow slow. Several flows will take minutes.
 
 ## Decisions needed
 
 1. **Outcome control (approved on 2026-12-12).** A test-only switch in the app forces the transaction outcome. Flows 3 and 4 use it to force success. The switch is active only in debug builds and must not reach release builds. The exact mechanism is chosen in the spike and shown to the user before it is merged, and it is verified in a release build.
-2. **CI (deferred).** Whether E2E runs in CI will be decided in a later spec. Until then, E2E is a local command.
+2. **CI (decided).** E2E does not run in CI. The `pr` skill gate runs it before a pull request is opened, when the diff touches the trigger paths. See `.specs/tooling/ci-pipeline.md`.
 
 ## Plan
 
-1. Decide CI.
+1. Decide CI. Done: E2E stays out of CI (see Decisions).
 2. Install Maestro and run one smoke flow (flow 1) on the iOS simulator and the Android emulator.
 3. Add the outcome control and the contacts seed.
 4. Write flows 2 to 5, one per commit.
