@@ -55,6 +55,16 @@ describe('Login flow', () => {
     expect(screen.getByText('$5,835.01')).toBeTruthy();
   });
 
+  it('shows the credentials message and stays on Login for an email that is not a test user', async () => {
+    renderWithDI();
+
+    await loginAs('nuevo@example.com');
+
+    expect(await screen.findByText('Credenciales inválidas')).toBeTruthy();
+    expect(screen.getByText('Bienvenido')).toBeTruthy();
+    expect(screen.queryByText('Enviar dinero')).toBeNull();
+  });
+
   it('shows a message and stays on Login for an invalid email', async () => {
     renderWithDI();
 

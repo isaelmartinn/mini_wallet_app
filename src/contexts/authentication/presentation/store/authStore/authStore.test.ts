@@ -2,6 +2,7 @@ import { createAuthStore } from './authStore';
 import { LoginUseCase } from '@contexts/authentication/application/use-cases/LoginUseCase/LoginUseCase';
 import { LogoutUseCase } from '@contexts/authentication/application/use-cases/LogoutUseCase/LogoutUseCase';
 import { AuthConnectionError } from '@contexts/authentication/domain/errors/AuthConnectionError/AuthConnectionError';
+import { InvalidCredentialsError } from '@contexts/authentication/domain/errors/InvalidCredentialsError/InvalidCredentialsError';
 import { User } from '@contexts/authentication/domain/entities/User/User';
 import { type IAuthRepository } from '@contexts/authentication/domain/repositories/IAuthRepository/IAuthRepository';
 import { Result } from '@shared/domain';
@@ -111,6 +112,19 @@ describe('authStore', () => {
       expect(store.getState().isLoading).toBe(false);
     });
 
+    it('shows the credentials message when the identifier is not a test user', async () => {
+      repository.login.mockResolvedValue(
+        Result.fail(new InvalidCredentialsError()),
+      );
+      const store = buildStore();
+
+      await store.getState().login({ identifier: 'nuevo@example.com' });
+
+      expect(store.getState().error).toBe('Credenciales inválidas');
+      expect(store.getState().isAuthenticated).toBe(false);
+      expect(store.getState().isLoading).toBe(false);
+    });
+
     it('persists the session so it can be restored after restart', async () => {
       repository.login.mockResolvedValue(Result.ok(juan));
       const store = buildStore();
@@ -131,7 +145,7 @@ describe('authStore', () => {
           user: { id: '1', name: 'Juan Pérez', balanceInCents: 583501 },
           isAuthenticated: true,
         },
-        version: 0,
+        version: 1,
       });
 
       const store = buildStore({ [SESSION_KEY]: session });
@@ -141,6 +155,21 @@ describe('authStore', () => {
         id: '1',
         name: 'Juan Pérez',
       });
+    });
+
+    it('discards a session saved before the test-users-only change', () => {
+      const session = JSON.stringify({
+        state: {
+          user: { id: 'demo', name: 'Usuario Demo', balanceInCents: 1000000 },
+          isAuthenticated: true,
+        },
+        version: 0,
+      });
+
+      const store = buildStore({ [SESSION_KEY]: session });
+
+      expect(store.getState().isAuthenticated).toBe(false);
+      expect(store.getState().user).toBeNull();
     });
   });
 

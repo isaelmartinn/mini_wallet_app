@@ -83,6 +83,8 @@ export const createAuthStore = ({
       {
         name: 'auth-storage',
         storage: createJSONStorage(() => sessionStorage),
+        version: 1,
+        migrate: () => ({ user: null, isAuthenticated: false }),
         partialize: state => ({
           user: state.user,
           isAuthenticated: state.isAuthenticated,
