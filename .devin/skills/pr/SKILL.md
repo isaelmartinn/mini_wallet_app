@@ -16,6 +16,16 @@ permissions:
     - Exec(gh pr view)
     - Exec(gh pr list)
     - Exec(gh pr create)
+    - Exec(git diff --name-only)
+    - Exec(xcrun simctl list)
+    - Exec(xcrun simctl install)
+    - Exec(adb devices)
+    - Exec(yarn start)
+    - Exec(./gradlew installDebug)
+    - Exec(xcodebuild)
+    - Exec(./e2e/scripts/seed-contacts.sh)
+    - Exec(yarn e2e:android)
+    - Exec(yarn e2e:ios)
   deny:
     - Exec(git push --force)
     - Exec(git push -f)
@@ -84,7 +94,19 @@ Do not add a Test plan, Architecture, Type of change or Screenshots section. The
 
 Do not add the "Generated with Devin" line yourself if the template already ends with it. Keep it once.
 
-## 5. Push the branch
+## 5. Run the E2E gate
+
+Run this before anything is pushed. It runs the Maestro smoke flows on iOS and Android against the current branch.
+
+1. Get the changed paths with `git diff --name-only <base>...HEAD`. If no path starts with `src/`, `android/`, `ios/` or `e2e/`, and none is `package.json` or `yarn.lock`, skip the gate and say so in the report.
+2. Check the devices. The iOS simulator and the Android emulator must be booted (`xcrun simctl list devices booted`, `adb devices`). If one is missing, stop and ask the user to boot it. Never skip the gate silently.
+3. Start Metro with `yarn start` if it is not running.
+4. Build and install the debug app from the current branch on both platforms: `./gradlew installDebug` in `android/`, and `xcodebuild` for the simulator followed by `xcrun simctl install` on the booted simulator. A build of an older commit is not allowed.
+5. Seed the contacts: `./e2e/scripts/seed-contacts.sh android` and `./e2e/scripts/seed-contacts.sh ios <udid>`.
+6. Run `yarn e2e:android` and `yarn e2e:ios`. Both must exit with code 0.
+7. If a flow fails, stop. Do not push and do not run `gh pr create`. Report the failed flow and the Maestro output path. Do not retry inside this skill.
+
+## 6. Push the branch
 
 The pull request needs the branch on the remote. Before pushing, tell the user the branch name and the target base and ask for confirmation. Push only after the user confirms:
 
@@ -94,7 +116,7 @@ git push -u origin <current-branch>
 
 Never push to the default branch and never force push.
 
-## 6. Create the pull request
+## 7. Create the pull request
 
 Open it as ready for review unless the user asks for a draft:
 
@@ -107,6 +129,6 @@ EOF
 
 If `gh` is not authenticated, stop and ask the user to run `gh auth login`. Do not change credentials.
 
-## 7. Report
+## 8. Report
 
 Report the pull request URL, the title, and the base branch. If the user has not run the verify skill, remind them that checks run in the pipeline.
