@@ -41,7 +41,7 @@ export const CustomDrawerContent: React.FC<
           style={styles.logoutButton}
           onPress={handleLogout}
           activeOpacity={0.7}>
-          <LogOut size={20} color={Theme.colors.error} />
+          <LogOut size={20} color={Theme.colors.text} />
           <Text style={styles.logoutText}>Cerrar Sesión</Text>
         </TouchableOpacity>
       </View>
