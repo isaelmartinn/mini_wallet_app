@@ -1,8 +1,8 @@
 import { AuthApiRepository } from './AuthApiRepository';
 import { Identifier } from '@contexts/authentication/domain/value-objects/Identifier/Identifier';
-import { DEFAULT_BALANCE_IN_CENTS } from '@shared/infrastructure';
 import { MOCK_LOGIN_DELAY } from '@contexts/authentication/infrastructure/api/authMock/authMock';
 import { AuthConnectionError } from '@contexts/authentication/domain/errors/AuthConnectionError/AuthConnectionError';
+import { InvalidCredentialsError } from '@contexts/authentication/domain/errors/InvalidCredentialsError/InvalidCredentialsError';
 
 const identifierOf = (value: string): Identifier => {
   const result = Identifier.create(value);
@@ -49,25 +49,33 @@ describe('AuthApiRepository', () => {
     });
   });
 
-  it('returns a demo user with the email when the identifier is unknown', async () => {
+  it('fails with InvalidCredentialsError when the email does not belong to a test user', async () => {
     const result = await login('nuevo@example.com');
 
-    expect(result.value).toMatchObject({
-      name: 'Usuario Demo',
-      email: 'nuevo@example.com',
-      phone: undefined,
-      balanceInCents: DEFAULT_BALANCE_IN_CENTS,
-    });
+    expect(result.isFail()).toBe(true);
+    expect(result.error).toBeInstanceOf(InvalidCredentialsError);
+    expect(result.error?.message).toBe('Credenciales inválidas');
   });
 
-  it('returns a demo user with the phone when the identifier is an unknown phone', async () => {
+  it('fails with InvalidCredentialsError when the phone does not belong to a test user', async () => {
     const result = await login('+523300000000');
 
-    expect(result.value).toMatchObject({
-      name: 'Usuario Demo',
-      phone: '+523300000000',
-      email: undefined,
-    });
+    expect(result.isFail()).toBe(true);
+    expect(result.error).toBeInstanceOf(InvalidCredentialsError);
+  });
+
+  it('waits for the mock login delay before failing an unknown identifier', async () => {
+    const promise = repository.login(identifierOf('nuevo@example.com'));
+    const onResolved = jest.fn();
+    promise.then(onResolved);
+
+    jest.advanceTimersByTime(MOCK_LOGIN_DELAY - 1);
+    await Promise.resolve();
+    expect(onResolved).not.toHaveBeenCalled();
+
+    jest.advanceTimersByTime(1);
+    await promise;
+    expect(onResolved).toHaveBeenCalledTimes(1);
   });
 
   it('waits for the mock login delay before resolving', async () => {

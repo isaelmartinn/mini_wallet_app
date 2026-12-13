@@ -1,0 +1,16 @@
+appId: ${APP_ID}
+---
+- clearState
+- launchApp
+- extendedWaitUntil:
+    visible: 'Bienvenido'
+    timeout: 60000
+- tapOn:
+    id: 'login-identifier'
+- inputText: 'nuevo@example.com'
+- tapOn:
+    id: 'login-button'
+- assertVisible: 'Credenciales inválidas'
+- assertVisible: 'Bienvenido'
+- assertNotVisible:
+    id: 'send-money-button'

@@ -11,7 +11,7 @@ export const seedAuthSession = async (): Promise<void> => {
     AUTH_STORAGE_KEY,
     JSON.stringify({
       state: { user, isAuthenticated: true },
-      version: 0,
+      version: 1,
     }),
   );
   await useAuthStore.persist.rehydrate();
