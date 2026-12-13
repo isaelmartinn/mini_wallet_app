@@ -1,3 +1,5 @@
+import { debugTransactionOutcome } from '@shared/infrastructure/debugOutcome/debugOutcome';
+
 export type TransactionApiErrorType =
   | 'INSUFFICIENT_FUNDS'
   | 'NETWORK_ERROR'
@@ -72,6 +74,21 @@ const getRandomOutcome = (): {
   return { success: false, errorType: 'UNKNOWN' };
 };
 
+const resolveOutcome = (): {
+  success: boolean;
+  errorType?: TransactionApiErrorType;
+} => {
+  const forced = debugTransactionOutcome.get();
+
+  if (!forced) {
+    return getRandomOutcome();
+  }
+
+  return forced === 'SUCCESS'
+    ? { success: true }
+    : { success: false, errorType: forced };
+};
+
 export const transactionsApi = {
   sendMoney: async (
     _amount: number,
@@ -79,7 +96,7 @@ export const transactionsApi = {
   ): Promise<TransactionApiResponse> => {
     await delay(2000);
 
-    const outcome = getRandomOutcome();
+    const outcome = resolveOutcome();
 
     if (outcome.success) {
       return {

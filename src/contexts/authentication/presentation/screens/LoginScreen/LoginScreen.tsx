@@ -4,6 +4,7 @@ import { Mail } from 'lucide-react-native';
 import { Input, Button } from '@shared/presentation';
 import { Theme } from '@shared/presentation';
 import { useLogin } from '@contexts/authentication/presentation/hooks/useLogin/useLogin';
+import { DebugOutcomePicker } from '@core/debug/DebugOutcomePicker/DebugOutcomePicker';
 import { styles } from './LoginScreen.styles';
 
 export const LoginScreen: React.FC = () => {
@@ -24,6 +25,7 @@ export const LoginScreen: React.FC = () => {
 
         <View style={styles.form}>
           <Input
+            testID="login-identifier"
             label="Email o Teléfono"
             placeholder="ejemplo@email.com o +523314530322"
             value={identifier}
@@ -37,12 +39,15 @@ export const LoginScreen: React.FC = () => {
           />
 
           <Button
+            testID="login-button"
             title="Iniciar Sesión"
             onPress={handleLogin}
             loading={isLoading}
             fullWidth
           />
         </View>
+
+        {__DEV__ ? <DebugOutcomePicker /> : null}
       </View>
     </KeyboardAvoidingView>
   );

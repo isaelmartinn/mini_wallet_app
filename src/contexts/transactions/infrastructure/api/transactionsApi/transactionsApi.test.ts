@@ -1,3 +1,4 @@
+import { debugTransactionOutcome } from '@shared/infrastructure/debugOutcome/debugOutcome';
 import { transactionsApi } from './transactionsApi';
 
 const sendMoney = (): ReturnType<typeof transactionsApi.sendMoney> =>
@@ -81,4 +82,57 @@ describe('transactionsApi.sendMoney', () => {
       expect(response).toEqual({ success: false, errorType, errorMessage });
     },
   );
+});
+
+describe('transactionsApi.sendMoney with a debug forced outcome', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.spyOn(Math, 'random').mockReturnValue(0.3);
+  });
+
+  afterEach(() => {
+    debugTransactionOutcome.set(null);
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
+  it('returns the forced failure instead of the random outcome', async () => {
+    debugTransactionOutcome.set('TIMEOUT');
+
+    const response = await sendAndWait();
+
+    expect(response).toEqual({
+      success: false,
+      errorType: 'TIMEOUT',
+      errorMessage: 'La transacción tardó demasiado. Intenta de nuevo',
+    });
+  });
+
+  it('returns a transaction id when the forced outcome is a success', async () => {
+    debugTransactionOutcome.set('SUCCESS');
+    jest.spyOn(Math, 'random').mockReturnValue(0.97);
+
+    const response = await sendAndWait();
+
+    expect(response).toEqual({
+      success: true,
+      transactionId: expect.stringMatching(/^TXN-\d+-[a-z0-9]+$/),
+    });
+  });
+
+  it('ignores the forced outcome when the app is not in development', async () => {
+    jest.replaceProperty(
+      global as unknown as { __DEV__: boolean },
+      '__DEV__',
+      false,
+    );
+    debugTransactionOutcome.set('NETWORK_ERROR');
+
+    const response = await sendAndWait();
+
+    expect(response).toEqual({
+      success: true,
+      transactionId: expect.any(String),
+    });
+  });
 });
