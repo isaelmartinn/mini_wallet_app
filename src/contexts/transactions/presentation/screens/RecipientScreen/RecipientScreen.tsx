@@ -116,6 +116,7 @@ export const RecipientScreen: React.FC<RecipientScreenProps> = ({
             <View style={styles.form}>
               {isContactsAvailable && (
                 <TouchableOpacity
+                  testID="select-contact-button"
                   style={styles.contactButton}
                   onPress={handleOpenContactPicker}
                   activeOpacity={0.7}>
@@ -128,6 +129,7 @@ export const RecipientScreen: React.FC<RecipientScreenProps> = ({
               <View style={styles.inputGroup}>
                 <Text style={styles.label}>Nombre completo</Text>
                 <Input
+                  testID="recipient-name"
                   value={name}
                   onChangeText={handleNameChange}
                   placeholder="Ej: Juan Pérez"
@@ -140,6 +142,7 @@ export const RecipientScreen: React.FC<RecipientScreenProps> = ({
               <View style={styles.inputGroup}>
                 <Text style={styles.label}>Número de teléfono</Text>
                 <Input
+                  testID="recipient-phone"
                   value={accountOrPhone}
                   onChangeText={handleAccountChange}
                   placeholder={
@@ -156,6 +159,7 @@ export const RecipientScreen: React.FC<RecipientScreenProps> = ({
 
         <View style={styles.footer}>
           <Button
+            testID="recipient-continue"
             title="Continuar"
             onPress={handleContinue}
             disabled={isButtonDisabled}

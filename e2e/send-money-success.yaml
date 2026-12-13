@@ -1,0 +1,35 @@
+appId: ${APP_ID}
+---
+- clearState
+- launchApp
+- extendedWaitUntil:
+    visible: "Bienvenido"
+    timeout: 60000
+- tapOn:
+    id: "debug-outcome-SUCCESS"
+- runFlow: subflows/login.yaml
+- tapOn:
+    id: "send-money-button"
+- tapOn:
+    id: "amount-input"
+- inputText: "20"
+- tapOn: "¿Cuánto quieres enviar?"
+- tapOn:
+    id: "amount-continue"
+- tapOn:
+    id: "recipient-name"
+- inputText: "Ana López"
+- tapOn: "¿A quién le envías?"
+- tapOn:
+    id: "recipient-phone"
+- inputText: "5512345678"
+- tapOn: "¿A quién le envías?"
+- tapOn:
+    id: "recipient-continue"
+- assertVisible: "Resumen de transacción"
+- tapOn:
+    id: "confirm-transaction-button"
+- extendedWaitUntil:
+    visible: "¡Transacción exitosa!"
+    timeout: 15000
+- assertVisible: "ID de transacción"
