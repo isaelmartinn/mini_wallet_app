@@ -36,6 +36,8 @@
 	<string>Esta app necesita acceso a tus contactos para facilitar el envío de dinero a tus conocidos.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string></string>
+	<key>RCTNewArchEnabled</key>
+	<true/>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIRequiredDeviceCapabilities</key>
