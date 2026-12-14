@@ -8,6 +8,7 @@ const config = {
     },
     sourceExts: ['js', 'jsx', 'json', 'ts', 'tsx', 'cjs', 'mjs'],
     resolverMainFields: ['react-native', 'browser', 'main'],
+    unstable_enablePackageExports: false,
   },
   watchFolders: [path.resolve(__dirname, 'src')],
 };
