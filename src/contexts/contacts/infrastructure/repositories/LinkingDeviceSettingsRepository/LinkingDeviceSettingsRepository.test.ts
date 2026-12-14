@@ -3,9 +3,12 @@ import { LinkingDeviceSettingsRepository } from './LinkingDeviceSettingsReposito
 import { DeviceSettingsUnavailableError } from '@contexts/contacts/domain/errors/DeviceSettingsUnavailableError/DeviceSettingsUnavailableError';
 
 jest.mock('react-native/Libraries/Linking/Linking', () => ({
-  openSettings: jest.fn(),
-  openURL: jest.fn(),
-  canOpenURL: jest.fn(),
+  __esModule: true,
+  default: {
+    openSettings: jest.fn(),
+    openURL: jest.fn(),
+    canOpenURL: jest.fn(),
+  },
 }));
 
 describe('LinkingDeviceSettingsRepository', () => {

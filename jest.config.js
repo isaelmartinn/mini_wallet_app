@@ -1,10 +1,14 @@
 module.exports = {
   preset: 'react-native',
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
+  resolver: 'react-native-reanimated/jest/resolver',
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
   testPathIgnorePatterns: ['/node_modules/', '\\.spec\\.ts$'],
+  transform: {
+    '^.+\\.mjs$': 'babel-jest',
+  },
   transformIgnorePatterns: [
-    'node_modules/(?!(react-native|@react-native|@react-navigation|react-native-drawer-layout|react-native-reanimated|react-native-vector-icons|lucide-react-native)/)',
+    'node_modules/(?!(react-native|react-native-[^/]+|@react-native|@react-native-[^/]+|@react-navigation|lucide-react-native)/)',
   ],
   collectCoverageFrom: [
     'src/**/*.{ts,tsx}',
