@@ -23,7 +23,7 @@ export const TransactionError: React.FC<TransactionErrorProps> = ({
   onRetry,
   onGoHome,
 }) => {
-  const getErrorIcon = (): JSX.Element => {
+  const getErrorIcon = (): React.JSX.Element => {
     switch (errorType) {
       case TransactionErrorType.INSUFFICIENT_FUNDS:
         return <AlertCircle size={80} color={Theme.colors.error} />;
