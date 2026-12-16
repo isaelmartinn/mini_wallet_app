@@ -11,5 +11,5 @@ export interface WalletDebit {
 
 export interface IWalletGateway {
   getBalance(): Result<Money>;
-  recordDebit(debit: WalletDebit): Result<void>;
+  recordDebit(debit: WalletDebit): Promise<Result<void>>;
 }

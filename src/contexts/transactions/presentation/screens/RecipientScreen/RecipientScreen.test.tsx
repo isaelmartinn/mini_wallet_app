@@ -75,7 +75,7 @@ describe('RecipientScreen', () => {
       getBalance: jest
         .fn()
         .mockReturnValue(Result.ok(Money.fromPesos(1000, MXN).getOrThrow())),
-      recordDebit: jest.fn().mockReturnValue(Result.ok(undefined)),
+      recordDebit: jest.fn().mockResolvedValue(Result.ok(undefined)),
     };
     store = buildStore();
     mockUseTransactionFlowStore.mockImplementation(store);

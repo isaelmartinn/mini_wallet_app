@@ -32,5 +32,5 @@ const walletStateRepository = createWalletStateRepository(useWalletStore);
 
 export const walletUseCases = {
   getBalanceUseCase: new GetBalanceUseCase(walletStateRepository),
-  recordDebitUseCase: new RecordDebitUseCase(walletStateRepository),
+  recordDebitUseCase: new RecordDebitUseCase(walletStateRepository, repository),
 };

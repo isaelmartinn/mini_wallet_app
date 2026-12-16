@@ -123,47 +123,110 @@ const isSuccessfulRequest = (): boolean => {
   return random < WALLET_API_OUTCOME_PERCENTAGES.SUCCESS;
 };
 
+export interface WalletDebitRequest {
+  userId: string;
+  amountInCents: number;
+  transaction: WalletTransactionDto;
+}
+
+export interface WalletDebitResponse {
+  success: boolean;
+  error?: string;
+}
+
 export interface WalletApi {
   getWalletData: (userId?: string) => Promise<WalletDataResponse>;
+  recordDebit: (request: WalletDebitRequest) => Promise<WalletDebitResponse>;
 }
 
 export interface WalletApiOptions {
   isDebugOutcomeForced: () => boolean;
 }
 
+interface WalletLedger {
+  balanceInCents: number;
+  transactions: WalletTransactionDto[];
+}
+
 export const createWalletApi = ({
   isDebugOutcomeForced,
-}: WalletApiOptions): WalletApi => ({
-  getWalletData: async (userId?: string): Promise<WalletDataResponse> => {
-    await simulateNetworkDelay();
+}: WalletApiOptions): WalletApi => {
+  const ledgers = new Map<string, WalletLedger>();
 
-    if (!isDebugOutcomeForced() && !isSuccessfulRequest()) {
-      return {
-        success: false,
-        balanceInCents: 0,
-        transactions: [],
-        error: 'Error al cargar los datos de la wallet. Intenta de nuevo.',
-      };
-    }
-
+  const ledgerFor = (userId?: string): WalletLedger | undefined => {
     const mockUser = MOCK_USERS.find(user => user.id === userId);
 
     if (!mockUser) {
-      return {
-        success: false,
-        balanceInCents: 0,
-        transactions: [],
-        error: 'Error al cargar los datos de la wallet. Intenta de nuevo.',
-      };
+      return undefined;
     }
 
-    return {
-      success: true,
+    const ledger = ledgers.get(mockUser.id) ?? {
       balanceInCents: mockUser.balanceInCents,
       transactions: MOCK_TRANSACTIONS,
     };
-  },
-});
+    ledgers.set(mockUser.id, ledger);
+
+    return ledger;
+  };
+
+  return {
+    getWalletData: async (userId?: string): Promise<WalletDataResponse> => {
+      await simulateNetworkDelay();
+
+      if (!isDebugOutcomeForced() && !isSuccessfulRequest()) {
+        return {
+          success: false,
+          balanceInCents: 0,
+          transactions: [],
+          error: 'Error al cargar los datos de la wallet. Intenta de nuevo.',
+        };
+      }
+
+      const ledger = ledgerFor(userId);
+
+      if (!ledger) {
+        return {
+          success: false,
+          balanceInCents: 0,
+          transactions: [],
+          error: 'Error al cargar los datos de la wallet. Intenta de nuevo.',
+        };
+      }
+
+      return {
+        success: true,
+        balanceInCents: ledger.balanceInCents,
+        transactions: ledger.transactions,
+      };
+    },
+
+    recordDebit: async ({
+      userId,
+      amountInCents,
+      transaction,
+    }: WalletDebitRequest): Promise<WalletDebitResponse> => {
+      const ledger = ledgerFor(userId);
+
+      if (!ledger) {
+        return {
+          success: false,
+          error: 'No se pudo registrar la transferencia',
+        };
+      }
+
+      if (amountInCents > ledger.balanceInCents) {
+        return { success: false, error: 'Saldo insuficiente' };
+      }
+
+      ledgers.set(userId, {
+        balanceInCents: ledger.balanceInCents - amountInCents,
+        transactions: [transaction, ...ledger.transactions],
+      });
+
+      return { success: true };
+    },
+  };
+};
 
 export const walletApi: WalletApi = createWalletApi({
   isDebugOutcomeForced: () => false,
