@@ -75,9 +75,9 @@ const MainStack: React.FC = () => {
   );
 };
 
-const CustomDrawerContentWrapper: React.FC<
-  DrawerContentComponentProps
-> = props => <CustomDrawerContent {...props} />;
+const CustomDrawerContentWrapper = (
+  props: DrawerContentComponentProps,
+): React.JSX.Element => <CustomDrawerContent {...props} />;
 
 export const AppStack: React.FC = () => {
   useLoadWalletData();
