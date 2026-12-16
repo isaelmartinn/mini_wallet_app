@@ -1,5 +1,6 @@
 import {
   walletApi,
+  type WalletApi,
   type WalletTransactionDto,
 } from '@contexts/wallet/infrastructure/api/walletApi/walletApi';
 import { Result } from '@shared/domain';
@@ -25,9 +26,11 @@ const toTransaction = (dto: WalletTransactionDto): Transaction =>
   );
 
 export class WalletApiRepository implements IWalletRepository {
+  constructor(private readonly api: WalletApi = walletApi) {}
+
   async getWallet(userId?: string): Promise<Result<Wallet>> {
     try {
-      const response = await walletApi.getWalletData(userId);
+      const response = await this.api.getWalletData(userId);
 
       if (!response.success) {
         return Result.fail(new WalletDataUnavailableError(response.error));

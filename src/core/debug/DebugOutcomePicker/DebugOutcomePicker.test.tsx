@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
-import { forcedOutcomeControl } from '@core/di/providers/TransactionsProvider/TransactionsProvider';
+import { forcedOutcomeControl } from '@core/di/providers/DebugProvider/DebugProvider';
 import { DebugOutcomePicker } from './DebugOutcomePicker';
 
 describe('DebugOutcomePicker', () => {

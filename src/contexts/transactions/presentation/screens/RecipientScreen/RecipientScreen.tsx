@@ -2,12 +2,15 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
-  SafeAreaView,
-  KeyboardAvoidingView,
-  Platform,
   TouchableOpacity,
   ScrollView,
+  Platform,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  KeyboardAvoidingView,
+  KeyboardStickyView,
+} from 'react-native-keyboard-controller';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { Button, Input } from '@shared/presentation';
 import { ContactPicker } from '@contexts/contacts';
@@ -22,6 +25,10 @@ import { styles } from './RecipientScreen.styles';
 type RecipientScreenProps = {
   navigation: StackNavigationProp<AppStackParamList, 'Recipient'>;
 };
+
+const KEYBOARD_BEHAVIOR =
+  Platform.OS === 'ios' ? 'padding' : 'translate-with-padding';
+const FooterContainer = Platform.OS === 'ios' ? View : KeyboardStickyView;
 
 export const RecipientScreen: React.FC<RecipientScreenProps> = ({
   navigation,
@@ -97,9 +104,9 @@ export const RecipientScreen: React.FC<RecipientScreenProps> = ({
   return (
     <SafeAreaView style={styles.container}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.keyboardView}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}>
+        behavior={KEYBOARD_BEHAVIOR}
+        automaticOffset={Platform.OS === 'ios'}
+        style={styles.keyboardView}>
         <ScrollView
           style={styles.scrollView}
           contentContainerStyle={styles.scrollContent}
@@ -156,15 +163,16 @@ export const RecipientScreen: React.FC<RecipientScreenProps> = ({
             </View>
           </View>
         </ScrollView>
-
-        <View style={styles.footer}>
-          <Button
-            testID="recipient-continue"
-            title="Continuar"
-            onPress={handleContinue}
-            disabled={isButtonDisabled}
-          />
-        </View>
+        <FooterContainer>
+          <View style={styles.footer}>
+            <Button
+              testID="recipient-continue"
+              title="Continuar"
+              onPress={handleContinue}
+              disabled={isButtonDisabled}
+            />
+          </View>
+        </FooterContainer>
       </KeyboardAvoidingView>
 
       <ContactPicker

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import type { ForcedTransactionOutcome } from '@contexts/transactions/infrastructure/api/transactionsApi/transactionsApi';
-import { forcedOutcomeControl } from '@core/di/providers/TransactionsProvider/TransactionsProvider';
+import { forcedOutcomeControl } from '@core/di/providers/DebugProvider/DebugProvider';
 import { styles } from './DebugOutcomePicker.styles';
 
 interface DebugOutcomeOption {

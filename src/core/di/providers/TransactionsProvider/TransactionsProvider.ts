@@ -6,7 +6,7 @@ import { createTransactionsApi } from '@contexts/transactions/infrastructure/api
 import { TransactionsApiRepository } from '@contexts/transactions/infrastructure/repositories/TransactionsApiRepository/TransactionsApiRepository';
 import { WalletGateway } from '@contexts/transactions/infrastructure/gateways/WalletGateway/WalletGateway';
 import { createTransactionFlowStore } from '@contexts/transactions/presentation/store/transactionFlowStore/transactionFlowStore';
-import { createForcedOutcomeControl } from '@core/debug/ForcedOutcomeControl/ForcedOutcomeControl';
+import { forcedOutcomeControl } from '@core/di/providers/DebugProvider/DebugProvider';
 import { walletUseCases } from '../WalletProvider/WalletProvider';
 
 /**
@@ -15,9 +15,6 @@ import { walletUseCases } from '../WalletProvider/WalletProvider';
  * The wallet is reached through its published use cases.
  * The forced outcome is a debug-only control, enabled in __DEV__ builds only.
  */
-export const forcedOutcomeControl = createForcedOutcomeControl({
-  enabled: __DEV__,
-});
 const repository = new TransactionsApiRepository({
   api: createTransactionsApi({ getForcedOutcome: forcedOutcomeControl.get }),
 });

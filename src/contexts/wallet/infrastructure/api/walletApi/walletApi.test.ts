@@ -1,4 +1,4 @@
-import { walletApi } from './walletApi';
+import { createWalletApi, walletApi } from './walletApi';
 
 const MAX_NETWORK_DELAY_MS = 1500;
 
@@ -18,6 +18,29 @@ describe('walletApi', () => {
     jest.advanceTimersByTime(MAX_NETWORK_DELAY_MS);
     return promise;
   };
+
+  it('fails at random when no debug outcome is forced', async () => {
+    jest.spyOn(Math, 'random').mockReturnValue(0.99);
+    const api = createWalletApi({ isDebugOutcomeForced: () => false });
+
+    const promise = api.getWalletData('1');
+    jest.advanceTimersByTime(MAX_NETWORK_DELAY_MS);
+    const response = await promise;
+
+    expect(response.success).toBe(false);
+  });
+
+  it('succeeds when a debug outcome is forced, even if the random failure applies', async () => {
+    jest.spyOn(Math, 'random').mockReturnValue(0.99);
+    const api = createWalletApi({ isDebugOutcomeForced: () => true });
+
+    const promise = api.getWalletData('1');
+    jest.advanceTimersByTime(MAX_NETWORK_DELAY_MS);
+    const response = await promise;
+
+    expect(response.success).toBe(true);
+    expect(response.balanceInCents).toBe(583501);
+  });
 
   it('returns the balance of the test user with the given id', async () => {
     const response = await getWalletData('1');

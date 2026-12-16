@@ -23,7 +23,7 @@ class ContactsModule(reactContext: ReactApplicationContext) :
 
     @ReactMethod
     fun requestPermission(promise: Promise) {
-        val activity = currentActivity
+        val activity = reactApplicationContext.currentActivity
 
         if (activity == null) {
             promise.reject(E_CONTACTS_ERROR, "Activity doesn't exist")
@@ -57,7 +57,7 @@ class ContactsModule(reactContext: ReactApplicationContext) :
 
     @ReactMethod
     fun getContacts(promise: Promise) {
-        val activity = currentActivity
+        val activity = reactApplicationContext.currentActivity
 
         if (activity == null) {
             promise.reject(E_CONTACTS_ERROR, "Activity doesn't exist")
@@ -130,7 +130,7 @@ class ContactsModule(reactContext: ReactApplicationContext) :
         grantResults: IntArray
     ): Boolean {
         if (requestCode == PERMISSION_REQUEST_CODE) {
-            val activity = currentActivity
+            val activity = reactApplicationContext.currentActivity
             val granted = grantResults.isNotEmpty() &&
                     grantResults[0] == PackageManager.PERMISSION_GRANTED
 
