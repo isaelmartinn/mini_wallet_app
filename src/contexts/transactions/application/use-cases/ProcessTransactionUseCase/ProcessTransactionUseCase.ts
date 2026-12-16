@@ -32,15 +32,17 @@ export class ProcessTransactionUseCase {
 
     const sent = await this.repository.sendMoney(draft.amount, recipient);
 
-    sent.onSuccess(receipt =>
-      this.walletGateway.recordDebit({
-        id: receipt.transactionId,
-        amount: draft.amount,
-        date: new Date().toISOString(),
-        description: `Transferencia a ${recipient.name.value}`,
-        recipientName: recipient.name.value,
-      }),
-    );
+    if (sent.isFail()) {
+      return sent;
+    }
+
+    await this.walletGateway.recordDebit({
+      id: sent.getOrThrow().transactionId,
+      amount: draft.amount,
+      date: new Date().toISOString(),
+      description: `Transferencia a ${recipient.name.value}`,
+      recipientName: recipient.name.value,
+    });
 
     return sent;
   }

@@ -2,6 +2,10 @@ import { WalletGateway } from './WalletGateway';
 import type { GetBalanceUseCase, RecordDebitUseCase } from '@contexts/wallet';
 import { type WalletDebit } from '@contexts/transactions/domain/repositories/IWalletGateway/IWalletGateway';
 import {
+  TransactionErrorType,
+  TransactionFailedError,
+} from '@contexts/transactions/domain/errors/TransactionFailedError/TransactionFailedError';
+import {
   DomainError,
   MXN,
   Money,
@@ -23,6 +27,7 @@ const debit: WalletDebit = {
 describe('WalletGateway', () => {
   let getBalanceUseCase: jest.Mocked<GetBalanceUseCase>;
   let recordDebitUseCase: jest.Mocked<RecordDebitUseCase>;
+  let getCurrentUserId: jest.Mock<string | undefined, []>;
   let gateway: WalletGateway;
 
   beforeEach(() => {
@@ -30,9 +35,14 @@ describe('WalletGateway', () => {
       execute: jest.fn().mockReturnValue(Result.ok(5835.01)),
     } as unknown as jest.Mocked<GetBalanceUseCase>;
     recordDebitUseCase = {
-      execute: jest.fn().mockReturnValue(Result.ok(undefined)),
+      execute: jest.fn().mockResolvedValue(Result.ok(undefined)),
     } as unknown as jest.Mocked<RecordDebitUseCase>;
-    gateway = new WalletGateway(getBalanceUseCase, recordDebitUseCase);
+    getCurrentUserId = jest.fn().mockReturnValue('1');
+    gateway = new WalletGateway(
+      getBalanceUseCase,
+      recordDebitUseCase,
+      getCurrentUserId,
+    );
   });
 
   describe('getBalance', () => {
@@ -55,11 +65,12 @@ describe('WalletGateway', () => {
   });
 
   describe('recordDebit', () => {
-    it('passes the debit to the use case with the amount in pesos and the recipient name', () => {
-      const result = gateway.recordDebit(debit);
+    it('passes the current user and the debit to the use case with the amount in pesos', async () => {
+      const result = await gateway.recordDebit(debit);
 
       expect(result.isOk()).toBe(true);
       expect(recordDebitUseCase.execute).toHaveBeenCalledWith({
+        userId: '1',
         id: 'TXN-1',
         amount: 100,
         date: '2026-01-01T00:00:00.000Z',
@@ -68,13 +79,25 @@ describe('WalletGateway', () => {
       });
     });
 
-    it('returns the failure of the use case', () => {
+    it('returns the failure of the use case', async () => {
       const failure = new DomainError('Saldo insuficiente');
-      recordDebitUseCase.execute.mockReturnValue(Result.fail<void>(failure));
+      recordDebitUseCase.execute.mockResolvedValue(Result.fail<void>(failure));
 
-      const result = gateway.recordDebit(debit);
+      const result = await gateway.recordDebit(debit);
 
       expect(result.error).toBe(failure);
+    });
+
+    it('fails without recording the debit when there is no user session', async () => {
+      getCurrentUserId.mockReturnValue(undefined);
+
+      const result = await gateway.recordDebit(debit);
+
+      expect(result.error).toBeInstanceOf(TransactionFailedError);
+      expect(result.error).toMatchObject({
+        errorType: TransactionErrorType.UNKNOWN,
+      });
+      expect(recordDebitUseCase.execute).not.toHaveBeenCalled();
     });
   });
 });

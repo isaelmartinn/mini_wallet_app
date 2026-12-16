@@ -60,7 +60,7 @@ describe('SummaryScreen', () => {
     repository = { sendMoney: jest.fn() };
     walletGateway = {
       getBalance: jest.fn().mockReturnValue(Result.ok(pesos(1000))),
-      recordDebit: jest.fn().mockReturnValue(Result.ok(undefined)),
+      recordDebit: jest.fn().mockResolvedValue(Result.ok(undefined)),
     };
     store = buildStore();
     store.getState().setAmount(250);

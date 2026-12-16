@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { type DrawerNavigationProp } from '@react-navigation/drawer';
 import { type AppStackParamList } from '@shared/presentation';
 import { resetAppState } from '@core/testing/resetAppState/resetAppState';
@@ -9,7 +9,11 @@ import {
   forceTransactionOutcome,
   forceWalletFailure,
 } from '@core/testing/forceRandomOutcome/forceRandomOutcome';
-import { walletApi } from '@core/di/providers/WalletProvider/WalletProvider';
+import {
+  useWalletStore,
+  walletApi,
+  walletUseCases,
+} from '@core/di/providers/WalletProvider/WalletProvider';
 import { useLoadWalletData } from '@contexts/wallet/presentation/hooks/useLoadWalletData/useLoadWalletData';
 import { HomeScreen } from '@contexts/wallet/presentation/screens/HomeScreen/HomeScreen';
 
@@ -87,5 +91,32 @@ describe('Home screen', () => {
 
     expect(await screen.findByText('$5,835.01')).toBeTruthy();
     expect(screen.queryByText('Error al cargar transacciones')).toBeNull();
+  });
+
+  it('keeps a transfer made before logging out after logging in again', async () => {
+    render(<HomeWithWalletLoad />);
+    await advanceTimers(WALLET_DELAY_MS);
+    expect(await screen.findByText('$5,835.01')).toBeTruthy();
+
+    await act(async () => {
+      await walletUseCases.recordDebitUseCase.execute({
+        userId: '1',
+        id: 'TXN-ANA',
+        amount: 100,
+        date: '2026-01-01T00:00:00.000Z',
+        description: 'Transferencia a Lucía Ruiz',
+        recipient: 'Lucía Ruiz',
+      });
+    });
+
+    act(() => useWalletStore.getState().reset());
+    await act(async () => {
+      const loading = useWalletStore.getState().fetchWalletData('1');
+      await advanceTimers(WALLET_DELAY_MS);
+      await loading;
+    });
+
+    expect(await screen.findByText('$5,735.01')).toBeTruthy();
+    expect(screen.getByText('Transferencia a Lucía Ruiz')).toBeTruthy();
   });
 });

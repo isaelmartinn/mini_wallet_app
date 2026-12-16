@@ -42,7 +42,7 @@ describe('walletStore', () => {
     });
 
   beforeEach(() => {
-    repository = { getWallet: jest.fn() };
+    repository = { getWallet: jest.fn(), recordDebit: jest.fn() };
   });
 
   describe('fetchWalletData', () => {

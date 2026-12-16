@@ -7,6 +7,7 @@ import { TransactionsApiRepository } from '@contexts/transactions/infrastructure
 import { WalletGateway } from '@contexts/transactions/infrastructure/gateways/WalletGateway/WalletGateway';
 import { createTransactionFlowStore } from '@contexts/transactions/presentation/store/transactionFlowStore/transactionFlowStore';
 import { forcedOutcomeControl } from '@core/di/providers/DebugProvider/DebugProvider';
+import { useAuthStore } from '@core/di/providers/AuthProvider/AuthProvider';
 import { walletUseCases } from '../WalletProvider/WalletProvider';
 
 /**
@@ -22,6 +23,7 @@ const validationService = new TransactionValidationService();
 const walletGateway = new WalletGateway(
   walletUseCases.getBalanceUseCase,
   walletUseCases.recordDebitUseCase,
+  () => useAuthStore.getState().user?.id,
 );
 
 export const TransactionsProvider = {

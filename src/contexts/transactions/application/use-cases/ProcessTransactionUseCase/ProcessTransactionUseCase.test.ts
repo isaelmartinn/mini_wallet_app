@@ -32,7 +32,7 @@ describe('ProcessTransactionUseCase', () => {
     repository = { sendMoney: jest.fn() };
     walletGateway = {
       getBalance: jest.fn().mockReturnValue(Result.ok(pesos(500))),
-      recordDebit: jest.fn().mockReturnValue(Result.ok(undefined)),
+      recordDebit: jest.fn().mockResolvedValue(Result.ok(undefined)),
     };
     useCase = new ProcessTransactionUseCase(
       repository,

@@ -1,5 +1,5 @@
 import { walletApi } from '@contexts/wallet/infrastructure/api/walletApi/walletApi';
-import { ValidationError } from '@shared/domain';
+import { MXN, Money, ValidationError } from '@shared/domain';
 import { WalletApiRepository } from './WalletApiRepository';
 import { Transaction } from '@contexts/wallet/domain/entities/Transaction/Transaction';
 import { WalletConnectionError } from '@contexts/wallet/domain/errors/WalletConnectionError/WalletConnectionError';
@@ -8,6 +8,7 @@ import { WalletDataUnavailableError } from '@contexts/wallet/domain/errors/Walle
 jest.mock('@contexts/wallet/infrastructure/api/walletApi/walletApi');
 
 const getWalletData = walletApi.getWalletData as jest.Mock;
+const recordDebit = walletApi.recordDebit as jest.Mock;
 
 const apiTransaction = {
   id: '1',
@@ -98,5 +99,66 @@ describe('WalletApiRepository', () => {
 
     expect(result.isFail()).toBe(true);
     expect(result.error).toBeInstanceOf(WalletConnectionError);
+  });
+
+  describe('recordDebit', () => {
+    const debit = {
+      userId: '1',
+      amount: Money.fromPesos(100, MXN).getOrThrow(),
+      transaction: new Transaction(
+        'TXN-1',
+        100,
+        '2026-01-01T00:00:00.000Z',
+        'Transferencia a Ana López',
+        'out',
+        'completed',
+        'Ana López',
+      ),
+    };
+
+    it('sends the amount in cents and the transaction to the api', async () => {
+      recordDebit.mockResolvedValue({ success: true });
+
+      const result = await repository.recordDebit(debit);
+
+      expect(result.isOk()).toBe(true);
+      expect(recordDebit).toHaveBeenCalledWith({
+        userId: '1',
+        amountInCents: 10000,
+        transaction: {
+          id: 'TXN-1',
+          amount: 100,
+          date: '2026-01-01T00:00:00.000Z',
+          description: 'Transferencia a Ana López',
+          type: 'out',
+          status: 'completed',
+          recipient: 'Ana López',
+        },
+      });
+    });
+
+    it('maps an unsuccessful api response to WalletDataUnavailableError and logs the rejection', async () => {
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      recordDebit.mockResolvedValue({
+        success: false,
+        error: 'Saldo insuficiente',
+      });
+
+      const result = await repository.recordDebit(debit);
+
+      expect(result.isFail()).toBe(true);
+      expect(result.error).toBeInstanceOf(WalletDataUnavailableError);
+      expect(warn).toHaveBeenCalledWith('[wallet] debit record rejected');
+      warn.mockRestore();
+    });
+
+    it('maps a thrown error to WalletConnectionError', async () => {
+      recordDebit.mockRejectedValue(new Error('Network error'));
+
+      const result = await repository.recordDebit(debit);
+
+      expect(result.isFail()).toBe(true);
+      expect(result.error).toBeInstanceOf(WalletConnectionError);
+    });
   });
 });

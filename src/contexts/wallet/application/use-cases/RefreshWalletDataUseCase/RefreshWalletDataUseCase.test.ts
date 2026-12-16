@@ -12,6 +12,7 @@ describe('RefreshWalletDataUseCase', () => {
   beforeEach(() => {
     repository = {
       getWallet: jest.fn(),
+      recordDebit: jest.fn(),
     };
     useCase = new RefreshWalletDataUseCase(repository);
   });

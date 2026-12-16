@@ -2,11 +2,15 @@ import {
   RecordDebitUseCase,
   type RecordDebitInput,
 } from './RecordDebitUseCase';
-import { MXN, Money } from '@shared/domain';
+import { MXN, Money, Result } from '@shared/domain';
 import { Wallet } from '@contexts/wallet/domain/entities/Wallet/Wallet';
+import { InsufficientBalanceError } from '@contexts/wallet/domain/errors/InsufficientBalanceError/InsufficientBalanceError';
+import { WalletConnectionError } from '@contexts/wallet/domain/errors/WalletConnectionError/WalletConnectionError';
 import { type IWalletStateRepository } from '@contexts/wallet/domain/repositories/IWalletStateRepository/IWalletStateRepository';
+import { type IWalletRepository } from '@contexts/wallet/domain/repositories/IWalletRepository/IWalletRepository';
 
 const input: RecordDebitInput = {
+  userId: '1',
   id: 'TXN-1',
   amount: 100,
   date: '2026-01-01T00:00:00.000Z',
@@ -16,6 +20,7 @@ const input: RecordDebitInput = {
 
 describe('RecordDebitUseCase', () => {
   let walletState: jest.Mocked<IWalletStateRepository>;
+  let walletRepository: jest.Mocked<IWalletRepository>;
 
   beforeEach(() => {
     walletState = {
@@ -24,12 +29,22 @@ describe('RecordDebitUseCase', () => {
         .mockReturnValue(new Wallet(Money.fromPesos(1000, MXN).getOrThrow())),
       saveWallet: jest.fn(),
     };
+    walletRepository = {
+      getWallet: jest.fn(),
+      recordDebit: jest.fn().mockResolvedValue(Result.ok(undefined)),
+    };
   });
 
-  it('subtracts the amount from the balance and records the transaction', () => {
-    const result = new RecordDebitUseCase(walletState).execute(input);
+  it('records the debit in the api and saves the wallet with the transaction', async () => {
+    const result = await new RecordDebitUseCase(
+      walletState,
+      walletRepository,
+    ).execute(input);
 
     expect(result.isOk()).toBe(true);
+    expect(walletRepository.recordDebit).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: '1' }),
+    );
     const saved = walletState.saveWallet.mock.calls[0][0];
     expect(saved.balance.toPesos()).toBe(900);
     expect(saved.transactions).toHaveLength(1);
@@ -42,13 +57,39 @@ describe('RecordDebitUseCase', () => {
     });
   });
 
-  it('does not save the wallet when the amount is not valid', () => {
-    const result = new RecordDebitUseCase(walletState).execute({
-      ...input,
-      amount: NaN,
-    });
+  it('does not call the api or save the wallet when the balance is insufficient', async () => {
+    const result = await new RecordDebitUseCase(
+      walletState,
+      walletRepository,
+    ).execute({ ...input, amount: 2000 });
+
+    expect(result.error).toBeInstanceOf(InsufficientBalanceError);
+    expect(walletRepository.recordDebit).not.toHaveBeenCalled();
+    expect(walletState.saveWallet).not.toHaveBeenCalled();
+  });
+
+  it('does not save the wallet when the api fails to record the debit', async () => {
+    walletRepository.recordDebit.mockResolvedValue(
+      Result.fail(new WalletConnectionError()),
+    );
+
+    const result = await new RecordDebitUseCase(
+      walletState,
+      walletRepository,
+    ).execute(input);
+
+    expect(result.error).toBeInstanceOf(WalletConnectionError);
+    expect(walletState.saveWallet).not.toHaveBeenCalled();
+  });
+
+  it('does not save the wallet when the amount is not valid', async () => {
+    const result = await new RecordDebitUseCase(
+      walletState,
+      walletRepository,
+    ).execute({ ...input, amount: NaN });
 
     expect(result.isFail()).toBe(true);
+    expect(walletRepository.recordDebit).not.toHaveBeenCalled();
     expect(walletState.saveWallet).not.toHaveBeenCalled();
   });
 });
