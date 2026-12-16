@@ -1,11 +1,6 @@
 import React from 'react';
-import {
-  SafeAreaView,
-  View,
-  ActivityIndicator,
-  TouchableOpacity,
-  Text,
-} from 'react-native';
+import { View, ActivityIndicator, TouchableOpacity, Text } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { DrawerNavigationProp } from '@react-navigation/drawer';
 import { Menu } from 'lucide-react-native';
 import { useAuthSession } from '@contexts/authentication';

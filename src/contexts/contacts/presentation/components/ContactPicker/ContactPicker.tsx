@@ -6,8 +6,8 @@ import {
   FlatList,
   TouchableOpacity,
   TextInput,
-  SafeAreaView,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { di } from '@core/di/container';
 import { useContacts } from '@contexts/contacts/presentation/hooks/useContacts/useContacts';
 import { Contact } from '@contexts/contacts/domain/entities/Contact/Contact';
