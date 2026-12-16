@@ -21,8 +21,7 @@ export const styles = StyleSheet.create({
   },
   label: {
     fontSize: Theme.typography.bodySmall.fontSize,
-    color: Theme.colors.primaryLight,
-    opacity: 0.9,
+    color: Theme.colors.background,
   },
   balance: {
     fontSize: 40,
