@@ -3,7 +3,7 @@ import { Keyboard } from 'react-native';
 import { render, fireEvent } from '@testing-library/react-native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { AmountScreen } from './AmountScreen';
-import { useWalletBalance } from '@contexts/wallet';
+import { useWalletBalance, useWalletLoading } from '@contexts/wallet';
 import { useTransactionFlowStore } from '@core/di/providers/TransactionsProvider/TransactionsProvider';
 import { useInactivityTimeout } from '@contexts/transactions/presentation/hooks/useInactivityTimeout/useInactivityTimeout';
 import { InsufficientBalanceError } from '@contexts/transactions/domain/errors/InsufficientBalanceError/InsufficientBalanceError';
@@ -13,6 +13,7 @@ import { AppStackParamList } from '@shared/presentation';
 
 jest.mock('@contexts/wallet', () => ({
   useWalletBalance: jest.fn(),
+  useWalletLoading: jest.fn(),
 }));
 jest.mock(
   '@core/di/providers/TransactionsProvider/TransactionsProvider',
@@ -37,6 +38,7 @@ describe('AmountScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (useWalletBalance as jest.Mock).mockReturnValue(10000);
+    (useWalletLoading as jest.Mock).mockReturnValue(false);
     (useTransactionFlowStore as unknown as jest.Mock).mockReturnValue({
       setAmount: mockSetAmount,
     });
@@ -262,6 +264,19 @@ describe('AmountScreen', () => {
 
     errorTexts = queryAllByText(/saldo/i);
     expect(errorTexts.length).toBe(1);
+  });
+
+  it('does not validate or continue while the wallet balance is loading', () => {
+    (useWalletLoading as jest.Mock).mockReturnValue(true);
+    const { getByTestId } = render(
+      <AmountScreen navigation={mockNavigation} />,
+    );
+
+    fireEvent.changeText(getByTestId('amount-input'), '20');
+    fireEvent.press(getByTestId('amount-continue'));
+
+    expect(mockSetAmount).not.toHaveBeenCalled();
+    expect(mockNavigation.navigate).not.toHaveBeenCalled();
   });
 
   describe('Integración con Hook de Timeout', () => {
