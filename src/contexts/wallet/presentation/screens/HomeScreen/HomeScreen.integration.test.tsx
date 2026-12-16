@@ -9,7 +9,7 @@ import {
   forceTransactionOutcome,
   forceWalletFailure,
 } from '@core/testing/forceRandomOutcome/forceRandomOutcome';
-import { walletApi } from '@contexts/wallet/infrastructure/api/walletApi/walletApi';
+import { walletApi } from '@core/di/providers/WalletProvider/WalletProvider';
 import { useLoadWalletData } from '@contexts/wallet/presentation/hooks/useLoadWalletData/useLoadWalletData';
 import { HomeScreen } from '@contexts/wallet/presentation/screens/HomeScreen/HomeScreen';
 

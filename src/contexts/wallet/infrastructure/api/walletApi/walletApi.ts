@@ -123,11 +123,21 @@ const isSuccessfulRequest = (): boolean => {
   return random < WALLET_API_OUTCOME_PERCENTAGES.SUCCESS;
 };
 
-export const walletApi = {
+export interface WalletApi {
+  getWalletData: (userId?: string) => Promise<WalletDataResponse>;
+}
+
+export interface WalletApiOptions {
+  isDebugOutcomeForced: () => boolean;
+}
+
+export const createWalletApi = ({
+  isDebugOutcomeForced,
+}: WalletApiOptions): WalletApi => ({
   getWalletData: async (userId?: string): Promise<WalletDataResponse> => {
     await simulateNetworkDelay();
 
-    if (!isSuccessfulRequest()) {
+    if (!isDebugOutcomeForced() && !isSuccessfulRequest()) {
       return {
         success: false,
         balanceInCents: 0,
@@ -153,4 +163,8 @@ export const walletApi = {
       transactions: MOCK_TRANSACTIONS,
     };
   },
-};
+});
+
+export const walletApi: WalletApi = createWalletApi({
+  isDebugOutcomeForced: () => false,
+});
