@@ -30,6 +30,8 @@ jobs:
       - run: yarn lint
       - run: yarn format:check
       - run: yarn typecheck
+      - name: Check architecture rules
+        run: yarn arch:check
       - name: Check commit messages
         if: github.event_name == 'pull_request'
         env:
