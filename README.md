@@ -1,215 +1,257 @@
 # Mini Wallet App
 
-A React Native mobile application for managing a personal wallet with TypeScript, React Navigation, and Zustand.
+A React Native app for a personal wallet. A user logs in with a test account, checks the balance and transaction history, and sends money to a contact.
+
+The app is written in TypeScript and organized with hexagonal architecture and Domain-Driven Design. UI strings are in Spanish; code, comments and documentation are in English.
 
 ## Tech Stack
 
-- **React Native** 0.76.5
-- **TypeScript** 5.0.4
-- **React Navigation** (Stack & Bottom Tabs)
-- **Zustand** (State Management)
-- **Lucide React Native** (Icons)
-- **Jest** & **React Native Testing Library** (Testing)
+| Area | Library | Version |
+| --- | --- | --- |
+| Runtime | React Native | 0.89.1 |
+| UI | React | 19.3.1 |
+| Language | TypeScript | 5.9.3 |
+| Navigation | `@react-navigation/native`, `stack`, `bottom-tabs`, `drawer` | 7.5.3, 7.12.3, 7.22.1, 7.14.6 |
+| State | Zustand (with `persist`) | 5.0.2 |
+| Session storage | `@react-native-async-storage/async-storage` | 3.1.1 |
+| Keyboard | `react-native-keyboard-controller` | 1.25.0 |
+| Safe area | `react-native-safe-area-context` | 5.11.1 |
+| Screens, gestures, animations | `react-native-screens`, `react-native-gesture-handler`, `react-native-reanimated`, `react-native-worklets` | 4.31.0, 3.5.1, 4.8.1, 0.14.1 |
+| Icons and SVG | `lucide-react-native`, `react-native-svg` | 1.88.0, 15.16.2 |
+| Unit and integration tests | Jest, React Native Testing Library | 29.7.0, 13.3.3 |
+| BDD tests | Cucumber | 13.3.0 |
+| E2E tests | Maestro (CLI, not an npm dependency) | - |
+| Lint, format, commits | ESLint, Prettier, commitlint, lefthook | 8.19.0, 2.8.8, 20.5.3, 2.2.4 |
 
-## Package Manager
+All dependencies are pinned to exact versions.
 
-This project uses **Yarn** as the package manager.
+## Requirements
 
-## Project Structure
-
-```
-src/
-  App.tsx       # Entry point
-  assets/       # Images, fonts, and static resources
-  contexts/     # Bounded contexts (hexagonal + DDD)
-    authentication/
-    contacts/
-    transactions/
-    wallet/
-  shared/       # Code shared across contexts
-    domain/         # Result, shared domain errors
-    infrastructure/ # Shared mock data
-    presentation/   # Components, theme, currency, navigation types
-  core/         # Composition root
-    di/             # Providers and the DI container
-    navigation/     # Navigators
-```
+- Node.js 24.22.1 (pinned in `.nvmrc`)
+- Yarn 1.22.22 (`packageManager` in `package.json`). Do not use npm or pnpm to change dependencies.
+- Xcode with an iOS simulator (verified with Xcode 27.2 and an iPhone 17 Pro simulator)
+- Android Studio with an emulator (verified with `emulator-5554`)
+- For E2E only: Maestro CLI and Java 17+
 
 ## Getting Started
 
-### Prerequisites
-
-- Node.js 24.22.1 (pinned in `.nvmrc`)
-- Yarn 1.22+
-- Xcode (for iOS development)
-- Android Studio (for Android development)
-
-### Installation
-
 ```bash
-# Install dependencies
+# Install JavaScript dependencies
 yarn install
 
 # Install iOS pods (macOS only)
 cd ios && pod install && cd ..
-```
 
-### Running the App
-
-```bash
-# Start Metro bundler
+# Start Metro (keep it running)
 yarn start
 
-# Run on iOS
-yarn ios
-
-# Run on Android
-yarn android
+# In another terminal
+yarn ios       # iOS simulator
+yarn android   # Android emulator
 ```
 
-### Testing
+## Scripts
 
-```bash
-# Run Jest and Cucumber tests
-yarn test
+| Command | What it does |
+| --- | --- |
+| `yarn start` | Starts the Metro bundler |
+| `yarn ios` / `yarn android` | Builds and runs the app on a simulator or emulator |
+| `yarn test` | Runs Jest, then the Cucumber BDD scenarios (`posttest`) |
+| `yarn test:unit` | Runs unit tests only |
+| `yarn test:integration` | Runs integration tests (`*.integration.test.tsx`) |
+| `yarn test:bdd` | Runs the Cucumber scenarios |
+| `yarn test --coverage` | Runs the tests and reports coverage |
+| `yarn lint` / `yarn lint:fix` | Runs ESLint, with or without auto-fix |
+| `yarn format` / `yarn format:check` | Formats the code with Prettier, or checks the format only |
+| `yarn typecheck` | Runs `tsc` for the app and the tooling configuration |
+| `yarn commitlint --from origin/main --to HEAD` | Checks the commit messages of a range |
+| `yarn e2e:android` / `yarn e2e:ios` | Runs the Maestro flows (local only, not run in CI) |
 
-# Run only the BDD scenarios
-yarn test:bdd
+## E2E Tests
 
-# Run tests in watch mode
-yarn test --watch
+The Maestro flows live in `e2e/`:
 
-# Run tests with coverage
-yarn test --coverage
-```
+- `login-and-logout.yaml`
+- `login-unregistered-user.yaml`
+- `permission-denied.yaml`
+- `send-money-success.yaml`
+- `send-money-with-contacts.yaml`
+- `session-persists.yaml`
 
-### Code Quality
+To run them:
 
-```bash
-# Run ESLint
-yarn lint
+1. Install the Maestro CLI: `curl -fsSL https://get.maestro.mobile.dev | bash` (Java 17+ required).
+2. Install a debug build on a simulator or emulator and keep Metro running.
+3. Seed the contact used by the flows:
+   - Android: `./e2e/scripts/seed-contacts.sh android`
+   - iOS: `./e2e/scripts/seed-contacts.sh ios <udid>`. This script shuts the simulator down, edits its AddressBook database and boots it again.
+4. Run `yarn e2e:android` or `yarn e2e:ios`. If more than one device is running, use `maestro test --device <id> ...`.
 
-# Run ESLint and auto-fix issues
-yarn lint:fix
+Bundle IDs: Android `com.miniwalletapp`, iOS `org.reactjs.native.example.MiniWalletApp`.
 
-# Format code with Prettier
-yarn format
+## Test Users
 
-# Check code formatting without modifying files
-yarn format:check
-```
+Only these users can log in. Use the email or the phone number:
+
+| User | Email | Phone | Balance |
+| --- | --- | --- | --- |
+| **Juan Pérez** | `juan@example.com` | `+52 55 1234 5678` | **$5,835.01** |
+| **María García** | `maria@example.com` | `+52 55 8765 4321` | **$12,500.00** |
+| **Carlos López** | `carlos@example.com` | `+52 55 5555 5555` | **$7,500.50** |
+
+Any other email or phone is rejected with "Credenciales inválidas". Balances are stored in cents and converted to pesos for the UI.
 
 ## Features
 
-### ✅ Plan 02: Authentication & Session (Completed)
+### Authentication
 
-- **Login Screen**: Modern UI with email/phone validation
-- **Session Persistence**: AsyncStorage integration via Zustand persist
-- **Navigation Guard**: Conditional rendering (AuthStack vs AppStack)
-- **Mock Authentication**: Simulated API with validation
-- **Error Handling**: Inline validation feedback
-- **Logout Functionality**: Clear session and redirect
+- Login with an email or a phone number. The `Email`, `PhoneNumber` and `Identifier` value objects validate the input.
+- The session is persisted with Zustand `persist` through an AsyncStorage adapter, so it survives app restarts.
+- A navigation guard shows the auth stack or the app stack depending on the session.
+- Logout clears the session and resets the wallet and transaction state.
 
-### ✅ Plan 03: Wallet Core - Balance & History (Completed)
+### Wallet
 
-- **Balance Card**: Apple Wallet-style display with MXN formatting
-- **Transaction List**: FlatList with pull-to-refresh and virtualización
-- **Transaction Items**: Visual icons, relative dates, status badges
-- **State Management**: walletStore with Zustand (loading, error, empty states)
-- **Mock API**: Realistic network simulation with 10 diverse transactions
-- **Custom Hook**: `useWallet` for clean UI/logic separation
-- **Tests**: Unit tests live next to each module
-- **Performance**: Optimized with FlatList, prevented duplicate calls
+- Home screen with a balance card that shows the amount in pesos.
+- Transaction history in a `FlatList`, with pull-to-refresh and retry after an error.
+- Loading, error and empty states.
 
-**Quick Start**: `./scripts/verify-wallet.sh`
+### Send Money
 
-### ✅ Infrastructure
+The flow goes Amount, then Recipient, then Summary, then Result:
 
-- TypeScript strict mode (no `any` allowed)
-- Path aliases (`@contexts/`, `@shared/`, `@core/`) configured in Babel and TypeScript
-- Feature-based architecture
-- Centralized theme system
-- Reusable components (Input, Button, BalanceCard, TransactionItem, TransactionList)
-- Development rules documented in `AGENTS.md` and `.devin/rules/`
-- Automated testing with Jest & React Native Testing Library
+- **Amount**: the amount is validated while the user types. An amount above the available balance shows "Saldo insuficiente" inline and disables "Continuar". Non-positive amounts are rejected.
+- **Recipient**: the user picks a contact from the device or types the name and the phone number manually. Names need at least 3 characters and phone numbers 10 digits.
+- **Summary** and **Result**: show the outcome of the transaction. Failures show a message and offer a retry.
+- **Timeout**: after 60 seconds of inactivity the flow goes to the timeout screen.
 
-### ✅ Plan 05: Native Contacts Module (Completed)
+### Contacts
 
-- **Custom Native Module**: Legacy Bridge implementation for iOS & Android
-- **Contact Picker**: Modal with search, FlatList optimization, avatar initials
-- **Permission Handling**: Runtime permission requests with graceful fallback
-- **Service Layer**: `ContactsService` abstraction over NativeModules
-- **Custom Hook**: `useContacts` for state management (contacts, loading, error, permissions)
-- **Fallback Support**: Manual input always available if permission denied
-- **Performance**: Limited to 100 contacts, local search, deduplication
-- **Tests**: Unit tests for service and hook with mocked NativeModules
-- **Documentation**: Complete setup guide in `NATIVE_MODULE_SETUP.md`
+- Reads the device contacts through a native module (`ContactsModule.m` on iOS, `ContactsModule.kt` on Android).
+- Requests the contacts permission at runtime. If the permission is denied, the user gets a link to device settings and can always enter the recipient manually.
 
-**⚠️ iOS Setup Required**: See `NATIVE_MODULE_SETUP.md` for Xcode configuration
+### Development-only tools
 
-### 🚧 Upcoming Features
+- In development builds (`__DEV__`), the login screen can show a debug picker that forces the outcome of the next mock transaction (success, insufficient funds, network error, timeout or unknown). It is not included in release builds.
 
-- Plan 04: Transaction Flow & Validations (In Progress)
+## Mock Behavior
 
-## Development
+The backend is simulated. There is no real API yet.
 
-### Architecture
+- Login waits 1.5 seconds and checks the test users in `MOCK_USERS`. There are no passwords or tokens.
+- Balances and transactions are kept in memory. They reset to the initial values when the app restarts.
+- Transactions are random: 60% succeed, 10% fail with insufficient funds, 15% with a network error, 10% time out and 5% fail with an unknown error.
+
+## Architecture
 
 The app follows **hexagonal architecture** with **Domain-Driven Design**. Each bounded context lives in `src/contexts/<context>/` and has four layers:
 
 ```
 contexts/<context>/
-  domain/          # Entities, value objects, domain errors, repository ports
-  application/     # Use cases: orchestrate domain objects and call ports
-  infrastructure/  # Adapters that implement ports (mock APIs, native modules, storage)
-  presentation/    # Screens, components, hooks and Zustand stores
+  domain/          Entities, value objects, domain services, domain errors, repository ports
+  application/     Use cases: orchestrate domain objects and call ports
+  infrastructure/  Adapters that implement ports (mock APIs, native modules, AsyncStorage)
+  presentation/    Screens, components, hooks, messages and Zustand stores (UI state only)
 ```
 
-Dependencies point inward: `presentation` and `infrastructure` depend on `application`, which depends on `domain`. Shared code lives in `shared/`, and dependency wiring lives only in `core/di/`.
+The project has four contexts:
 
-The contexts are `authentication`, `contacts`, `wallet` and `transactions`. See [ADR 0001](docs/adr/0001-hexagonal-ddd-architecture.md) and [ADR 0002](docs/adr/0002-use-case-input-and-output-contract.md) for the decisions behind this structure.
+| Context | Responsibility |
+| --- | --- |
+| `authentication` | Login, logout, session persistence |
+| `contacts` | Device contacts, permission and settings |
+| `wallet` | Balance, transaction history, debits |
+| `transactions` | Send-money flow and its validations |
 
-**Benefits**:
-- Scalability: Contexts grow independently
-- Testability: Business rules are tested without rendering components
-- Replaceability: Adapters can change without touching use cases
+### Project layout
 
-### Development Rules
+```
+src/
+  App.tsx                 Entry point
+  contexts/               Bounded contexts (see above)
+  shared/
+    domain/               Result, DomainError, Money and other shared value objects
+    infrastructure/       Mock users (MOCK_USERS)
+    presentation/         Button, Input, Skeleton, theme, currency format, navigation types
+  core/
+    di/                   Providers per context and container.ts (composition root)
+    navigation/           RootNavigator, AuthStack, AppStack, drawer, useLogout
+    flows/                Integration tests that cross contexts
+    testing/              Test helpers (seed session, load wallet data, mock contacts)
+    debug/                Development-only forced transaction outcome
+```
 
-All code must follow the rules in `AGENTS.md` and `.devin/rules/`:
-- ❌ No `any` types
-- ❌ No inline styles
-- ❌ No relative paths
-- ✅ Use `@contexts/`, `@shared/` and `@core/` aliases
-- ✅ StyleSheet.create() in `.styles.ts` files
-- ✅ Validations in services/hooks, not just UI
-- ✅ Props typed with interfaces
+### Dependency rules
 
-### Theme
+- `domain` imports nothing from other layers, React, React Native, Zustand or any library.
+- `application` imports only from `domain` and `shared`.
+- `infrastructure` implements the `domain` ports. It must not import `presentation`.
+- `presentation` uses use cases from the composition root. It never builds adapters or calls APIs, native modules or AsyncStorage directly.
+- A context reads another context only through its use cases or its published types (`index.ts`).
 
-Centralized in `src/shared/presentation/theme/Theme.ts`:
-- **Colors**: primary, secondary, success, error, backgrounds, text
-- **Spacing**: xs (4) → xxl (48)
-- **Typography**: h1-h4, body, caption, button
-- **Border Radius**: sm → full
-- **Shadows**: sm, md, lg
+### Ports, adapters and dependency injection
 
-### Mock Data
+- Ports are interfaces in `domain/repositories/`, for example `IContactsRepository`.
+- Adapters in `infrastructure/` implement them, for example `NativeContactsRepository`.
+- Use cases receive their ports through the constructor.
+- Dependency injection is manual. Each context has a provider in `src/core/di/providers/`, and `src/core/di/container.ts` exposes the instances. The project does not use a DI library.
 
-#### Test Users
+### Error handling
 
-Each user has a different balance to test various scenarios:
+- Use cases return a `Result<T>` from `@shared/domain` instead of throwing for expected failures.
+- Infrastructure adapters catch every failure and map it to `Result.fail` with a typed error.
+- Hooks map the result to UI states: `loading`, `error`, `success` or `empty`.
 
-| User | Email | Phone | Balance |
-|---------|-------|----------|---------|
-| **Juan Pérez** | `juan@example.com` | `+52 55 1234 5678` | **$5,835.01** |
-| **María García** | `maria@example.com` | `+52 55 8765 4321` | **$12,500.00** |
-| **Carlos López** | `carlos@example.com` | `+52 55 5555 5555` | **$7,500.50** |
+### Business rules
 
-**Demo User**: If you log in with any other valid email or phone number, a demo user will be created with a balance of **$10,000.00**.
+- Money is stored as integer cents in the `Money` value object. Floating-point numbers are not used for amounts.
+- Simple validations live in value objects. Invariants of one entity live in the entity. Rules across several entities live in domain services. Sequencing and port calls live in use cases.
 
-**Note**: Balances are stored internally in cents for precision and converted to pesos for the UI.
+### Naming and conventions
 
-### Time Invested
+- Module folders have the exact name of the module: `Name/Name.ts(x)`, with the test next to it as `Name/Name.test.ts(x)`.
+- Components have a `Name.styles.ts` file with `StyleSheet.create()`. Inline styles are not used.
+- Imports use the `@contexts/`, `@shared/` and `@core/` aliases. Relative imports do not go up more than one directory.
+- The `any` type is not used.
+- The legacy folders (`src/features/`, `src/store/`, `src/api/`, `src/services/`, `src/hooks/`) were removed and must not be recreated.
 
-This project required all Friday afternoon, a few hours on Saturday night, Sunday afternoon, and Monday afternoon to fine-tune the details.
+The full rules are in `AGENTS.md` and `.devin/rules/`.
+
+## Testing
+
+| Level | Tool | Location | Scope |
+| --- | --- | --- | --- |
+| Unit | Jest | Next to the module | Value objects, entities, services, use cases, hooks, stores, adapters, components |
+| Integration | Jest and RNTL | `*.integration.test.tsx` next to the screen, and `src/core/flows/` for cross-context flows | Screens with the real DI container and mocked native modules or APIs |
+| BDD | Cucumber | `Name.feature` next to the module, steps in `Name.spec.ts` | Business rules visible through use cases (one feature file today) |
+| E2E | Maestro | `e2e/` | Flows on a device or emulator (local only) |
+
+Mocks replace ports, stores and native modules, never the module under test.
+
+## CI
+
+The GitHub Actions workflow in `.github/workflows/ci.yml` runs on pull requests and on pushes to `main`:
+
+- `quality`: lint, format check, typecheck and commit messages (pull requests only)
+- `workflows`: actionlint
+- `test`: unit, integration and BDD tests, with coverage upload
+
+Dependabot keeps the pinned action SHAs up to date. E2E tests do not run in CI.
+
+## Documentation
+
+- `docs/adr/0001-hexagonal-ddd-architecture.md`: architecture decision
+- `docs/adr/0002-use-case-input-and-output-contract.md`: use case input and output contract
+- `AGENTS.md` and `.devin/rules/`: project rules for code, architecture, testing and security
+- `.specs/`: task specs. `app-development/` holds the feature plans, `hexagonal-ddd/` the migration phases, and `testing/`, `tooling/` and `authentication/` the specs for those areas
+- `AI_USAGE.md`: how AI tools were used in this project
+
+## Limitations
+
+- **Mock backend**: there is no real authentication, no passwords or tokens, and no real money movement.
+- **Test users only**: only the three users in `MOCK_USERS` can log in.
+- **In-memory data**: balances and transactions reset when the app restarts. Only the session persists.
+- **Random mock outcomes**: about 40% of the transfers fail on purpose, so the error paths can be tested without a backend.
+- **Native contacts**: contact reading requires the native modules. The iOS app needs the contacts usage description in `Info.plist`, which is already configured.
+- **E2E**: the Maestro flows run locally only and need a seeded contact.
+- **BDD coverage**: only one `.feature` file exists. Most behavior is covered by unit and integration tests.
