@@ -15,8 +15,13 @@ import {
 import { StackNavigationProp } from '@react-navigation/stack';
 import { Button } from '@shared/presentation';
 import { formatCurrency } from '@shared/presentation';
+import { Skeleton } from '@shared/presentation';
 import { AppStackParamList } from '@shared/presentation';
-import { useWalletBalance, useWalletLoading } from '@contexts/wallet';
+import {
+  useWalletBalance,
+  useWalletLoading,
+  WALLET_MESSAGES,
+} from '@contexts/wallet';
 import { useTransactionFlowStore } from '@core/di/providers/TransactionsProvider/TransactionsProvider';
 import { useInactivityTimeout } from '@contexts/transactions/presentation/hooks/useInactivityTimeout/useInactivityTimeout';
 import { TRANSACTION_TIMEOUT_MS } from '@contexts/transactions/presentation/constants';
@@ -44,7 +49,11 @@ const KEYBOARD_BEHAVIOR =
 const FooterContainer = Platform.OS === 'ios' ? View : KeyboardStickyView;
 
 export const AmountScreen: React.FC<AmountScreenProps> = ({ navigation }) => {
-  const balance = useWalletBalance();
+  const {
+    balance,
+    error: balanceError,
+    handleRetry: handleBalanceRetry,
+  } = useWalletBalance();
   const isWalletLoading = useWalletLoading();
   const { setAmount } = useTransactionFlowStore();
   const [inputValue, setInputValue] = useState('');
@@ -106,7 +115,10 @@ export const AmountScreen: React.FC<AmountScreenProps> = ({ navigation }) => {
   };
 
   const isButtonDisabled =
-    isWalletLoading || !inputValue || parseFloat(inputValue) <= 0;
+    isWalletLoading ||
+    !!balanceError ||
+    !inputValue ||
+    parseFloat(inputValue) <= 0;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -121,7 +133,29 @@ export const AmountScreen: React.FC<AmountScreenProps> = ({ navigation }) => {
           <View style={styles.header}>
             <Text style={styles.title}>¿Cuánto quieres enviar?</Text>
             <Text style={styles.balanceLabel}>Saldo disponible</Text>
-            <Text style={styles.balanceAmount}>{formatCurrency(balance)}</Text>
+            {balanceError ? (
+              <View style={styles.balanceErrorContainer}>
+                <Text style={styles.errorText}>
+                  {WALLET_MESSAGES.balanceLoadError}
+                </Text>
+                <Button
+                  testID="balance-retry"
+                  title={WALLET_MESSAGES.retry}
+                  onPress={handleBalanceRetry}
+                  variant="outline"
+                  size="small"
+                />
+              </View>
+            ) : isWalletLoading ? (
+              <Skeleton
+                style={styles.balanceSkeleton}
+                testID="amount-balance-skeleton"
+              />
+            ) : (
+              <Text style={styles.balanceAmount}>
+                {formatCurrency(balance)}
+              </Text>
+            )}
           </View>
 
           <View style={styles.inputContainer}>

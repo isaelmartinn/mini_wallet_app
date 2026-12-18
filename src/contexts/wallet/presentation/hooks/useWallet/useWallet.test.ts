@@ -11,9 +11,34 @@ jest.mock('@contexts/authentication', () => ({
 }));
 
 describe('useWallet', () => {
-  const mockFetchWalletData = jest.fn();
+  const mockFetchTransactions = jest.fn();
   const mockRefreshWalletData = jest.fn();
-  const mockClearError = jest.fn();
+  const mockClearTransactionsError = jest.fn();
+
+  const givenStore = (overrides: Record<string, unknown> = {}) => {
+    const state = {
+      transactions: [],
+      isTransactionsLoading: false,
+      isRefreshing: false,
+      transactionsError: null,
+      fetchTransactions: mockFetchTransactions,
+      refreshWalletData: mockRefreshWalletData,
+      clearTransactionsError: mockClearTransactionsError,
+      ...overrides,
+    };
+    (useWalletStore as unknown as jest.Mock).mockImplementation(selector =>
+      selector(state),
+    );
+  };
+
+  const transaction = {
+    id: '1',
+    amount: 100,
+    date: '2026-01-01T00:00:00.000Z',
+    description: 'Test',
+    type: 'in' as const,
+    status: 'completed' as const,
+  };
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -21,25 +46,17 @@ describe('useWallet', () => {
       user: { id: '1' },
       isAuthenticated: true,
     });
-    (useWalletStore as unknown as jest.Mock).mockReturnValue({
-      balance: 1000,
-      transactions: [],
-      isLoading: false,
-      isRefreshing: false,
-      error: null,
-      fetchWalletData: mockFetchWalletData,
-      refreshWalletData: mockRefreshWalletData,
-      clearError: mockClearError,
-    });
+    givenStore();
   });
 
-  it('should return wallet data from store', () => {
+  it('should return movements state from store', () => {
+    givenStore({ transactions: [transaction], isRefreshing: true });
+
     const { result } = renderHook(() => useWallet());
 
-    expect(result.current.balance).toBe(1000);
-    expect(result.current.transactions).toEqual([]);
+    expect(result.current.transactions).toEqual([transaction]);
     expect(result.current.isLoading).toBe(false);
-    expect(result.current.isRefreshing).toBe(false);
+    expect(result.current.isRefreshing).toBe(true);
     expect(result.current.error).toBeNull();
   });
 
@@ -52,51 +69,28 @@ describe('useWallet', () => {
     expect(mockRefreshWalletData).toHaveBeenCalledWith('1');
   });
 
-  it('should call clearError and fetchWalletData with the session user id when handleRetry is called', () => {
+  it('should clear the movements error and fetch movements with the session user id when handleRetry is called', () => {
     const { result } = renderHook(() => useWallet());
 
     result.current.handleRetry();
 
-    expect(mockClearError).toHaveBeenCalledTimes(1);
-    expect(mockFetchWalletData).toHaveBeenCalledTimes(1);
-    expect(mockFetchWalletData).toHaveBeenCalledWith('1');
+    expect(mockClearTransactionsError).toHaveBeenCalledTimes(1);
+    expect(mockFetchTransactions).toHaveBeenCalledTimes(1);
+    expect(mockFetchTransactions).toHaveBeenCalledWith('1');
   });
 
   describe('status', () => {
-    const transaction = {
-      id: '1',
-      amount: 100,
-      date: '2026-01-01T00:00:00.000Z',
-      description: 'Test',
-      type: 'in' as const,
-      status: 'completed' as const,
-    };
-
-    const givenStore = (overrides: Record<string, unknown>) => {
-      (useWalletStore as unknown as jest.Mock).mockReturnValue({
-        balance: 1000,
-        transactions: [],
-        isLoading: false,
-        isRefreshing: false,
-        error: null,
-        fetchWalletData: mockFetchWalletData,
-        refreshWalletData: mockRefreshWalletData,
-        clearError: mockClearError,
-        ...overrides,
-      });
-    };
-
-    it('reports loading while the wallet is being fetched', () => {
-      givenStore({ isLoading: true });
+    it('reports loading while the movements are being fetched', () => {
+      givenStore({ isTransactionsLoading: true });
 
       const { result } = renderHook(() => useWallet());
 
       expect(result.current.status).toBe('loading');
     });
 
-    it('reports error when the last request failed', () => {
+    it('reports error when the last movements request failed', () => {
       givenStore({
-        error: 'Error al cargar datos',
+        transactionsError: 'Error al cargar datos',
         transactions: [transaction],
       });
 
@@ -106,8 +100,6 @@ describe('useWallet', () => {
     });
 
     it('reports empty when there are no transactions', () => {
-      givenStore({});
-
       const { result } = renderHook(() => useWallet());
 
       expect(result.current.status).toBe('empty');

@@ -6,7 +6,6 @@ import {
 import { Result } from '@shared/domain';
 import { MXN, Money } from '@shared/domain';
 import { Transaction } from '@contexts/wallet/domain/entities/Transaction/Transaction';
-import { Wallet } from '@contexts/wallet/domain/entities/Wallet/Wallet';
 import { WalletConnectionError } from '@contexts/wallet/domain/errors/WalletConnectionError/WalletConnectionError';
 import { WalletDataUnavailableError } from '@contexts/wallet/domain/errors/WalletDataUnavailableError/WalletDataUnavailableError';
 import {
@@ -41,21 +40,32 @@ const toTransactionDto = (transaction: Transaction): WalletTransactionDto => ({
 export class WalletApiRepository implements IWalletRepository {
   constructor(private readonly api: WalletApi = walletApi) {}
 
-  async getWallet(userId?: string): Promise<Result<Wallet>> {
+  async getBalance(userId?: string): Promise<Result<Money>> {
     try {
-      const response = await this.api.getWalletData(userId);
+      const response = await this.api.getBalance(userId);
 
       if (!response.success) {
         return Result.fail(new WalletDataUnavailableError(response.error));
       }
 
-      return Money.fromCents(response.balanceInCents, MXN).flatMap(balance =>
-        Result.ok(
-          new Wallet(balance, response.transactions.map(toTransaction)),
-        ),
-      );
+      return Money.fromCents(response.balanceInCents, MXN);
     } catch (error) {
-      console.warn('[wallet] data load failed', errorName(error));
+      console.warn('[wallet] balance load failed', errorName(error));
+      return Result.fail(new WalletConnectionError());
+    }
+  }
+
+  async getTransactions(userId?: string): Promise<Result<Transaction[]>> {
+    try {
+      const response = await this.api.getTransactions(userId);
+
+      if (!response.success) {
+        return Result.fail(new WalletDataUnavailableError(response.error));
+      }
+
+      return Result.ok(response.transactions.map(toTransaction));
+    } catch (error) {
+      console.warn('[wallet] movements load failed', errorName(error));
       return Result.fail(new WalletConnectionError());
     }
   }

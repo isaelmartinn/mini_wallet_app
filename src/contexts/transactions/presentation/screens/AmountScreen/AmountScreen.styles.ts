@@ -34,6 +34,15 @@ export const styles = StyleSheet.create({
     color: Theme.colors.primary,
     fontWeight: '700',
   },
+  balanceSkeleton: {
+    width: 160,
+    height: 28,
+    marginVertical: Theme.spacing.xs,
+  },
+  balanceErrorContainer: {
+    alignItems: 'center',
+    gap: Theme.spacing.sm,
+  },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,4 +1,4 @@
 import { useWalletStore } from '@core/di/providers/WalletProvider/WalletProvider';
 
 export const useWalletLoading = (): boolean =>
-  useWalletStore(state => state.isLoading);
+  useWalletStore(state => state.isBalanceLoading);

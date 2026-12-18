@@ -30,7 +30,8 @@ describe('RecordDebitUseCase', () => {
       saveWallet: jest.fn(),
     };
     walletRepository = {
-      getWallet: jest.fn(),
+      getBalance: jest.fn(),
+      getTransactions: jest.fn(),
       recordDebit: jest.fn().mockResolvedValue(Result.ok(undefined)),
     };
   });

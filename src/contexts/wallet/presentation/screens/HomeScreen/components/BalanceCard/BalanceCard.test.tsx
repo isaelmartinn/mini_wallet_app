@@ -57,4 +57,43 @@ describe('BalanceCard', () => {
 
     expect(queryByText('Enviar dinero')).toBeNull();
   });
+
+  it('shows a skeleton instead of the balance while loading', () => {
+    const { getByTestId, queryByText } = render(
+      <BalanceCard balance={0} isLoading />,
+    );
+
+    expect(getByTestId('balance-skeleton')).toBeTruthy();
+    expect(queryByText('$0.00')).toBeNull();
+  });
+
+  it('shows the error message and a retry button instead of the balance when it fails', () => {
+    const { getByText, queryByText } = render(
+      <BalanceCard balance={0} hasError onRetry={jest.fn()} />,
+    );
+
+    expect(getByText('No pudimos cargar tu saldo')).toBeTruthy();
+    expect(getByText('Reintentar')).toBeTruthy();
+    expect(queryByText('$0.00')).toBeNull();
+  });
+
+  it('hides the retry button when the error has no retry handler', () => {
+    const { getByText, queryByText } = render(
+      <BalanceCard balance={0} hasError />,
+    );
+
+    expect(getByText('No pudimos cargar tu saldo')).toBeTruthy();
+    expect(queryByText('Reintentar')).toBeNull();
+  });
+
+  it('calls onRetry when the balance retry button is pressed', () => {
+    const onRetry = jest.fn();
+    const { getByText } = render(
+      <BalanceCard balance={0} hasError onRetry={onRetry} />,
+    );
+
+    fireEvent.press(getByText('Reintentar'));
+
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
 });

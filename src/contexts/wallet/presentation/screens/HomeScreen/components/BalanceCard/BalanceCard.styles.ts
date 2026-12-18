@@ -29,6 +29,23 @@ export const styles = StyleSheet.create({
     color: Theme.colors.background,
     letterSpacing: -1,
   },
+  balanceSkeleton: {
+    width: 160,
+    height: 32,
+    marginVertical: Theme.spacing.xs,
+    backgroundColor: Theme.colors.background,
+  },
+  retryButton: {
+    backgroundColor: Theme.colors.background,
+  },
+  errorContainer: {
+    alignItems: 'flex-start',
+    gap: Theme.spacing.sm,
+  },
+  errorText: {
+    fontSize: Theme.typography.body.fontSize,
+    color: Theme.colors.background,
+  },
   actions: {
     marginTop: Theme.spacing.lg,
   },

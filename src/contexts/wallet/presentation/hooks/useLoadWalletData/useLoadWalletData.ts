@@ -4,12 +4,14 @@ import { useWalletStore } from '@core/di/providers/WalletProvider/WalletProvider
 
 export const useLoadWalletData = (): void => {
   const { user } = useAuthSession();
-  const fetchWalletData = useWalletStore(state => state.fetchWalletData);
+  const fetchBalance = useWalletStore(state => state.fetchBalance);
+  const fetchTransactions = useWalletStore(state => state.fetchTransactions);
   const userId = user?.id;
 
   useEffect(() => {
     if (userId) {
-      fetchWalletData(userId);
+      fetchBalance(userId);
+      fetchTransactions(userId);
     }
-  }, [fetchWalletData, userId]);
+  }, [fetchBalance, fetchTransactions, userId]);
 };

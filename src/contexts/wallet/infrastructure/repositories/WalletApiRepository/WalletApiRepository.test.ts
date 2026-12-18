@@ -7,7 +7,8 @@ import { WalletDataUnavailableError } from '@contexts/wallet/domain/errors/Walle
 
 jest.mock('@contexts/wallet/infrastructure/api/walletApi/walletApi');
 
-const getWalletData = walletApi.getWalletData as jest.Mock;
+const getBalance = walletApi.getBalance as jest.Mock;
+const getTransactions = walletApi.getTransactions as jest.Mock;
 const recordDebit = walletApi.recordDebit as jest.Mock;
 
 const apiTransaction = {
@@ -28,77 +29,115 @@ describe('WalletApiRepository', () => {
     repository = new WalletApiRepository();
   });
 
-  it('maps the api response to a wallet entity', async () => {
-    getWalletData.mockResolvedValue({
-      success: true,
-      balanceInCents: 583501,
-      transactions: [apiTransaction],
+  describe('getBalance', () => {
+    it('maps the api balance to money', async () => {
+      getBalance.mockResolvedValue({ success: true, balanceInCents: 583501 });
+
+      const result = await repository.getBalance('1');
+
+      expect(result.isOk()).toBe(true);
+      expect(result.value?.cents).toBe(583501);
+      expect(result.value?.currency).toBe(MXN);
     });
 
-    const result = await repository.getWallet('1');
+    it('passes the user id to the api', async () => {
+      getBalance.mockResolvedValue({ success: true, balanceInCents: 0 });
 
-    expect(result.isOk()).toBe(true);
-    expect(result.value?.balance.cents).toBe(583501);
-    expect(result.value?.transactions).toEqual([
-      new Transaction(
-        '1',
-        1250.5,
-        apiTransaction.date,
-        apiTransaction.description,
-        'in',
-        'completed',
-        'Juan Pérez',
-      ),
-    ]);
-  });
+      await repository.getBalance('1');
 
-  it('passes the user id to the api', async () => {
-    getWalletData.mockResolvedValue({
-      success: true,
-      balanceInCents: 0,
-      transactions: [],
+      expect(getBalance).toHaveBeenCalledWith('1');
     });
 
-    await repository.getWallet('1');
+    it('maps an unsuccessful api response to WalletDataUnavailableError with the api message', async () => {
+      getBalance.mockResolvedValue({
+        success: false,
+        balanceInCents: 0,
+        error: 'API Error',
+      });
 
-    expect(getWalletData).toHaveBeenCalledWith('1');
-  });
+      const result = await repository.getBalance('1');
 
-  it('maps an unsuccessful api response to WalletDataUnavailableError with the api message', async () => {
-    getWalletData.mockResolvedValue({
-      success: false,
-      balanceInCents: 0,
-      transactions: [],
-      error: 'API Error',
+      expect(result.isFail()).toBe(true);
+      expect(result.error).toBeInstanceOf(WalletDataUnavailableError);
+      expect(result.error?.message).toBe('API Error');
     });
 
-    const result = await repository.getWallet('1');
+    it('maps a non-integer balance in cents to a ValidationError without throwing', async () => {
+      getBalance.mockResolvedValue({ success: true, balanceInCents: 10.5 });
 
-    expect(result.isFail()).toBe(true);
-    expect(result.error).toBeInstanceOf(WalletDataUnavailableError);
-    expect(result.error?.message).toBe('API Error');
-  });
+      const result = await repository.getBalance('1');
 
-  it('maps a non-integer balance in cents to a ValidationError without throwing', async () => {
-    getWalletData.mockResolvedValue({
-      success: true,
-      balanceInCents: 10.5,
-      transactions: [],
+      expect(result.isFail()).toBe(true);
+      expect(result.error).toBeInstanceOf(ValidationError);
     });
 
-    const result = await repository.getWallet('1');
+    it('maps a thrown error to WalletConnectionError', async () => {
+      getBalance.mockRejectedValue(new Error('Network error'));
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
 
-    expect(result.isFail()).toBe(true);
-    expect(result.error).toBeInstanceOf(ValidationError);
+      const result = await repository.getBalance('1');
+
+      expect(result.isFail()).toBe(true);
+      expect(result.error).toBeInstanceOf(WalletConnectionError);
+      warn.mockRestore();
+    });
   });
 
-  it('maps a thrown error to WalletConnectionError', async () => {
-    getWalletData.mockRejectedValue(new Error('Network error'));
+  describe('getTransactions', () => {
+    it('maps the api movements to transaction entities', async () => {
+      getTransactions.mockResolvedValue({
+        success: true,
+        transactions: [apiTransaction],
+      });
 
-    const result = await repository.getWallet('1');
+      const result = await repository.getTransactions('1');
 
-    expect(result.isFail()).toBe(true);
-    expect(result.error).toBeInstanceOf(WalletConnectionError);
+      expect(result.isOk()).toBe(true);
+      expect(result.value).toEqual([
+        new Transaction(
+          '1',
+          1250.5,
+          apiTransaction.date,
+          apiTransaction.description,
+          'in',
+          'completed',
+          'Juan Pérez',
+        ),
+      ]);
+    });
+
+    it('passes the user id to the api', async () => {
+      getTransactions.mockResolvedValue({ success: true, transactions: [] });
+
+      await repository.getTransactions('1');
+
+      expect(getTransactions).toHaveBeenCalledWith('1');
+    });
+
+    it('maps an unsuccessful api response to WalletDataUnavailableError with the api message', async () => {
+      getTransactions.mockResolvedValue({
+        success: false,
+        transactions: [],
+        error: 'API Error',
+      });
+
+      const result = await repository.getTransactions('1');
+
+      expect(result.isFail()).toBe(true);
+      expect(result.error).toBeInstanceOf(WalletDataUnavailableError);
+      expect(result.error?.message).toBe('API Error');
+    });
+
+    it('maps a thrown error to WalletConnectionError', async () => {
+      getTransactions.mockRejectedValue(new Error('Network error'));
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+      const result = await repository.getTransactions('1');
+
+      expect(result.isFail()).toBe(true);
+      expect(result.error).toBeInstanceOf(WalletConnectionError);
+      warn.mockRestore();
+    });
   });
 
   describe('recordDebit', () => {
