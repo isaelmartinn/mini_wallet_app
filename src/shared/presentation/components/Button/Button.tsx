@@ -10,7 +10,12 @@ import {
 import { styles } from './Button.styles';
 import { Theme } from '@shared/presentation/theme/Theme';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
+export type ButtonVariant =
+  | 'primary'
+  | 'tonal'
+  | 'secondary'
+  | 'outline'
+  | 'ghost';
 export type ButtonSize = 'small' | 'medium' | 'large';
 
 export interface ButtonProps extends TouchableOpacityProps {
@@ -53,10 +58,10 @@ export const Button: React.FC<ButtonProps> = ({
   ].filter(Boolean) as TextStyle[];
 
   const getSpinnerColor = (): string => {
-    if (variant === 'outline' || variant === 'ghost') {
-      return Theme.colors.primary;
+    if (variant === 'primary' || variant === 'tonal') {
+      return Theme.colors.onPrimary;
     }
-    return Theme.colors.background;
+    return Theme.colors.primary;
   };
 
   return (

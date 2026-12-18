@@ -8,6 +8,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: Theme.borderRadius.md,
     gap: Theme.spacing.sm,
+    minHeight: 44,
   },
   fullWidth: {
     width: '100%',
@@ -21,8 +22,15 @@ export const styles = StyleSheet.create({
     paddingVertical: Theme.spacing.md,
     paddingHorizontal: Theme.spacing.lg,
   },
+  tonalContainer: {
+    backgroundColor: Theme.colors.primaryContainer,
+    paddingVertical: Theme.spacing.md,
+    paddingHorizontal: Theme.spacing.lg,
+  },
   secondaryContainer: {
-    backgroundColor: Theme.colors.secondary,
+    backgroundColor: Theme.colors.surfaceContainerLowest,
+    borderWidth: 1,
+    borderColor: Theme.colors.outlineVariant,
     paddingVertical: Theme.spacing.md,
     paddingHorizontal: Theme.spacing.lg,
   },
@@ -53,14 +61,19 @@ export const styles = StyleSheet.create({
   },
 
   text: {
-    fontSize: Theme.typography.button.fontSize,
-    fontWeight: Theme.typography.button.fontWeight,
+    fontFamily: Theme.typography.labelLg.fontFamily,
+    fontSize: Theme.typography.labelLg.fontSize,
+    lineHeight: Theme.typography.labelLg.lineHeight,
+    letterSpacing: Theme.typography.labelLg.letterSpacing,
   },
   primaryText: {
-    color: Theme.colors.background,
+    color: Theme.colors.onPrimary,
+  },
+  tonalText: {
+    color: Theme.colors.onPrimary,
   },
   secondaryText: {
-    color: Theme.colors.background,
+    color: Theme.colors.primary,
   },
   outlineText: {
     color: Theme.colors.primary,
@@ -70,12 +83,17 @@ export const styles = StyleSheet.create({
   },
 
   smallText: {
-    fontSize: Theme.typography.bodySmall.fontSize,
+    fontFamily: Theme.typography.labelSm.fontFamily,
+    fontSize: Theme.typography.labelSm.fontSize,
+    lineHeight: Theme.typography.labelSm.lineHeight,
   },
   mediumText: {
-    fontSize: Theme.typography.button.fontSize,
+    fontFamily: Theme.typography.labelLg.fontFamily,
+    fontSize: Theme.typography.labelLg.fontSize,
   },
   largeText: {
-    fontSize: Theme.typography.h4.fontSize,
+    fontFamily: Theme.typography.titleMd.fontFamily,
+    fontSize: Theme.typography.titleMd.fontSize,
+    lineHeight: Theme.typography.titleMd.lineHeight,
   },
 });

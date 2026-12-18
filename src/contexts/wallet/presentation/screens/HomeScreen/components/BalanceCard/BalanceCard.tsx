@@ -37,9 +37,8 @@ export const BalanceCard: React.FC<BalanceCardProps> = ({
               testID="balance-retry-button"
               title={WALLET_MESSAGES.retry}
               onPress={onRetry}
-              variant="outline"
+              variant="secondary"
               size="small"
-              style={styles.retryButton}
             />
           )}
         </View>
@@ -64,12 +63,13 @@ export const BalanceCard: React.FC<BalanceCardProps> = ({
       {renderBalance()}
 
       {onSendMoney && (
-        <View style={styles.actions}>
+        <View>
           <Button
             testID="send-money-button"
             title="Enviar dinero"
             onPress={onSendMoney}
-            leftIcon={<Send size={20} color={Theme.colors.background} />}
+            variant="secondary"
+            leftIcon={<Send size={20} color={Theme.colors.primary} />}
             fullWidth
           />
         </View>

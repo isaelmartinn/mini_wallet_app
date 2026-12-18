@@ -7,14 +7,16 @@ export const styles = StyleSheet.create({
     backgroundColor: Theme.colors.background,
   },
   header: {
-    paddingHorizontal: Theme.spacing.md,
+    paddingHorizontal: Theme.spacing.lg,
     paddingVertical: Theme.spacing.md,
     backgroundColor: Theme.colors.background,
   },
   headerTitle: {
-    fontSize: Theme.typography.h3.fontSize,
-    fontWeight: Theme.typography.h3.fontWeight,
-    color: Theme.colors.text,
+    fontFamily: Theme.typography.titleMd.fontFamily,
+    fontSize: Theme.typography.titleMd.fontSize,
+    lineHeight: Theme.typography.titleMd.lineHeight,
+    letterSpacing: Theme.typography.titleMd.letterSpacing,
+    color: Theme.colors.onSurface,
   },
   emptyList: {
     flexGrow: 1,

@@ -9,12 +9,12 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderStyle: 'dashed',
     borderColor: Theme.colors.warning,
-    backgroundColor: Theme.colors.backgroundSecondary,
+    backgroundColor: Theme.colors.surfaceContainerLowest,
   },
   title: {
-    fontSize: Theme.typography.bodySmall.fontSize,
-    fontWeight: Theme.typography.bodySmall.fontWeight,
-    color: Theme.colors.text,
+    fontFamily: Theme.typography.bodyMd.fontFamily,
+    fontSize: Theme.typography.bodyMd.fontSize,
+    color: Theme.colors.onSurface,
     marginBottom: Theme.spacing.sm,
   },
   options: {
@@ -29,7 +29,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: Theme.spacing.md,
     borderRadius: Theme.borderRadius.sm,
     borderWidth: 1,
-    borderColor: Theme.colors.border,
+    borderColor: Theme.colors.outlineVariant,
     backgroundColor: Theme.colors.background,
   },
   optionSelected: {
@@ -37,17 +37,17 @@ export const styles = StyleSheet.create({
     backgroundColor: Theme.colors.primary,
   },
   optionText: {
-    fontSize: Theme.typography.caption.fontSize,
-    fontWeight: Theme.typography.caption.fontWeight,
-    color: Theme.colors.text,
+    fontFamily: Theme.typography.labelSm.fontFamily,
+    fontSize: Theme.typography.labelSm.fontSize,
+    color: Theme.colors.onSurface,
   },
   optionTextSelected: {
-    color: Theme.colors.background,
+    color: Theme.colors.onPrimary,
   },
   status: {
     marginTop: Theme.spacing.sm,
-    fontSize: Theme.typography.caption.fontSize,
-    fontWeight: Theme.typography.caption.fontWeight,
-    color: Theme.colors.textSecondary,
+    fontFamily: Theme.typography.labelSm.fontFamily,
+    fontSize: Theme.typography.labelSm.fontSize,
+    color: Theme.colors.onSurfaceVariant,
   },
 });

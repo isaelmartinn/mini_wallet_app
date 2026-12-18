@@ -35,32 +35,28 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({ navigation }) => {
         </View>
 
         <View style={styles.card}>
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Destinatario</Text>
-            <View style={styles.row}>
-              <Text style={styles.label}>Nombre</Text>
-              <Text style={styles.value}>{draft.recipient?.name.value}</Text>
-            </View>
-            <View style={styles.row}>
-              <Text style={styles.label}>Cuenta</Text>
-              <Text style={styles.value}>
-                {draft.recipient?.accountOrPhone.value}
-              </Text>
-            </View>
+          <Text style={styles.sectionTitle}>Destinatario</Text>
+          <View style={styles.row}>
+            <Text style={styles.label}>Nombre</Text>
+            <Text style={styles.value}>{draft.recipient?.name.value}</Text>
           </View>
+          <View style={styles.row}>
+            <Text style={styles.label}>Cuenta</Text>
+            <Text style={styles.value}>
+              {draft.recipient?.accountOrPhone.value}
+            </Text>
+          </View>
+        </View>
 
-          <View style={styles.divider} />
-
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Detalles del pago</Text>
-            <View style={styles.row}>
-              <Text style={styles.label}>Monto</Text>
-              <Text style={styles.value}>{formatMoney(draft.amount)}</Text>
-            </View>
-            <View style={styles.row}>
-              <Text style={styles.label}>Comisión</Text>
-              <Text style={styles.value}>{formatMoney(draft.fee)}</Text>
-            </View>
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>Detalles del pago</Text>
+          <View style={styles.row}>
+            <Text style={styles.label}>Monto</Text>
+            <Text style={styles.value}>{formatMoney(draft.amount)}</Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.label}>Comisión</Text>
+            <Text style={styles.value}>{formatMoney(draft.fee)}</Text>
           </View>
 
           <View style={styles.divider} />

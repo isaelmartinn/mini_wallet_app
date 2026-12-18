@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		3F16083BB7AA45C3BB45A398 /* InstrumentSans-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0590CDB8E1024642B7B5F7BB /* InstrumentSans-Bold.ttf */; };
+		822450FF108D4A93ACA209E6 /* InstrumentSans-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6B52CFB63C814676A98D0F82 /* InstrumentSans-SemiBold.ttf */; };
+		FB66B2676DF544C0B70674B0 /* Manrope-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3E649A50B4A44451BD6896A3 /* Manrope-Medium.ttf */; };
+		2A034FD340E84933B253D94E /* Manrope-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C78A6784D756417084B4E43C /* Manrope-SemiBold.ttf */; };
+		69F3207C4A914DFF83AAFD1B /* RedHatMono-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 884B9DD5129B46A48BE0EB14 /* RedHatMono-Medium.ttf */; };
 		00E356F31AD99517003FC87E /* MiniWalletAppTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 00E356F21AD99517003FC87E /* MiniWalletAppTests.m */; };
 		0C80B921A6F3F58F76C31292 /* libPods-MiniWalletApp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5DCACB8F33CDC322A6C60F78 /* libPods-MiniWalletApp.a */; };
 		13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
@@ -30,6 +35,11 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		0590CDB8E1024642B7B5F7BB /* InstrumentSans-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = InstrumentSans-Bold.ttf; path = MiniWalletApp/Fonts/InstrumentSans-Bold.ttf; sourceTree = "<group>"; };
+		6B52CFB63C814676A98D0F82 /* InstrumentSans-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = InstrumentSans-SemiBold.ttf; path = MiniWalletApp/Fonts/InstrumentSans-SemiBold.ttf; sourceTree = "<group>"; };
+		3E649A50B4A44451BD6896A3 /* Manrope-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Manrope-Medium.ttf; path = MiniWalletApp/Fonts/Manrope-Medium.ttf; sourceTree = "<group>"; };
+		C78A6784D756417084B4E43C /* Manrope-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Manrope-SemiBold.ttf; path = MiniWalletApp/Fonts/Manrope-SemiBold.ttf; sourceTree = "<group>"; };
+		884B9DD5129B46A48BE0EB14 /* RedHatMono-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = RedHatMono-Medium.ttf; path = MiniWalletApp/Fonts/RedHatMono-Medium.ttf; sourceTree = "<group>"; };
 		00C354C7F27852D79AAF02B6 /* Pods-MiniWalletApp-MiniWalletAppTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MiniWalletApp-MiniWalletAppTests.debug.xcconfig"; path = "Target Support Files/Pods-MiniWalletApp-MiniWalletAppTests/Pods-MiniWalletApp-MiniWalletAppTests.debug.xcconfig"; sourceTree = "<group>"; };
 		00E356EE1AD99517003FC87E /* MiniWalletAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MiniWalletAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		00E356F11AD99517003FC87E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -101,6 +111,11 @@
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB71A68108700A75B9A /* main.m */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
+				0590CDB8E1024642B7B5F7BB /* InstrumentSans-Bold.ttf */,
+				6B52CFB63C814676A98D0F82 /* InstrumentSans-SemiBold.ttf */,
+				3E649A50B4A44451BD6896A3 /* Manrope-Medium.ttf */,
+				C78A6784D756417084B4E43C /* Manrope-SemiBold.ttf */,
+				884B9DD5129B46A48BE0EB14 /* RedHatMono-Medium.ttf */,
 				CD6BF3E5147358D23998143A /* SceneDelegate.h */,
 				BCA2830E8E78FAF2AA13658E /* SceneDelegate.m */,
 			);
@@ -257,6 +272,11 @@
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				B5E6C9CB517F6170AA276D12 /* PrivacyInfo.xcprivacy in Resources */,
+				3F16083BB7AA45C3BB45A398 /* InstrumentSans-Bold.ttf in Resources */,
+				822450FF108D4A93ACA209E6 /* InstrumentSans-SemiBold.ttf in Resources */,
+				FB66B2676DF544C0B70674B0 /* Manrope-Medium.ttf in Resources */,
+				2A034FD340E84933B253D94E /* Manrope-SemiBold.ttf in Resources */,
+				69F3207C4A914DFF83AAFD1B /* RedHatMono-Medium.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -21,15 +21,20 @@ export const styles = StyleSheet.create({
   },
   header: {
     marginBottom: Theme.spacing.xl,
+    gap: Theme.spacing.xs,
   },
   title: {
-    ...Theme.typography.h2,
-    color: Theme.colors.text,
-    marginBottom: Theme.spacing.sm,
+    fontFamily: Theme.typography.headlineMd.fontFamily,
+    fontSize: Theme.typography.headlineMd.fontSize,
+    lineHeight: Theme.typography.headlineMd.lineHeight,
+    letterSpacing: Theme.typography.headlineMd.letterSpacing,
+    color: Theme.colors.onSurface,
   },
   subtitle: {
-    ...Theme.typography.body,
-    color: Theme.colors.textSecondary,
+    fontFamily: Theme.typography.bodyMd.fontFamily,
+    fontSize: Theme.typography.bodyMd.fontSize,
+    lineHeight: Theme.typography.bodyMd.lineHeight,
+    color: Theme.colors.onSurfaceVariant,
   },
   form: {
     gap: Theme.spacing.lg,
@@ -38,26 +43,14 @@ export const styles = StyleSheet.create({
     marginBottom: Theme.spacing.md,
   },
   label: {
-    ...Theme.typography.bodySmall,
-    color: Theme.colors.text,
-    fontWeight: '600',
+    fontFamily: Theme.typography.labelSm.fontFamily,
+    fontSize: Theme.typography.labelSm.fontSize,
+    lineHeight: Theme.typography.labelSm.lineHeight,
+    color: Theme.colors.onSurface,
     marginBottom: Theme.spacing.sm,
   },
   footer: {
     padding: Theme.spacing.lg,
     paddingBottom: Theme.spacing.xl,
-  },
-  contactButton: {
-    backgroundColor: Theme.colors.primaryLight,
-    paddingVertical: Theme.spacing.md,
-    paddingHorizontal: Theme.spacing.lg,
-    borderRadius: Theme.borderRadius.md,
-    alignItems: 'center',
-    marginBottom: Theme.spacing.lg,
-    ...Theme.shadows.sm,
-  },
-  contactButtonText: {
-    ...Theme.typography.button,
-    color: Theme.colors.background,
   },
 });

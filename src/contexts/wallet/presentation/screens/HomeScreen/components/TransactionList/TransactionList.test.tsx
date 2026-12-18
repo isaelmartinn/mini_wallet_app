@@ -134,11 +134,11 @@ describe('TransactionList', () => {
 
   describe('Error state', () => {
     it('should render error state when hasError is true and no transactions', () => {
-      const { getByText } = render(
+      const { getByText, getByTestId } = render(
         <TransactionList {...defaultProps} transactions={[]} hasError={true} />,
       );
 
-      expect(getByText('⚠️')).toBeTruthy();
+      expect(getByTestId('error-state-icon')).toBeTruthy();
       expect(getByText('Error al cargar transacciones')).toBeTruthy();
       expect(getByText('No pudimos cargar tus movimientos')).toBeTruthy();
       expect(getByText('Reintentar')).toBeTruthy();

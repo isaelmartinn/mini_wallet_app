@@ -27,24 +27,22 @@ describe('TimeoutScreen', () => {
         <TimeoutScreen navigation={mockNavigation} />,
       );
 
-      expect(getByText('Tiempo agotado')).toBeTruthy();
+      expect(getByText('Transacción fallida')).toBeTruthy();
       expect(
-        getByText(
-          'La sesión ha expirado por inactividad. Por favor, intenta nuevamente.',
-        ),
+        getByText('La transacción tardó demasiado. Intenta de nuevo'),
       ).toBeTruthy();
-      expect(getByText('Intentar de nuevo')).toBeTruthy();
+      expect(getByText('Reintentar')).toBeTruthy();
       expect(getByText('Volver al inicio')).toBeTruthy();
     });
   });
 
-  describe('Navegación - Botón "Intentar de nuevo"', () => {
-    it('should navigate to AmountScreen when "Intentar de nuevo" is pressed', () => {
+  describe('Navegación - Botón "Reintentar"', () => {
+    it('should navigate to AmountScreen when "Reintentar" is pressed', () => {
       const { getByText } = render(
         <TimeoutScreen navigation={mockNavigation} />,
       );
 
-      const tryAgainButton = getByText('Intentar de nuevo');
+      const tryAgainButton = getByText('Reintentar');
       fireEvent.press(tryAgainButton);
 
       expect(mockNavigation.reset).toHaveBeenCalledWith({
@@ -58,7 +56,7 @@ describe('TimeoutScreen', () => {
         <TimeoutScreen navigation={mockNavigation} />,
       );
 
-      const tryAgainButton = getByText('Intentar de nuevo');
+      const tryAgainButton = getByText('Reintentar');
       fireEvent.press(tryAgainButton);
 
       expect(mockReset).toHaveBeenCalled();

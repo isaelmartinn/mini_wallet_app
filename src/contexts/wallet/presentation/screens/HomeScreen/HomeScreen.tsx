@@ -13,6 +13,8 @@ import { styles } from './HomeScreen.styles';
 import { Theme } from '@shared/presentation';
 import { AppStackParamList } from '@shared/presentation';
 
+const HIT_SLOP = { top: 2, bottom: 2, left: 2, right: 2 };
+
 type HomeScreenProps = {
   navigation: DrawerNavigationProp<AppStackParamList, 'Home'>;
 };
@@ -46,8 +48,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
           onPress={() => navigation.openDrawer()}
           style={styles.menuButton}
           activeOpacity={0.7}
+          hitSlop={HIT_SLOP}
           testID="menu-button">
-          <Menu size={24} color={Theme.colors.text} />
+          <Menu size={20} color={Theme.colors.onSurface} />
         </TouchableOpacity>
       </View>
 

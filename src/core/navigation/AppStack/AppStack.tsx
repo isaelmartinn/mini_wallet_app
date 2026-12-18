@@ -12,8 +12,13 @@ import {
   ResultScreen,
   TimeoutScreen,
 } from '@contexts/transactions';
-import { AppStackParamList, RootDrawerParamList } from '@shared/presentation';
+import {
+  AppStackParamList,
+  RootDrawerParamList,
+  Theme,
+} from '@shared/presentation';
 import { CustomDrawerContent } from '../CustomDrawerContent/CustomDrawerContent';
+import { styles } from './AppStack.styles';
 import { useLoadWalletData } from '@contexts/wallet';
 
 const Drawer = createDrawerNavigator<RootDrawerParamList>();
@@ -24,6 +29,9 @@ const MainStack: React.FC = () => {
     <Stack.Navigator
       screenOptions={{
         headerShown: false,
+        headerStyle: styles.stackHeader,
+        headerTitleStyle: styles.stackHeaderTitle,
+        headerTintColor: Theme.colors.primary,
       }}>
       <Stack.Screen name="Home" component={HomeScreen} />
       <Stack.Screen
@@ -88,6 +96,7 @@ export const AppStack: React.FC = () => {
       screenOptions={{
         headerShown: false,
         drawerPosition: 'right',
+        drawerStyle: styles.drawer,
       }}>
       <Drawer.Screen
         name="MainStack"

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   TextInput,
   View,
@@ -7,6 +7,8 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { styles } from './Input.styles';
+
+type FocusEvent = Parameters<NonNullable<TextInputProps['onFocus']>>[0];
 
 export interface InputProps extends TextInputProps {
   label?: string;
@@ -23,14 +25,32 @@ export const Input: React.FC<InputProps> = ({
   rightIcon,
   onRightIconPress,
   style,
+  onFocus,
+  onBlur,
   ...props
 }) => {
+  const [isFocused, setIsFocused] = useState(false);
   const hasError = Boolean(error);
+
+  const handleFocus = (event: FocusEvent): void => {
+    setIsFocused(true);
+    onFocus?.(event);
+  };
+
+  const handleBlur = (event: FocusEvent): void => {
+    setIsFocused(false);
+    onBlur?.(event);
+  };
 
   return (
     <View style={styles.container}>
       {label && <Text style={styles.label}>{label}</Text>}
-      <View style={[styles.inputContainer, hasError && styles.inputError]}>
+      <View
+        style={[
+          styles.inputContainer,
+          isFocused && styles.inputFocused,
+          hasError && styles.inputError,
+        ]}>
         {leftIcon && <View style={styles.leftIcon}>{leftIcon}</View>}
         <TextInput
           style={[
@@ -38,7 +58,10 @@ export const Input: React.FC<InputProps> = ({
             leftIcon ? styles.inputWithLeftIcon : undefined,
             style,
           ]}
+          accessibilityLabel={label}
           placeholderTextColor={styles.placeholder.color}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
           {...props}
         />
         {rightIcon && (
