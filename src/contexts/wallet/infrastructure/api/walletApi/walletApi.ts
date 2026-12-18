@@ -10,12 +10,20 @@ export interface WalletTransactionDto {
   recipient?: string;
 }
 
-interface WalletDataResponse {
+interface WalletBalanceResponse {
   success: boolean;
   balanceInCents: number;
+  error?: string;
+}
+
+interface WalletTransactionsResponse {
+  success: boolean;
   transactions: WalletTransactionDto[];
   error?: string;
 }
+
+const LOAD_ERROR_MESSAGE =
+  'Error al cargar los datos de la wallet. Intenta de nuevo.';
 
 const MOCK_TRANSACTIONS: WalletTransactionDto[] = [
   {
@@ -108,7 +116,11 @@ const MOCK_TRANSACTIONS: WalletTransactionDto[] = [
   },
 ];
 
-const WALLET_API_OUTCOME_PERCENTAGES = {
+const BALANCE_API_OUTCOME_PERCENTAGES = {
+  SUCCESS: 90,
+};
+
+const TRANSACTIONS_API_OUTCOME_PERCENTAGES = {
   SUCCESS: 90,
 };
 
@@ -118,9 +130,9 @@ const simulateNetworkDelay = (): Promise<void> => {
   });
 };
 
-const isSuccessfulRequest = (): boolean => {
+const isSuccessfulRequest = (successPercentage: number): boolean => {
   const random = Math.random() * 100;
-  return random < WALLET_API_OUTCOME_PERCENTAGES.SUCCESS;
+  return random < successPercentage;
 };
 
 export interface WalletDebitRequest {
@@ -135,7 +147,8 @@ export interface WalletDebitResponse {
 }
 
 export interface WalletApi {
-  getWalletData: (userId?: string) => Promise<WalletDataResponse>;
+  getBalance: (userId?: string) => Promise<WalletBalanceResponse>;
+  getTransactions: (userId?: string) => Promise<WalletTransactionsResponse>;
   recordDebit: (request: WalletDebitRequest) => Promise<WalletDebitResponse>;
 }
 
@@ -170,34 +183,44 @@ export const createWalletApi = ({
   };
 
   return {
-    getWalletData: async (userId?: string): Promise<WalletDataResponse> => {
+    getBalance: async (userId?: string): Promise<WalletBalanceResponse> => {
       await simulateNetworkDelay();
 
-      if (!isDebugOutcomeForced() && !isSuccessfulRequest()) {
-        return {
-          success: false,
-          balanceInCents: 0,
-          transactions: [],
-          error: 'Error al cargar los datos de la wallet. Intenta de nuevo.',
-        };
+      if (
+        !isDebugOutcomeForced() &&
+        !isSuccessfulRequest(BALANCE_API_OUTCOME_PERCENTAGES.SUCCESS)
+      ) {
+        return { success: false, balanceInCents: 0, error: LOAD_ERROR_MESSAGE };
       }
 
       const ledger = ledgerFor(userId);
 
       if (!ledger) {
-        return {
-          success: false,
-          balanceInCents: 0,
-          transactions: [],
-          error: 'Error al cargar los datos de la wallet. Intenta de nuevo.',
-        };
+        return { success: false, balanceInCents: 0, error: LOAD_ERROR_MESSAGE };
       }
 
-      return {
-        success: true,
-        balanceInCents: ledger.balanceInCents,
-        transactions: ledger.transactions,
-      };
+      return { success: true, balanceInCents: ledger.balanceInCents };
+    },
+
+    getTransactions: async (
+      userId?: string,
+    ): Promise<WalletTransactionsResponse> => {
+      await simulateNetworkDelay();
+
+      if (
+        !isDebugOutcomeForced() &&
+        !isSuccessfulRequest(TRANSACTIONS_API_OUTCOME_PERCENTAGES.SUCCESS)
+      ) {
+        return { success: false, transactions: [], error: LOAD_ERROR_MESSAGE };
+      }
+
+      const ledger = ledgerFor(userId);
+
+      if (!ledger) {
+        return { success: false, transactions: [], error: LOAD_ERROR_MESSAGE };
+      }
+
+      return { success: true, transactions: ledger.transactions };
     },
 
     recordDebit: async ({

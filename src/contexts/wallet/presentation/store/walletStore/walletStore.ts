@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import { type GetWalletDataUseCase } from '@contexts/wallet/application/use-cases/GetWalletDataUseCase/GetWalletDataUseCase';
-import { type RefreshWalletDataUseCase } from '@contexts/wallet/application/use-cases/RefreshWalletDataUseCase/RefreshWalletDataUseCase';
+import { type FetchBalanceUseCase } from '@contexts/wallet/application/use-cases/FetchBalanceUseCase/FetchBalanceUseCase';
+import { type FetchTransactionsUseCase } from '@contexts/wallet/application/use-cases/FetchTransactionsUseCase/FetchTransactionsUseCase';
 import { MXN, Money } from '@shared/domain';
 import { Transaction } from '@contexts/wallet/domain/entities/Transaction/Transaction';
 import { Wallet } from '@contexts/wallet/domain/entities/Wallet/Wallet';
@@ -10,25 +10,27 @@ export interface WalletState {
   wallet: Wallet;
   balance: number;
   transactions: Transaction[];
-  isLoading: boolean;
+  isBalanceLoading: boolean;
+  isTransactionsLoading: boolean;
   isRefreshing: boolean;
-  error: string | null;
+  balanceError: string | null;
+  transactionsError: string | null;
 }
 
 export interface WalletActions {
-  fetchWalletData: (userId?: string) => Promise<void>;
+  fetchBalance: (userId?: string) => Promise<void>;
+  fetchTransactions: (userId?: string) => Promise<void>;
   refreshWalletData: (userId?: string) => Promise<void>;
-  addTransaction: (transaction: Transaction) => void;
-  updateBalance: (amount: number) => void;
-  clearError: () => void;
+  clearBalanceError: () => void;
+  clearTransactionsError: () => void;
   reset: () => void;
 }
 
 export type WalletStore = WalletState & WalletActions;
 
 export interface WalletStoreDependencies {
-  getWalletDataUseCase: GetWalletDataUseCase;
-  refreshWalletDataUseCase: RefreshWalletDataUseCase;
+  fetchBalanceUseCase: FetchBalanceUseCase;
+  fetchTransactionsUseCase: FetchTransactionsUseCase;
 }
 
 const EMPTY_WALLET = new Wallet(Money.zero(MXN));
@@ -39,72 +41,94 @@ const walletState = (wallet: Wallet) => ({
   transactions: wallet.transactions,
 });
 
+const INITIAL_LOAD_STATE = {
+  isBalanceLoading: false,
+  isTransactionsLoading: false,
+  isRefreshing: false,
+  balanceError: null,
+  transactionsError: null,
+};
+
 export const createWalletStore = ({
-  getWalletDataUseCase,
-  refreshWalletDataUseCase,
+  fetchBalanceUseCase,
+  fetchTransactionsUseCase,
 }: WalletStoreDependencies) => {
-  return create<WalletStore>()((set, get) => ({
-    ...walletState(EMPTY_WALLET),
-    isLoading: false,
-    isRefreshing: false,
-    error: null,
-
-    fetchWalletData: async userId => {
-      if (get().isLoading) {
-        return;
-      }
-
-      set({ isLoading: true, error: null });
-
-      const result = await getWalletDataUseCase.execute(userId);
+  return create<WalletStore>()((set, get) => {
+    const loadBalance = async (userId?: string): Promise<void> => {
+      const result = await fetchBalanceUseCase.execute(userId);
 
       result
-        .onSuccess(wallet =>
-          set({ ...walletState(wallet), isLoading: false, error: null }),
+        .onSuccess(balance =>
+          set(state =>
+            walletState(new Wallet(balance, state.wallet.transactions)),
+          ),
         )
-        .onFail(error => set({ error: error.message, isLoading: false }));
-    },
+        .onFail(error => set({ balanceError: error.message }));
+    };
 
-    refreshWalletData: async userId => {
-      if (get().isRefreshing) {
-        return;
-      }
-
-      set({ isRefreshing: true, error: null });
-
-      const result = await refreshWalletDataUseCase.execute(userId);
+    const loadTransactions = async (userId?: string): Promise<void> => {
+      const result = await fetchTransactionsUseCase.execute(userId);
 
       result
-        .onSuccess(wallet =>
-          set({ ...walletState(wallet), isRefreshing: false, error: null }),
+        .onSuccess(transactions =>
+          set(state =>
+            walletState(new Wallet(state.wallet.balance, transactions)),
+          ),
         )
-        .onFail(error => set({ error: error.message, isRefreshing: false }));
-    },
+        .onFail(error => set({ transactionsError: error.message }));
+    };
 
-    addTransaction: transaction => {
-      set(state => walletState(state.wallet.addTransaction(transaction)));
-    },
+    return {
+      ...walletState(EMPTY_WALLET),
+      ...INITIAL_LOAD_STATE,
 
-    updateBalance: amount => {
-      Money.fromPesos(amount, MXN)
-        .flatMap(money => get().wallet.debit(money))
-        .onSuccess(wallet => set(walletState(wallet)))
-        .onFail(error => set({ error: error.message }));
-    },
+      fetchBalance: async userId => {
+        if (get().isBalanceLoading || get().isRefreshing) {
+          return;
+        }
 
-    clearError: () => {
-      set({ error: null });
-    },
+        set({ isBalanceLoading: true, balanceError: null });
+        await loadBalance(userId);
+        set({ isBalanceLoading: false });
+      },
 
-    reset: () => {
-      set({
-        ...walletState(EMPTY_WALLET),
-        isLoading: false,
-        isRefreshing: false,
-        error: null,
-      });
-    },
-  }));
+      fetchTransactions: async userId => {
+        if (get().isTransactionsLoading || get().isRefreshing) {
+          return;
+        }
+
+        set({ isTransactionsLoading: true, transactionsError: null });
+        await loadTransactions(userId);
+        set({ isTransactionsLoading: false });
+      },
+
+      refreshWalletData: async userId => {
+        if (get().isRefreshing) {
+          return;
+        }
+
+        set({
+          isRefreshing: true,
+          balanceError: null,
+          transactionsError: null,
+        });
+        await Promise.all([loadBalance(userId), loadTransactions(userId)]);
+        set({ isRefreshing: false });
+      },
+
+      clearBalanceError: () => {
+        set({ balanceError: null });
+      },
+
+      clearTransactionsError: () => {
+        set({ transactionsError: null });
+      },
+
+      reset: () => {
+        set({ ...walletState(EMPTY_WALLET), ...INITIAL_LOAD_STATE });
+      },
+    };
+  });
 };
 
 export const createWalletStateRepository = (

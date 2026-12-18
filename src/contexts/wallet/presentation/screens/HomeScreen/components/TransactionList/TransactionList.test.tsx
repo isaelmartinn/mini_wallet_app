@@ -40,6 +40,7 @@ describe('TransactionList', () => {
 
   const defaultProps = {
     transactions: mockTransactions,
+    isLoading: false,
     isRefreshing: false,
     onRefresh: jest.fn(),
     hasError: false,
@@ -81,6 +82,33 @@ describe('TransactionList', () => {
       refreshControl.props.onRefresh();
 
       expect(onRefresh).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('Loading state', () => {
+    it('should render the header and a skeleton in place of the list when loading without transactions', () => {
+      const { getByTestId, getByText, queryByText } = render(
+        <TransactionList
+          {...defaultProps}
+          transactions={[]}
+          isLoading={true}
+          hasError={true}
+        />,
+      );
+
+      expect(getByText('Movimientos recientes')).toBeTruthy();
+      expect(getByTestId('transactions-skeleton')).toBeTruthy();
+      expect(queryByText('Error al cargar transacciones')).toBeNull();
+      expect(queryByText('No hay transacciones')).toBeNull();
+    });
+
+    it('should keep the list when loading with transactions', () => {
+      const { queryByTestId, getByText } = render(
+        <TransactionList {...defaultProps} isLoading={true} />,
+      );
+
+      expect(queryByTestId('transactions-skeleton')).toBeNull();
+      expect(getByText('Movimientos recientes')).toBeTruthy();
     });
   });
 

@@ -1,10 +1,12 @@
 import React from 'react';
-import { View, ActivityIndicator, TouchableOpacity, Text } from 'react-native';
+import { View, TouchableOpacity, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { DrawerNavigationProp } from '@react-navigation/drawer';
 import { Menu } from 'lucide-react-native';
 import { useAuthSession } from '@contexts/authentication';
 import { useWallet } from '@contexts/wallet/presentation/hooks/useWallet/useWallet';
+import { useWalletBalance } from '@contexts/wallet/presentation/hooks/useWalletBalance/useWalletBalance';
+import { useWalletLoading } from '@contexts/wallet/presentation/hooks/useWalletLoading/useWalletLoading';
 import { BalanceCard } from './components/BalanceCard/BalanceCard';
 import { TransactionList } from './components/TransactionList/TransactionList';
 import { styles } from './HomeScreen.styles';
@@ -19,6 +21,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   const { user } = useAuthSession();
   const {
     balance,
+    error: balanceError,
+    handleRetry: handleBalanceRetry,
+  } = useWalletBalance();
+  const isBalanceLoading = useWalletLoading();
+  const {
     transactions,
     isLoading,
     isRefreshing,
@@ -30,18 +37,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   const handleSendMoney = (): void => {
     navigation.navigate('Amount');
   };
-
-  if (isLoading && transactions.length === 0) {
-    return (
-      <SafeAreaView style={styles.loadingContainer}>
-        <ActivityIndicator
-          size="large"
-          color={Theme.colors.primary}
-          testID="activity-indicator"
-        />
-      </SafeAreaView>
-    );
-  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -59,11 +54,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
       <BalanceCard
         balance={balance}
         userName={user?.name}
+        isLoading={isBalanceLoading}
+        hasError={!!balanceError}
+        onRetry={handleBalanceRetry}
         onSendMoney={handleSendMoney}
       />
 
       <TransactionList
         transactions={transactions}
+        isLoading={isLoading}
         isRefreshing={isRefreshing}
         onRefresh={handleRefresh}
         hasError={!!error}

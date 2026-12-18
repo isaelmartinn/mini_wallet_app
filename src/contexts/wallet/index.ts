@@ -5,3 +5,4 @@ export { useLoadWalletData } from './presentation/hooks/useLoadWalletData/useLoa
 export { useWalletBalance } from './presentation/hooks/useWalletBalance/useWalletBalance';
 export { useWalletLoading } from './presentation/hooks/useWalletLoading/useWalletLoading';
 export { useWalletReset } from './presentation/hooks/useWalletReset/useWalletReset';
+export { WALLET_MESSAGES } from './presentation/messages/walletMessages/walletMessages';

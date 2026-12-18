@@ -23,64 +23,106 @@ describe('walletApi', () => {
     jest.restoreAllMocks();
   });
 
-  const getWalletData = async (userId?: string) => {
-    const promise = walletApi.getWalletData(userId);
+  const request = async <T>(promiseFactory: () => Promise<T>): Promise<T> => {
+    const promise = promiseFactory();
     jest.advanceTimersByTime(MAX_NETWORK_DELAY_MS);
     return promise;
   };
 
-  const readWallet = async (api: WalletApi, userId: string) => {
-    const promise = api.getWalletData(userId);
-    jest.advanceTimersByTime(MAX_NETWORK_DELAY_MS);
-    return promise;
-  };
+  const getBalance = (api: WalletApi = walletApi, userId?: string) =>
+    request(() => api.getBalance(userId));
 
-  it('fails at random when no debug outcome is forced', async () => {
-    jest.spyOn(Math, 'random').mockReturnValue(0.99);
-    const api = createWalletApi({ isDebugOutcomeForced: () => false });
+  const getTransactions = (api: WalletApi = walletApi, userId?: string) =>
+    request(() => api.getTransactions(userId));
 
-    const promise = api.getWalletData('1');
-    jest.advanceTimersByTime(MAX_NETWORK_DELAY_MS);
-    const response = await promise;
+  describe('getBalance', () => {
+    it('fails at random when no debug outcome is forced', async () => {
+      jest.spyOn(Math, 'random').mockReturnValue(0.99);
+      const api = createWalletApi({ isDebugOutcomeForced: () => false });
 
-    expect(response.success).toBe(false);
-  });
+      const response = await getBalance(api, '1');
 
-  it('succeeds when a debug outcome is forced, even if the random failure applies', async () => {
-    jest.spyOn(Math, 'random').mockReturnValue(0.99);
-    const api = createWalletApi({ isDebugOutcomeForced: () => true });
+      expect(response.success).toBe(false);
+    });
 
-    const promise = api.getWalletData('1');
-    jest.advanceTimersByTime(MAX_NETWORK_DELAY_MS);
-    const response = await promise;
+    it('succeeds when a debug outcome is forced, even if the random failure applies', async () => {
+      jest.spyOn(Math, 'random').mockReturnValue(0.99);
+      const api = createWalletApi({ isDebugOutcomeForced: () => true });
 
-    expect(response.success).toBe(true);
-    expect(response.balanceInCents).toBe(583501);
-  });
+      const response = await getBalance(api, '1');
 
-  it('returns the balance of the test user with the given id', async () => {
-    const response = await getWalletData('1');
+      expect(response.success).toBe(true);
+      expect(response.balanceInCents).toBe(583501);
+    });
 
-    expect(response.success).toBe(true);
-    expect(response.balanceInCents).toBe(583501);
-  });
+    it('returns the balance of the test user with the given id', async () => {
+      const response = await getBalance(walletApi, '1');
 
-  it('fails when the user id does not belong to a test user', async () => {
-    const response = await getWalletData('999');
+      expect(response).toEqual({ success: true, balanceInCents: 583501 });
+    });
 
-    expect(response).toEqual({
-      success: false,
-      balanceInCents: 0,
-      transactions: [],
-      error: 'Error al cargar los datos de la wallet. Intenta de nuevo.',
+    it('fails when the user id does not belong to a test user', async () => {
+      const response = await getBalance(walletApi, '999');
+
+      expect(response).toEqual({
+        success: false,
+        balanceInCents: 0,
+        error: 'Error al cargar los datos de la wallet. Intenta de nuevo.',
+      });
+    });
+
+    it('fails when no user id is provided', async () => {
+      const response = await getBalance(walletApi, undefined);
+
+      expect(response.success).toBe(false);
+      expect(response.balanceInCents).toBe(0);
     });
   });
 
-  it('fails when no user id is provided', async () => {
-    const response = await getWalletData(undefined);
+  describe('getTransactions', () => {
+    it('fails at random when no debug outcome is forced', async () => {
+      jest.spyOn(Math, 'random').mockReturnValue(0.99);
+      const api = createWalletApi({ isDebugOutcomeForced: () => false });
 
-    expect(response.success).toBe(false);
-    expect(response.balanceInCents).toBe(0);
+      const response = await getTransactions(api, '1');
+
+      expect(response.success).toBe(false);
+      expect(response.transactions).toEqual([]);
+    });
+
+    it('succeeds when a debug outcome is forced, even if the random failure applies', async () => {
+      jest.spyOn(Math, 'random').mockReturnValue(0.99);
+      const api = createWalletApi({ isDebugOutcomeForced: () => true });
+
+      const response = await getTransactions(api, '1');
+
+      expect(response.success).toBe(true);
+      expect(response.transactions.length).toBeGreaterThan(0);
+    });
+
+    it('returns the movements of the test user with the given id', async () => {
+      const response = await getTransactions(walletApi, '1');
+
+      expect(response.success).toBe(true);
+      expect(response.transactions[0].id).toBe('1');
+    });
+
+    it('fails when the user id does not belong to a test user', async () => {
+      const response = await getTransactions(walletApi, '999');
+
+      expect(response).toEqual({
+        success: false,
+        transactions: [],
+        error: 'Error al cargar los datos de la wallet. Intenta de nuevo.',
+      });
+    });
+
+    it('fails when no user id is provided', async () => {
+      const response = await getTransactions(walletApi, undefined);
+
+      expect(response.success).toBe(false);
+      expect(response.transactions).toEqual([]);
+    });
   });
 
   describe('recordDebit', () => {
@@ -92,11 +134,12 @@ describe('walletApi', () => {
         amountInCents: 10000,
         transaction: debitTransaction,
       });
-      const wallet = await readWallet(api, '1');
+      const balance = await getBalance(api, '1');
+      const transactions = await getTransactions(api, '1');
 
       expect(recorded.success).toBe(true);
-      expect(wallet.balanceInCents).toBe(573501);
-      expect(wallet.transactions[0]).toEqual(debitTransaction);
+      expect(balance.balanceInCents).toBe(573501);
+      expect(transactions.transactions[0]).toEqual(debitTransaction);
     });
 
     it('keeps the debit when the wallet is requested again', async () => {
@@ -107,11 +150,12 @@ describe('walletApi', () => {
         transaction: debitTransaction,
       });
 
-      await readWallet(api, '1');
-      const wallet = await readWallet(api, '1');
+      await getBalance(api, '1');
+      const balance = await getBalance(api, '1');
+      const transactions = await getTransactions(api, '1');
 
-      expect(wallet.balanceInCents).toBe(573501);
-      expect(wallet.transactions[0].id).toBe('TXN-1');
+      expect(balance.balanceInCents).toBe(573501);
+      expect(transactions.transactions[0].id).toBe('TXN-1');
     });
 
     it('does not change the wallet of another user', async () => {
@@ -122,10 +166,13 @@ describe('walletApi', () => {
         amountInCents: 10000,
         transaction: debitTransaction,
       });
-      const otherWallet = await readWallet(api, '2');
+      const otherBalance = await getBalance(api, '2');
+      const otherTransactions = await getTransactions(api, '2');
 
-      expect(otherWallet.balanceInCents).toBe(1250000);
-      expect(otherWallet.transactions.map(t => t.id)).not.toContain('TXN-1');
+      expect(otherBalance.balanceInCents).toBe(1250000);
+      expect(otherTransactions.transactions.map(t => t.id)).not.toContain(
+        'TXN-1',
+      );
     });
 
     it('rejects a debit larger than the balance and keeps the wallet', async () => {
@@ -136,10 +183,10 @@ describe('walletApi', () => {
         amountInCents: 600000000,
         transaction: debitTransaction,
       });
-      const wallet = await readWallet(api, '1');
+      const balance = await getBalance(api, '1');
 
       expect(recorded).toEqual({ success: false, error: 'Saldo insuficiente' });
-      expect(wallet.balanceInCents).toBe(583501);
+      expect(balance.balanceInCents).toBe(583501);
     });
 
     it('rejects a debit for a user that does not exist', async () => {

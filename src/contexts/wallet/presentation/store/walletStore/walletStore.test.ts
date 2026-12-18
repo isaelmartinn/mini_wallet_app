@@ -1,6 +1,6 @@
 import { createWalletStore } from './walletStore';
-import { GetWalletDataUseCase } from '@contexts/wallet/application/use-cases/GetWalletDataUseCase/GetWalletDataUseCase';
-import { RefreshWalletDataUseCase } from '@contexts/wallet/application/use-cases/RefreshWalletDataUseCase/RefreshWalletDataUseCase';
+import { FetchBalanceUseCase } from '@contexts/wallet/application/use-cases/FetchBalanceUseCase/FetchBalanceUseCase';
+import { FetchTransactionsUseCase } from '@contexts/wallet/application/use-cases/FetchTransactionsUseCase/FetchTransactionsUseCase';
 import { MXN, Money } from '@shared/domain';
 import { Transaction } from '@contexts/wallet/domain/entities/Transaction/Transaction';
 import { Wallet } from '@contexts/wallet/domain/entities/Wallet/Wallet';
@@ -19,8 +19,11 @@ const transaction = (id: string): Transaction =>
     'completed',
   );
 
-const walletWith = (pesos: number, transactions: Transaction[] = []): Wallet =>
-  new Wallet(Money.fromPesos(pesos, MXN).getOrThrow(), transactions);
+const pesos = (value: number): Money =>
+  Money.fromPesos(value, MXN).getOrThrow();
+
+const walletWith = (value: number, transactions: Transaction[] = []): Wallet =>
+  new Wallet(pesos(value), transactions);
 
 type WalletStoreApi = ReturnType<typeof createWalletStore>;
 
@@ -37,115 +40,196 @@ describe('walletStore', () => {
 
   const buildStore = () =>
     createWalletStore({
-      getWalletDataUseCase: new GetWalletDataUseCase(repository),
-      refreshWalletDataUseCase: new RefreshWalletDataUseCase(repository),
+      fetchBalanceUseCase: new FetchBalanceUseCase(repository),
+      fetchTransactionsUseCase: new FetchTransactionsUseCase(repository),
     });
 
   beforeEach(() => {
-    repository = { getWallet: jest.fn(), recordDebit: jest.fn() };
+    repository = {
+      getBalance: jest.fn(),
+      getTransactions: jest.fn(),
+      recordDebit: jest.fn(),
+    };
   });
 
-  describe('fetchWalletData', () => {
-    it('loads the balance in pesos and the transactions', async () => {
-      repository.getWallet.mockResolvedValue(
-        Result.ok(walletWith(5000, [transaction('1')])),
-      );
+  describe('fetchBalance', () => {
+    it('loads the balance in pesos and keeps the movements', async () => {
+      repository.getBalance.mockResolvedValue(Result.ok(pesos(5000)));
       const store = buildStore();
+      seedWallet(store, walletWith(0, [transaction('1')]));
 
-      await store.getState().fetchWalletData();
+      await store.getState().fetchBalance();
 
       expect(store.getState().balance).toBe(5000);
       expect(store.getState().transactions).toHaveLength(1);
-      expect(store.getState().isLoading).toBe(false);
-      expect(store.getState().error).toBeNull();
+      expect(store.getState().isBalanceLoading).toBe(false);
+      expect(store.getState().balanceError).toBeNull();
     });
 
     it('fetches with the given user id', async () => {
-      repository.getWallet.mockResolvedValue(Result.ok(walletWith(0)));
+      repository.getBalance.mockResolvedValue(Result.ok(pesos(0)));
       const store = buildStore();
 
-      await store.getState().fetchWalletData('1');
+      await store.getState().fetchBalance('1');
 
-      expect(repository.getWallet).toHaveBeenCalledWith('1');
+      expect(repository.getBalance).toHaveBeenCalledWith('1');
     });
 
     it('fetches without a user id when none is given', async () => {
-      repository.getWallet.mockResolvedValue(Result.ok(walletWith(0)));
+      repository.getBalance.mockResolvedValue(Result.ok(pesos(0)));
       const store = buildStore();
 
-      await store.getState().fetchWalletData();
+      await store.getState().fetchBalance();
 
-      expect(repository.getWallet).toHaveBeenCalledWith(undefined);
+      expect(repository.getBalance).toHaveBeenCalledWith(undefined);
     });
 
-    it('stores the api error message', async () => {
-      repository.getWallet.mockResolvedValue(
+    it('stores the api error message in the balance error only', async () => {
+      repository.getBalance.mockResolvedValue(
         Result.fail(new WalletDataUnavailableError('API Error')),
       );
       const store = buildStore();
 
-      await store.getState().fetchWalletData();
+      await store.getState().fetchBalance();
 
-      expect(store.getState().error).toBe('API Error');
-      expect(store.getState().isLoading).toBe(false);
+      expect(store.getState().balanceError).toBe('API Error');
+      expect(store.getState().transactionsError).toBeNull();
+      expect(store.getState().isBalanceLoading).toBe(false);
     });
 
     it('stores the connection error message when the request fails', async () => {
-      repository.getWallet.mockResolvedValue(
+      repository.getBalance.mockResolvedValue(
         Result.fail(new WalletConnectionError()),
       );
       const store = buildStore();
 
-      await store.getState().fetchWalletData();
+      await store.getState().fetchBalance();
 
-      expect(store.getState().error).toBe(
+      expect(store.getState().balanceError).toBe(
         'Error de conexión. Intenta de nuevo.',
       );
-      expect(store.getState().isLoading).toBe(false);
+      expect(store.getState().isBalanceLoading).toBe(false);
     });
 
-    it('does not fetch while a fetch is already in progress', async () => {
+    it('does not fetch while a balance fetch is already in progress', async () => {
       const store = buildStore();
-      store.setState({ isLoading: true });
+      store.setState({ isBalanceLoading: true });
 
-      await store.getState().fetchWalletData();
+      await store.getState().fetchBalance();
 
-      expect(repository.getWallet).not.toHaveBeenCalled();
+      expect(repository.getBalance).not.toHaveBeenCalled();
+    });
+
+    it('does not fetch while a refresh is in progress', async () => {
+      const store = buildStore();
+      store.setState({ isRefreshing: true });
+
+      await store.getState().fetchBalance();
+
+      expect(repository.getBalance).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('fetchTransactions', () => {
+    it('loads the movements and keeps the balance', async () => {
+      repository.getTransactions.mockResolvedValue(
+        Result.ok([transaction('1')]),
+      );
+      const store = buildStore();
+      seedWallet(store, walletWith(5000));
+
+      await store.getState().fetchTransactions();
+
+      expect(store.getState().transactions).toHaveLength(1);
+      expect(store.getState().balance).toBe(5000);
+      expect(store.getState().isTransactionsLoading).toBe(false);
+      expect(store.getState().transactionsError).toBeNull();
+    });
+
+    it('fetches with the given user id', async () => {
+      repository.getTransactions.mockResolvedValue(Result.ok([]));
+      const store = buildStore();
+
+      await store.getState().fetchTransactions('1');
+
+      expect(repository.getTransactions).toHaveBeenCalledWith('1');
+    });
+
+    it('stores the error in the movements error only', async () => {
+      repository.getTransactions.mockResolvedValue(
+        Result.fail(new WalletDataUnavailableError('API Error')),
+      );
+      const store = buildStore();
+
+      await store.getState().fetchTransactions();
+
+      expect(store.getState().transactionsError).toBe('API Error');
+      expect(store.getState().balanceError).toBeNull();
+      expect(store.getState().isTransactionsLoading).toBe(false);
+    });
+
+    it('does not fetch while a movements fetch is already in progress', async () => {
+      const store = buildStore();
+      store.setState({ isTransactionsLoading: true });
+
+      await store.getState().fetchTransactions();
+
+      expect(repository.getTransactions).not.toHaveBeenCalled();
+    });
+
+    it('does not fetch while a refresh is in progress', async () => {
+      const store = buildStore();
+      store.setState({ isRefreshing: true });
+
+      await store.getState().fetchTransactions();
+
+      expect(repository.getTransactions).not.toHaveBeenCalled();
     });
   });
 
   describe('refreshWalletData', () => {
-    it('refreshes the balance and clears the refreshing flag', async () => {
-      repository.getWallet.mockResolvedValue(Result.ok(walletWith(6000)));
+    it('refreshes the balance and the movements and clears the refreshing flag', async () => {
+      repository.getBalance.mockResolvedValue(Result.ok(pesos(6000)));
+      repository.getTransactions.mockResolvedValue(
+        Result.ok([transaction('1')]),
+      );
       const store = buildStore();
 
       await store.getState().refreshWalletData();
 
       expect(store.getState().balance).toBe(6000);
+      expect(store.getState().transactions).toHaveLength(1);
       expect(store.getState().isRefreshing).toBe(false);
-      expect(store.getState().error).toBeNull();
+      expect(store.getState().balanceError).toBeNull();
+      expect(store.getState().transactionsError).toBeNull();
     });
 
     it('refreshes with the given user id', async () => {
-      repository.getWallet.mockResolvedValue(Result.ok(walletWith(6000)));
+      repository.getBalance.mockResolvedValue(Result.ok(pesos(6000)));
+      repository.getTransactions.mockResolvedValue(Result.ok([]));
       const store = buildStore();
 
       await store.getState().refreshWalletData('1');
 
-      expect(repository.getWallet).toHaveBeenCalledWith('1');
+      expect(repository.getBalance).toHaveBeenCalledWith('1');
+      expect(repository.getTransactions).toHaveBeenCalledWith('1');
     });
 
-    it('stores the error when the refresh fails', async () => {
-      repository.getWallet.mockResolvedValue(
+    it('stores each failure in its own error', async () => {
+      repository.getBalance.mockResolvedValue(
         Result.fail(new WalletConnectionError()),
+      );
+      repository.getTransactions.mockResolvedValue(
+        Result.fail(new WalletDataUnavailableError('API Error')),
       );
       const store = buildStore();
 
       await store.getState().refreshWalletData();
 
-      expect(store.getState().error).toBe(
+      expect(store.getState().balanceError).toBe(
         'Error de conexión. Intenta de nuevo.',
       );
+      expect(store.getState().transactionsError).toBe('API Error');
       expect(store.getState().isRefreshing).toBe(false);
     });
 
@@ -155,61 +239,38 @@ describe('walletStore', () => {
 
       await store.getState().refreshWalletData();
 
-      expect(repository.getWallet).not.toHaveBeenCalled();
+      expect(repository.getBalance).not.toHaveBeenCalled();
+      expect(repository.getTransactions).not.toHaveBeenCalled();
     });
   });
 
-  describe('addTransaction', () => {
-    it('adds a new transaction at the top of the list', () => {
+  describe('clearBalanceError', () => {
+    it('removes the balance error only', () => {
       const store = buildStore();
-      seedWallet(store, walletWith(0, [transaction('1')]));
+      store.setState({
+        balanceError: 'Balance error',
+        transactionsError: 'Tx',
+      });
 
-      store.getState().addTransaction(transaction('2'));
+      store.getState().clearBalanceError();
 
-      expect(store.getState().transactions.map(t => t.id)).toEqual(['2', '1']);
-    });
-
-    it('ignores a transaction that is already in the list', () => {
-      const store = buildStore();
-      seedWallet(store, walletWith(0, [transaction('1')]));
-
-      store.getState().addTransaction(transaction('1'));
-
-      expect(store.getState().transactions).toHaveLength(1);
+      expect(store.getState().balanceError).toBeNull();
+      expect(store.getState().transactionsError).toBe('Tx');
     });
   });
 
-  describe('updateBalance', () => {
-    it('subtracts the amount in pesos from the balance', () => {
+  describe('clearTransactionsError', () => {
+    it('removes the movements error only', () => {
       const store = buildStore();
-      seedWallet(store, walletWith(5835.01));
+      store.setState({
+        balanceError: 'Balance error',
+        transactionsError: 'Tx',
+      });
 
-      store.getState().updateBalance(100);
+      store.getState().clearTransactionsError();
 
-      expect(store.getState().balance).toBe(5735.01);
-    });
-
-    it('keeps the balance and sets the error when the amount exceeds it', () => {
-      const store = buildStore();
-      seedWallet(store, walletWith(100));
-
-      store.getState().updateBalance(500);
-
-      expect(store.getState().balance).toBe(100);
-      expect(store.getState().error).toBe(
-        'El monto supera el saldo disponible',
-      );
-    });
-  });
-
-  describe('clearError', () => {
-    it('removes the current error', () => {
-      const store = buildStore();
-      store.setState({ error: 'Test error' });
-
-      store.getState().clearError();
-
-      expect(store.getState().error).toBeNull();
+      expect(store.getState().transactionsError).toBeNull();
+      expect(store.getState().balanceError).toBe('Balance error');
     });
   });
 
@@ -219,18 +280,22 @@ describe('walletStore', () => {
       store.setState({
         balance: 5000,
         transactions: [transaction('1')],
-        isLoading: true,
+        isBalanceLoading: true,
+        isTransactionsLoading: true,
         isRefreshing: true,
-        error: 'Test error',
+        balanceError: 'Balance error',
+        transactionsError: 'Tx error',
       });
 
       store.getState().reset();
 
       expect(store.getState().balance).toBe(0);
       expect(store.getState().transactions).toEqual([]);
-      expect(store.getState().isLoading).toBe(false);
+      expect(store.getState().isBalanceLoading).toBe(false);
+      expect(store.getState().isTransactionsLoading).toBe(false);
       expect(store.getState().isRefreshing).toBe(false);
-      expect(store.getState().error).toBeNull();
+      expect(store.getState().balanceError).toBeNull();
+      expect(store.getState().transactionsError).toBeNull();
     });
   });
 });

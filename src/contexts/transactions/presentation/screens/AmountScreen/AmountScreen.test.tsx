@@ -14,6 +14,9 @@ import { AppStackParamList } from '@shared/presentation';
 jest.mock('@contexts/wallet', () => ({
   useWalletBalance: jest.fn(),
   useWalletLoading: jest.fn(),
+  WALLET_MESSAGES: jest.requireActual(
+    '@contexts/wallet/presentation/messages/walletMessages/walletMessages',
+  ).WALLET_MESSAGES,
 }));
 jest.mock(
   '@core/di/providers/TransactionsProvider/TransactionsProvider',
@@ -33,11 +36,16 @@ const mockNavigation = {
 describe('AmountScreen', () => {
   const mockSetAmount = jest.fn();
   const mockResetTimer = jest.fn();
+  const mockHandleBalanceRetry = jest.fn();
   let mockOnTimeout: () => void;
 
   beforeEach(() => {
     jest.clearAllMocks();
-    (useWalletBalance as jest.Mock).mockReturnValue(10000);
+    (useWalletBalance as jest.Mock).mockReturnValue({
+      balance: 10000,
+      error: null,
+      handleRetry: mockHandleBalanceRetry,
+    });
     (useWalletLoading as jest.Mock).mockReturnValue(false);
     (useTransactionFlowStore as unknown as jest.Mock).mockReturnValue({
       setAmount: mockSetAmount,
@@ -264,6 +272,37 @@ describe('AmountScreen', () => {
 
     errorTexts = queryAllByText(/saldo/i);
     expect(errorTexts.length).toBe(1);
+  });
+
+  it('shows the balance error with a retry and does not continue while the balance failed', () => {
+    (useWalletBalance as jest.Mock).mockReturnValue({
+      balance: 0,
+      error: 'Error al cargar los datos de la wallet.',
+      handleRetry: mockHandleBalanceRetry,
+    });
+    const { getByTestId, getByText, queryByText } = render(
+      <AmountScreen navigation={mockNavigation} />,
+    );
+
+    expect(getByText('No pudimos cargar tu saldo')).toBeTruthy();
+    expect(queryByText(/10,000\.00/)).toBeNull();
+
+    fireEvent.changeText(getByTestId('amount-input'), '20');
+    fireEvent.press(getByTestId('amount-continue'));
+    expect(mockNavigation.navigate).not.toHaveBeenCalled();
+
+    fireEvent.press(getByTestId('balance-retry'));
+    expect(mockHandleBalanceRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a skeleton instead of the balance while the balance is loading', () => {
+    (useWalletLoading as jest.Mock).mockReturnValue(true);
+    const { getByTestId, queryByText } = render(
+      <AmountScreen navigation={mockNavigation} />,
+    );
+
+    expect(getByTestId('amount-balance-skeleton')).toBeTruthy();
+    expect(queryByText(/10,000\.00/)).toBeNull();
   });
 
   it('does not validate or continue while the wallet balance is loading', () => {

@@ -4,11 +4,13 @@ import { Transaction } from '@contexts/wallet/domain/entities/Transaction/Transa
 import { TransactionItem } from '../TransactionItem/TransactionItem';
 import { EmptyState } from './components/EmptyState/EmptyState';
 import { ErrorState } from './components/ErrorState/ErrorState';
+import { TransactionListSkeleton } from './components/TransactionListSkeleton/TransactionListSkeleton';
 import { styles } from './TransactionList.styles';
 import { Theme } from '@shared/presentation';
 
 interface TransactionListProps {
   transactions: Transaction[];
+  isLoading: boolean;
   isRefreshing: boolean;
   onRefresh: () => void;
   hasError: boolean;
@@ -17,11 +19,23 @@ interface TransactionListProps {
 
 export const TransactionList: React.FC<TransactionListProps> = ({
   transactions,
+  isLoading,
   isRefreshing,
   onRefresh,
   hasError,
   onRetry,
 }) => {
+  if (isLoading && transactions.length === 0) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.header}>
+          <Text style={styles.headerTitle}>Movimientos recientes</Text>
+        </View>
+        <TransactionListSkeleton />
+      </View>
+    );
+  }
+
   if (hasError && transactions.length === 0) {
     return <ErrorState onRetry={onRetry} />;
   }

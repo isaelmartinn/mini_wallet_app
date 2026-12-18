@@ -5,9 +5,9 @@ import { useWalletStore } from '@core/di/providers/WalletProvider/WalletProvider
 jest.mock('@core/di/providers/WalletProvider/WalletProvider');
 
 describe('useWalletLoading', () => {
-  it('returns whether the wallet data is loading', () => {
+  it('returns whether the balance is loading', () => {
     (useWalletStore as unknown as jest.Mock).mockImplementation(selector =>
-      selector({ isLoading: true }),
+      selector({ isBalanceLoading: true }),
     );
 
     const { result } = renderHook(() => useWalletLoading());

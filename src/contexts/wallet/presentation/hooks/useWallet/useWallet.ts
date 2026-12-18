@@ -1,7 +1,18 @@
+import type { Transaction } from '@contexts/wallet/domain/entities/Transaction/Transaction';
 import { useAuthSession } from '@contexts/authentication';
 import { useWalletStore } from '@core/di/providers/WalletProvider/WalletProvider';
 
 export type WalletStatus = 'loading' | 'error' | 'success' | 'empty';
+
+export interface WalletTransactionsState {
+  transactions: Transaction[];
+  isLoading: boolean;
+  isRefreshing: boolean;
+  error: string | null;
+  status: WalletStatus;
+  handleRefresh: () => void;
+  handleRetry: () => void;
+}
 
 const getWalletStatus = (
   isLoading: boolean,
@@ -19,17 +30,16 @@ const getWalletStatus = (
   return transactionCount === 0 ? 'empty' : 'success';
 };
 
-export const useWallet = () => {
-  const {
-    balance,
-    transactions,
-    isLoading,
-    isRefreshing,
-    error,
-    fetchWalletData,
-    refreshWalletData,
-    clearError,
-  } = useWalletStore();
+export const useWallet = (): WalletTransactionsState => {
+  const transactions = useWalletStore(state => state.transactions);
+  const isLoading = useWalletStore(state => state.isTransactionsLoading);
+  const isRefreshing = useWalletStore(state => state.isRefreshing);
+  const error = useWalletStore(state => state.transactionsError);
+  const fetchTransactions = useWalletStore(state => state.fetchTransactions);
+  const refreshWalletData = useWalletStore(state => state.refreshWalletData);
+  const clearTransactionsError = useWalletStore(
+    state => state.clearTransactionsError,
+  );
   const { user } = useAuthSession();
 
   const handleRefresh = () => {
@@ -37,12 +47,11 @@ export const useWallet = () => {
   };
 
   const handleRetry = () => {
-    clearError();
-    fetchWalletData(user?.id);
+    clearTransactionsError();
+    fetchTransactions(user?.id);
   };
 
   return {
-    balance,
     transactions,
     isLoading,
     isRefreshing,

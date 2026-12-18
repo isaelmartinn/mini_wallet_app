@@ -1,8 +1,8 @@
 import { createWalletApi } from '@contexts/wallet/infrastructure/api/walletApi/walletApi';
 import { WalletApiRepository } from '@contexts/wallet/infrastructure/repositories/WalletApiRepository/WalletApiRepository';
 import { forcedOutcomeControl } from '@core/di/providers/DebugProvider/DebugProvider';
-import { GetWalletDataUseCase } from '@contexts/wallet/application/use-cases/GetWalletDataUseCase/GetWalletDataUseCase';
-import { RefreshWalletDataUseCase } from '@contexts/wallet/application/use-cases/RefreshWalletDataUseCase/RefreshWalletDataUseCase';
+import { FetchBalanceUseCase } from '@contexts/wallet/application/use-cases/FetchBalanceUseCase/FetchBalanceUseCase';
+import { FetchTransactionsUseCase } from '@contexts/wallet/application/use-cases/FetchTransactionsUseCase/FetchTransactionsUseCase';
 import { GetBalanceUseCase } from '@contexts/wallet/application/use-cases/GetBalanceUseCase/GetBalanceUseCase';
 import { RecordDebitUseCase } from '@contexts/wallet/application/use-cases/RecordDebitUseCase/RecordDebitUseCase';
 import {
@@ -22,8 +22,8 @@ const repository = new WalletApiRepository(walletApi);
 
 export const WalletProvider = {
   repository,
-  getWalletDataUseCase: new GetWalletDataUseCase(repository),
-  refreshWalletDataUseCase: new RefreshWalletDataUseCase(repository),
+  fetchBalanceUseCase: new FetchBalanceUseCase(repository),
+  fetchTransactionsUseCase: new FetchTransactionsUseCase(repository),
 };
 
 export const useWalletStore = createWalletStore(WalletProvider);

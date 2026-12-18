@@ -5,10 +5,7 @@ import { type AppStackParamList } from '@shared/presentation';
 import { resetAppState } from '@core/testing/resetAppState/resetAppState';
 import { seedAuthSession } from '@core/testing/seedAuthSession/seedAuthSession';
 import { advanceTimers } from '@core/testing/advanceTimers/advanceTimers';
-import {
-  forceTransactionOutcome,
-  forceWalletFailure,
-} from '@core/testing/forceRandomOutcome/forceRandomOutcome';
+import { forceTransactionOutcome } from '@core/testing/forceRandomOutcome/forceRandomOutcome';
 import {
   useWalletStore,
   walletApi,
@@ -42,14 +39,38 @@ describe('Home screen', () => {
     jest.useRealTimers();
   });
 
-  it('shows the loading state while the wallet loads', async () => {
+  it('shows the loading state only in the movements while the wallet loads', async () => {
     render(<HomeWithWalletLoad />);
 
-    expect(screen.getByTestId('activity-indicator')).toBeTruthy();
+    expect(screen.getByTestId('transactions-skeleton')).toBeTruthy();
+    expect(screen.getByText('Mi Billetera')).toBeTruthy();
 
     await advanceTimers(WALLET_DELAY_MS);
 
-    expect(screen.queryByTestId('activity-indicator')).toBeNull();
+    expect(screen.queryByTestId('transactions-skeleton')).toBeNull();
+  });
+
+  it('keeps the balance visible and shows only the movements loader when retrying movements', async () => {
+    jest.spyOn(walletApi, 'getTransactions').mockResolvedValueOnce({
+      success: false,
+      transactions: [],
+      error: 'Error al cargar los datos de la wallet. Intenta de nuevo.',
+    });
+    render(<HomeWithWalletLoad />);
+    await advanceTimers(WALLET_DELAY_MS);
+    expect(
+      await screen.findByText('Error al cargar transacciones'),
+    ).toBeTruthy();
+
+    fireEvent.press(screen.getByText('Reintentar'));
+
+    expect(screen.getByTestId('transactions-skeleton')).toBeTruthy();
+    expect(screen.getByText('Mi Billetera')).toBeTruthy();
+    expect(screen.getByText('$5,835.01')).toBeTruthy();
+
+    await advanceTimers(WALLET_DELAY_MS);
+
+    expect(await screen.findByText('Depósito mensual')).toBeTruthy();
   });
 
   it('shows the balance and recent movements when the wallet loads', async () => {
@@ -63,9 +84,8 @@ describe('Home screen', () => {
   });
 
   it('shows the empty state when the wallet has no movements', async () => {
-    jest.spyOn(walletApi, 'getWalletData').mockResolvedValue({
+    jest.spyOn(walletApi, 'getTransactions').mockResolvedValue({
       success: true,
-      balanceInCents: 0,
       transactions: [],
     });
     render(<HomeWithWalletLoad />);
@@ -75,8 +95,12 @@ describe('Home screen', () => {
     expect(await screen.findByText('No hay transacciones')).toBeTruthy();
   });
 
-  it('shows the error state and retries the wallet load', async () => {
-    forceWalletFailure();
+  it('shows the movements error and retries only the movements', async () => {
+    jest.spyOn(walletApi, 'getTransactions').mockResolvedValueOnce({
+      success: false,
+      transactions: [],
+      error: 'Error al cargar los datos de la wallet. Intenta de nuevo.',
+    });
     render(<HomeWithWalletLoad />);
 
     await advanceTimers(WALLET_DELAY_MS);
@@ -84,13 +108,33 @@ describe('Home screen', () => {
     expect(
       await screen.findByText('Error al cargar transacciones'),
     ).toBeTruthy();
+    expect(screen.getByText('$5,835.01')).toBeTruthy();
 
-    forceTransactionOutcome('success');
+    fireEvent.press(screen.getByText('Reintentar'));
+    await advanceTimers(WALLET_DELAY_MS);
+
+    expect(await screen.findByText('Depósito mensual')).toBeTruthy();
+    expect(screen.queryByText('Error al cargar transacciones')).toBeNull();
+  });
+
+  it('shows the balance error and retries only the balance', async () => {
+    jest.spyOn(walletApi, 'getBalance').mockResolvedValueOnce({
+      success: false,
+      balanceInCents: 0,
+      error: 'Error al cargar los datos de la wallet. Intenta de nuevo.',
+    });
+    render(<HomeWithWalletLoad />);
+
+    await advanceTimers(WALLET_DELAY_MS);
+
+    expect(await screen.findByText('No pudimos cargar tu saldo')).toBeTruthy();
+    expect(screen.getByText('Depósito mensual')).toBeTruthy();
+
     fireEvent.press(screen.getByText('Reintentar'));
     await advanceTimers(WALLET_DELAY_MS);
 
     expect(await screen.findByText('$5,835.01')).toBeTruthy();
-    expect(screen.queryByText('Error al cargar transacciones')).toBeNull();
+    expect(screen.queryByText('No pudimos cargar tu saldo')).toBeNull();
   });
 
   it('keeps a transfer made before logging out after logging in again', async () => {
@@ -111,7 +155,7 @@ describe('Home screen', () => {
 
     act(() => useWalletStore.getState().reset());
     await act(async () => {
-      const loading = useWalletStore.getState().fetchWalletData('1');
+      const loading = useWalletStore.getState().refreshWalletData('1');
       await advanceTimers(WALLET_DELAY_MS);
       await loading;
     });
