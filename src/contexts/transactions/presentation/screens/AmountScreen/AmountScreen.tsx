@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -6,6 +6,7 @@ import {
   Platform,
   Pressable,
   Keyboard,
+  type TextInputInstance,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -58,6 +59,7 @@ export const AmountScreen: React.FC<AmountScreenProps> = ({ navigation }) => {
   const { setAmount } = useTransactionFlowStore();
   const [inputValue, setInputValue] = useState('');
   const [error, setError] = useState<string | undefined>();
+  const amountInputRef = useRef<TextInputInstance>(null);
 
   const { resetTimer } = useInactivityTimeout({
     timeoutMs: TRANSACTION_TIMEOUT_MS,
@@ -66,6 +68,18 @@ export const AmountScreen: React.FC<AmountScreenProps> = ({ navigation }) => {
     },
     enabled: true,
   });
+
+  const validateTypedAmount = (value: string): string | undefined => {
+    const amount = parseFloat(value);
+
+    if (isWalletLoading || balanceError || isNaN(amount) || amount <= 0) {
+      return undefined;
+    }
+
+    const result = setAmount(amount);
+
+    return result.isFail() ? toAmountErrorMessage(result.error) : undefined;
+  };
 
   const handleAmountChange = (text: string): void => {
     resetTimer();
@@ -91,7 +105,7 @@ export const AmountScreen: React.FC<AmountScreenProps> = ({ navigation }) => {
     }
 
     setInputValue(numericValue);
-    setError(undefined);
+    setError(validateTypedAmount(numericValue));
   };
 
   const handleContinue = (): void => {
@@ -118,7 +132,8 @@ export const AmountScreen: React.FC<AmountScreenProps> = ({ navigation }) => {
     isWalletLoading ||
     !!balanceError ||
     !inputValue ||
-    parseFloat(inputValue) <= 0;
+    parseFloat(inputValue) <= 0 ||
+    !!error;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -158,9 +173,13 @@ export const AmountScreen: React.FC<AmountScreenProps> = ({ navigation }) => {
             )}
           </View>
 
-          <View style={styles.inputContainer}>
+          <Pressable
+            style={styles.inputContainer}
+            onPress={() => amountInputRef.current?.focus()}
+            accessible={false}>
             <Text style={styles.currencySymbol}>$</Text>
             <TextInput
+              ref={amountInputRef}
               testID="amount-input"
               value={formatInputAmount(inputValue)}
               onChangeText={handleAmountChange}
@@ -170,7 +189,7 @@ export const AmountScreen: React.FC<AmountScreenProps> = ({ navigation }) => {
               style={styles.amountInput}
               placeholderTextColor={Theme.colors.outline}
             />
-          </View>
+          </Pressable>
 
           {error && (
             <View style={styles.errorContainer}>

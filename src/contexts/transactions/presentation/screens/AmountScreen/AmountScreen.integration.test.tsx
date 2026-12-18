@@ -63,6 +63,17 @@ describe('Amount screen', () => {
     expect(navigation.navigate).not.toHaveBeenCalled();
   });
 
+  it('shows the insufficient balance message while the user types', () => {
+    render(<AmountScreen navigation={navigation} />);
+
+    enterAmount('5835.02');
+
+    expect(screen.getByText('Saldo insuficiente')).toBeTruthy();
+    expect(
+      screen.getByTestId('amount-continue').props.accessibilityState,
+    ).toEqual(expect.objectContaining({ disabled: true }));
+  });
+
   it('continues to the recipient step when the amount equals the balance', () => {
     render(<AmountScreen navigation={navigation} />);
 
