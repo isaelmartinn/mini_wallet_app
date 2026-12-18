@@ -17,6 +17,7 @@
     "test:unit": "jest --testPathIgnorePatterns '/node_modules/' '\\.spec\\.ts$' '\\.integration\\.test\\.tsx?$'",
     "test:integration": "jest --testPathPattern '\\.integration\\.test\\.tsx?$'",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.tooling.json",
+    "arch:check": "depcruise --config .dependency-cruiser.cjs --output-type err src",
     "e2e:android": "maestro test --platform android -e APP_ID=com.miniwalletapp e2e/*.yaml",
     "e2e:ios": "maestro test --platform ios -e APP_ID=org.reactjs.native.example.MiniWalletApp e2e/*.yaml"
   },
@@ -65,6 +66,7 @@
     "@typescript-eslint/parser": "6.0.0",
     "babel-jest": "29.7.0",
     "babel-plugin-module-resolver": "5.0.3",
+    "dependency-cruiser": "18.9.1",
     "eslint": "8.19.0",
     "eslint-config-prettier": "9.0.0",
     "eslint-plugin-ft-flow": "3.0.11",
