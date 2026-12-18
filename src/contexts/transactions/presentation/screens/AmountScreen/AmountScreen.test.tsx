@@ -1,5 +1,5 @@
 import React from 'react';
-import { Keyboard } from 'react-native';
+import { Keyboard, TextInput } from 'react-native';
 import { render, fireEvent } from '@testing-library/react-native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { AmountScreen } from './AmountScreen';
@@ -72,6 +72,17 @@ describe('AmountScreen', () => {
     fireEvent.press(getByText('¿Cuánto quieres enviar?'));
 
     expect(dismissSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('focuses the amount input when the area around it is pressed', () => {
+    const { getByText, UNSAFE_getByType } = render(
+      <AmountScreen navigation={mockNavigation} />,
+    );
+    const focusSpy = jest.spyOn(UNSAFE_getByType(TextInput).instance, 'focus');
+
+    fireEvent.press(getByText('$'));
+
+    expect(focusSpy).toHaveBeenCalledTimes(1);
   });
 
   it('should render correctly', () => {
@@ -237,6 +248,40 @@ describe('AmountScreen', () => {
 
     const errorTexts = getAllByText(/saldo/i);
     expect(errorTexts.length).toBeGreaterThan(1);
+  });
+
+  it('shows the insufficient balance error while the user types, before continuing', () => {
+    const { getByPlaceholderText, getByText } = render(
+      <AmountScreen navigation={mockNavigation} />,
+    );
+
+    fireEvent.changeText(getByPlaceholderText('0.00'), '15000');
+
+    expect(getByText('Saldo insuficiente')).toBeTruthy();
+    expect(mockNavigation.navigate).not.toHaveBeenCalled();
+  });
+
+  it('disables continue while the amount exceeds the balance', () => {
+    const { getByPlaceholderText, getByTestId } = render(
+      <AmountScreen navigation={mockNavigation} />,
+    );
+
+    fireEvent.changeText(getByPlaceholderText('0.00'), '15000');
+
+    expect(getByTestId('amount-continue').props.accessibilityState).toEqual(
+      expect.objectContaining({ disabled: true }),
+    );
+  });
+
+  it('does not validate the amount while typing when the wallet balance is loading', () => {
+    (useWalletLoading as jest.Mock).mockReturnValue(true);
+    const { getByPlaceholderText, queryByText } = render(
+      <AmountScreen navigation={mockNavigation} />,
+    );
+
+    fireEvent.changeText(getByPlaceholderText('0.00'), '15000');
+
+    expect(queryByText('Saldo insuficiente')).toBeNull();
   });
 
   it('should navigate to Recipient screen when valid amount is submitted', () => {

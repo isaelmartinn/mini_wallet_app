@@ -1,6 +1,6 @@
 # Plan 04: Transaction Flow & Validations
 
-Status: Historical. Kept as a record of past work. Do not implement.
+Status: Completed. The manual device checks were confirmed by the user.
 
 This plan implements the core business logic of sending money.
 
