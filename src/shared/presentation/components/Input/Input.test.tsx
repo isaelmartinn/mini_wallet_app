@@ -10,6 +10,11 @@ describe('Input', () => {
       expect(getByText('Monto')).toBeTruthy();
     });
 
+    it('should expose the label as accessibility label', () => {
+      const { getByLabelText } = render(<Input label="Monto" />);
+      expect(getByLabelText('Monto')).toBeTruthy();
+    });
+
     it('should render the error message when provided', () => {
       const { getByTestId } = render(<Input error="Campo requerido" />);
       expect(getByTestId('input-error').props.children).toBe('Campo requerido');

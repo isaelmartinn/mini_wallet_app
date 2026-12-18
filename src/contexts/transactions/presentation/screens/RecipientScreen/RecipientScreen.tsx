@@ -1,18 +1,13 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-  Platform,
-} from 'react-native';
+import { View, Text, ScrollView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   KeyboardAvoidingView,
   KeyboardStickyView,
 } from 'react-native-keyboard-controller';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { Button, Input } from '@shared/presentation';
+import { Contact } from 'lucide-react-native';
+import { Button, Input, Theme } from '@shared/presentation';
 import { ContactPicker } from '@contexts/contacts';
 import { type ContactDto } from '@contexts/contacts';
 import { useTransactionFlowStore } from '@core/di/providers/TransactionsProvider/TransactionsProvider';
@@ -122,15 +117,16 @@ export const RecipientScreen: React.FC<RecipientScreenProps> = ({
 
             <View style={styles.form}>
               {isContactsAvailable && (
-                <TouchableOpacity
+                <Button
                   testID="select-contact-button"
-                  style={styles.contactButton}
+                  title="Seleccionar de contactos"
+                  variant="tonal"
+                  leftIcon={
+                    <Contact size={20} color={Theme.colors.onPrimary} />
+                  }
                   onPress={handleOpenContactPicker}
-                  activeOpacity={0.7}>
-                  <Text style={styles.contactButtonText}>
-                    📱 Seleccionar de contactos
-                  </Text>
-                </TouchableOpacity>
+                  fullWidth
+                />
               )}
 
               <View style={styles.inputGroup}>

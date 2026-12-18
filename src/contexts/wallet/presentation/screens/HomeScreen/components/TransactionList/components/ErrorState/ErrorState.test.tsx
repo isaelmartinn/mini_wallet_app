@@ -10,9 +10,11 @@ describe('ErrorState', () => {
   });
 
   it('renders correctly', () => {
-    const { getByText } = render(<ErrorState onRetry={mockOnRetry} />);
+    const { getByText, getByTestId } = render(
+      <ErrorState onRetry={mockOnRetry} />,
+    );
 
-    expect(getByText('⚠️')).toBeTruthy();
+    expect(getByTestId('error-state-icon')).toBeTruthy();
     expect(getByText('Error al cargar transacciones')).toBeTruthy();
     expect(getByText('No pudimos cargar tus movimientos')).toBeTruthy();
     expect(getByText('Reintentar')).toBeTruthy();

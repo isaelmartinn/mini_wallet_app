@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { CheckCircle } from 'lucide-react-native';
+import { CircleCheck } from 'lucide-react-native';
 import { Button } from '@shared/presentation';
 import { formatCurrency } from '@shared/presentation';
 import { Theme } from '@shared/presentation';
@@ -25,8 +25,8 @@ export const TransactionSuccess: React.FC<TransactionSuccessProps> = ({
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        <View style={styles.iconContainer}>
-          <CheckCircle size={80} color={Theme.colors.success} />
+        <View style={styles.iconTile}>
+          <CircleCheck size={36} color={Theme.colors.success} />
         </View>
 
         <Text style={styles.title}>¡Transacción exitosa!</Text>
@@ -37,7 +37,9 @@ export const TransactionSuccess: React.FC<TransactionSuccessProps> = ({
         <View style={styles.receiptCard}>
           <View style={styles.receiptRow}>
             <Text style={styles.receiptLabel}>ID de transacción</Text>
-            <Text style={styles.receiptValue}>{transactionId}</Text>
+            <Text style={[styles.receiptValue, styles.transactionIdValue]}>
+              {transactionId}
+            </Text>
           </View>
           <View style={styles.divider} />
           <View style={styles.receiptRow}>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, KeyboardAvoidingView, Platform } from 'react-native';
-import { Mail } from 'lucide-react-native';
+import { Mail, Wallet } from 'lucide-react-native';
 import { Input, Button } from '@shared/presentation';
 import { Theme } from '@shared/presentation';
 import { useLogin } from '@contexts/authentication/presentation/hooks/useLogin/useLogin';
@@ -18,6 +18,9 @@ export const LoginScreen: React.FC = () => {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <View style={styles.content}>
         <View style={styles.header}>
+          <View style={styles.logoTile}>
+            <Wallet size={24} color={Theme.colors.onPrimary} />
+          </View>
           <Text
             testID="login-title"
             style={styles.title}
@@ -40,7 +43,7 @@ export const LoginScreen: React.FC = () => {
             keyboardType="email-address"
             autoCapitalize="none"
             autoCorrect={false}
-            leftIcon={<Mail size={20} color={Theme.colors.textSecondary} />}
+            leftIcon={<Mail size={20} color={Theme.colors.onSurfaceVariant} />}
             editable={!isLoading}
           />
 

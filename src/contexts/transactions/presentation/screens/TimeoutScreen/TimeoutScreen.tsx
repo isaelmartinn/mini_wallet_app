@@ -34,23 +34,19 @@ export const TimeoutScreen: React.FC<TimeoutScreenProps> = ({ navigation }) => {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        <View style={styles.iconContainer}>
-          <Clock size={80} color={Theme.colors.error} strokeWidth={1.5} />
+        <View style={styles.iconTile}>
+          <Clock size={36} color={Theme.colors.warning} />
         </View>
 
-        <Text style={styles.title}>Tiempo agotado</Text>
+        <Text style={styles.title}>Transacción fallida</Text>
 
         <Text style={styles.description}>
-          La sesión ha expirado por inactividad. Por favor, intenta nuevamente.
+          La transacción tardó demasiado. Intenta de nuevo
         </Text>
       </View>
 
       <View style={styles.buttonContainer}>
-        <Button
-          title="Intentar de nuevo"
-          onPress={handleTryAgain}
-          style={styles.primaryButton}
-        />
+        <Button title="Reintentar" onPress={handleTryAgain} />
         <Button
           title="Volver al inicio"
           onPress={handleGoHome}

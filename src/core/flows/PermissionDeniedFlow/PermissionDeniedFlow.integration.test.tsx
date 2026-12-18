@@ -35,7 +35,7 @@ describe('Contacts permission denied flow', () => {
     fireEvent.changeText(screen.getByPlaceholderText('0.00'), '20');
     fireEvent.press(screen.getByText('Continuar'));
 
-    fireEvent.press(await screen.findByText('📱 Seleccionar de contactos'));
+    fireEvent.press(await screen.findByText('Seleccionar de contactos'));
     fireEvent.press(await screen.findByText('Ingresar manualmente'));
 
     fireEvent.changeText(

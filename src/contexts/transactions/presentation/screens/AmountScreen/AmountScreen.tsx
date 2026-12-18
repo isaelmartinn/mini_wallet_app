@@ -168,7 +168,7 @@ export const AmountScreen: React.FC<AmountScreenProps> = ({ navigation }) => {
               keyboardType="decimal-pad"
               autoFocus
               style={styles.amountInput}
-              placeholderTextColor={Theme.colors.textTertiary}
+              placeholderTextColor={Theme.colors.outline}
             />
           </View>
 

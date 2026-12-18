@@ -36,23 +36,23 @@ describe('TransactionItem', () => {
   };
 
   it('should render incoming transaction correctly', () => {
-    const { getByText } = render(
+    const { getByText, getByTestId } = render(
       <TransactionItem transaction={mockIncomingTransaction} />,
     );
 
     expect(getByText('Pago recibido')).toBeTruthy();
     expect(getByText('+$500.00')).toBeTruthy();
-    expect(getByText('↓')).toBeTruthy();
+    expect(getByTestId('transaction-icon-incoming')).toBeTruthy();
   });
 
   it('should render outgoing transaction correctly', () => {
-    const { getByText } = render(
+    const { getByText, getByTestId } = render(
       <TransactionItem transaction={mockOutgoingTransaction} />,
     );
 
     expect(getByText('Pago enviado')).toBeTruthy();
     expect(getByText('-$250.00')).toBeTruthy();
-    expect(getByText('↑')).toBeTruthy();
+    expect(getByTestId('transaction-icon-outgoing')).toBeTruthy();
   });
 
   it('should render pending badge for pending transactions', () => {

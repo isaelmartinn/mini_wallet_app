@@ -11,36 +11,33 @@ export const styles = StyleSheet.create({
     paddingHorizontal: Theme.spacing.lg,
     justifyContent: 'center',
   },
-  header: {
-    marginBottom: Theme.spacing.xxl,
-  },
-  title: {
-    fontSize: Theme.typography.h1.fontSize,
-    fontWeight: Theme.typography.h1.fontWeight,
-    color: Theme.colors.text,
+  logoTile: {
+    width: 48,
+    height: 48,
+    borderRadius: Theme.borderRadius.md,
+    backgroundColor: Theme.colors.primaryContainer,
+    alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: Theme.spacing.sm,
   },
+  header: {
+    marginBottom: Theme.spacing.xl,
+    gap: Theme.spacing.sm,
+  },
+  title: {
+    fontFamily: Theme.typography.displayLgMobile.fontFamily,
+    fontSize: Theme.typography.displayLgMobile.fontSize,
+    lineHeight: Theme.typography.displayLgMobile.lineHeight,
+    letterSpacing: Theme.typography.displayLgMobile.letterSpacing,
+    color: Theme.colors.onSurface,
+  },
   subtitle: {
-    fontSize: Theme.typography.body.fontSize,
-    fontWeight: Theme.typography.body.fontWeight,
-    color: Theme.colors.textSecondary,
+    fontFamily: Theme.typography.bodyLg.fontFamily,
+    fontSize: Theme.typography.bodyLg.fontSize,
+    lineHeight: Theme.typography.bodyLg.lineHeight,
+    color: Theme.colors.onSurfaceVariant,
   },
   form: {
-    marginBottom: Theme.spacing.xl,
-  },
-  footer: {
-    alignItems: 'center',
-    marginTop: Theme.spacing.xl,
-  },
-  footerText: {
-    fontSize: Theme.typography.bodySmall.fontSize,
-    fontWeight: Theme.typography.bodySmall.fontWeight,
-    color: Theme.colors.textSecondary,
-    marginBottom: Theme.spacing.xs,
-  },
-  footerHint: {
-    fontSize: Theme.typography.caption.fontSize,
-    fontWeight: Theme.typography.caption.fontWeight,
-    color: Theme.colors.textTertiary,
+    gap: Theme.spacing.lg,
   },
 });

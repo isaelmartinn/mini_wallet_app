@@ -28,14 +28,14 @@ describe('Inactivity timeout flow', () => {
     fireEvent.press(await screen.findByText('Enviar dinero'));
 
     await advanceTimers(INACTIVITY_TIMEOUT_MS - 1);
-    expect(screen.queryByText('Tiempo agotado')).toBeNull();
+    expect(screen.queryByText('Transacción fallida')).toBeNull();
 
     await advanceTimers(1);
-    expect(await screen.findByText('Tiempo agotado')).toBeTruthy();
+    expect(await screen.findByText('Transacción fallida')).toBeTruthy();
 
     fireEvent.press(screen.getByText('Volver al inicio'));
 
     expect(await screen.findByText('$5,835.01')).toBeTruthy();
-    expect(screen.queryByText('Tiempo agotado')).toBeNull();
+    expect(screen.queryByText('Transacción fallida')).toBeNull();
   });
 });

@@ -1,7 +1,13 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { XCircle, WifiOff, Clock, AlertCircle } from 'lucide-react-native';
+import {
+  CircleAlert,
+  CircleX,
+  Clock,
+  WifiOff,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { Button } from '@shared/presentation';
 import { TransactionErrorType } from '@contexts/transactions/domain/errors/TransactionFailedError/TransactionFailedError';
 import { Theme } from '@shared/presentation';
@@ -16,6 +22,35 @@ interface TransactionErrorProps {
   onGoHome: () => void;
 }
 
+interface ErrorVisual {
+  Icon: LucideIcon;
+  color: string;
+  tileStyle: ViewStyle;
+}
+
+const ERROR_VISUALS: Record<TransactionErrorType, ErrorVisual> = {
+  [TransactionErrorType.INSUFFICIENT_FUNDS]: {
+    Icon: CircleAlert,
+    color: Theme.colors.error,
+    tileStyle: styles.errorTile,
+  },
+  [TransactionErrorType.NETWORK_ERROR]: {
+    Icon: WifiOff,
+    color: Theme.colors.error,
+    tileStyle: styles.errorTile,
+  },
+  [TransactionErrorType.TIMEOUT]: {
+    Icon: Clock,
+    color: Theme.colors.warning,
+    tileStyle: styles.warningTile,
+  },
+  [TransactionErrorType.UNKNOWN]: {
+    Icon: CircleX,
+    color: Theme.colors.error,
+    tileStyle: styles.errorTile,
+  },
+};
+
 export const TransactionError: React.FC<TransactionErrorProps> = ({
   errorType,
   errorMessage,
@@ -24,23 +59,14 @@ export const TransactionError: React.FC<TransactionErrorProps> = ({
   onRetry,
   onGoHome,
 }) => {
-  const getErrorIcon = (): React.JSX.Element => {
-    switch (errorType) {
-      case TransactionErrorType.INSUFFICIENT_FUNDS:
-        return <AlertCircle size={80} color={Theme.colors.error} />;
-      case TransactionErrorType.NETWORK_ERROR:
-        return <WifiOff size={80} color={Theme.colors.error} />;
-      case TransactionErrorType.TIMEOUT:
-        return <Clock size={80} color={Theme.colors.warning} />;
-      default:
-        return <XCircle size={80} color={Theme.colors.error} />;
-    }
-  };
+  const { Icon, color, tileStyle } = ERROR_VISUALS[errorType];
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        <View style={styles.iconContainer}>{getErrorIcon()}</View>
+        <View style={[styles.iconTile, tileStyle]}>
+          <Icon size={36} color={color} />
+        </View>
 
         <Text style={styles.title}>Transacción fallida</Text>
         <Text style={styles.message}>{errorMessage}</Text>

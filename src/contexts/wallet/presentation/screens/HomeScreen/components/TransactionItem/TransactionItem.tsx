@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, Text } from 'react-native';
+import { ArrowDownLeft, ArrowUpRight } from 'lucide-react-native';
 import { Transaction } from '@contexts/wallet/domain/entities/Transaction/Transaction';
 import { styles } from './TransactionItem.styles';
-import { formatCurrency } from '@shared/presentation';
+import { formatCurrency, Theme } from '@shared/presentation';
 
 interface TransactionItemProps {
   transaction: Transaction;
@@ -40,11 +41,18 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
   return (
     <View style={styles.container}>
       <View
+        testID={
+          isIncoming ? 'transaction-icon-incoming' : 'transaction-icon-outgoing'
+        }
         style={[
           styles.iconContainer,
           isIncoming ? styles.iconIncoming : styles.iconOutgoing,
         ]}>
-        <Text style={styles.iconText}>{isIncoming ? '↓' : '↑'}</Text>
+        {isIncoming ? (
+          <ArrowDownLeft size={20} color={Theme.colors.success} />
+        ) : (
+          <ArrowUpRight size={20} color={Theme.colors.onSurfaceVariant} />
+        )}
       </View>
 
       <View style={styles.content}>
