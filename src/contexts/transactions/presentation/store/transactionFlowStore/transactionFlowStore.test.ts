@@ -128,6 +128,31 @@ describe('transactionFlowStore', () => {
     expect(walletGateway.recordDebit).not.toHaveBeenCalled();
   });
 
+  it('keeps the previous failed result while retrying', async () => {
+    repository.sendMoney.mockResolvedValueOnce(
+      Result.fail(
+        new TransactionFailedError(TransactionErrorType.NETWORK_ERROR),
+      ),
+    );
+    const store = buildStore();
+    fillDraft(store);
+    await store.getState().processTransaction();
+    const failedResult = store.getState().result;
+
+    let resultWhileRetrying: unknown;
+    repository.sendMoney.mockImplementationOnce(async () => {
+      resultWhileRetrying = store.getState().result;
+      return Result.ok({ transactionId: 'TXN-456' });
+    });
+    await store.getState().processTransaction();
+
+    expect(resultWhileRetrying).toEqual(failedResult);
+    expect(store.getState().result).toEqual({
+      success: true,
+      transactionId: 'TXN-456',
+    });
+  });
+
   it('reports a missing recipient as an unknown error without sending', async () => {
     const store = buildStore();
     store.getState().setAmount('100');

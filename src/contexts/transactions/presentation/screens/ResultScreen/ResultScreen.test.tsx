@@ -218,22 +218,38 @@ describe('ResultScreen', () => {
       });
     });
 
-    it('should show processing text on retry button', () => {
-      const { getByText } = render(
+    it('should keep the error visible and show a loading retry button', () => {
+      const { getByText, queryByText, getByTestId } = render(
         <ResultScreen navigation={mockNavigation} />,
       );
 
-      expect(getByText('Reintentando...')).toBeTruthy();
+      expect(getByText('Transacción fallida')).toBeTruthy();
+      expect(
+        getByText('Error de conexión. Por favor, intenta nuevamente'),
+      ).toBeTruthy();
+      expect(queryByText('Reintentar')).toBeNull();
+      expect(getByTestId('transaction-retry')).toBeTruthy();
     });
 
     it('should not call processTransaction again while processing', () => {
+      const { getByTestId } = render(
+        <ResultScreen navigation={mockNavigation} />,
+      );
+
+      fireEvent.press(getByTestId('transaction-retry'));
+
+      expect(mockProcessTransaction).not.toHaveBeenCalled();
+    });
+
+    it('should not navigate home while processing', () => {
       const { getByText } = render(
         <ResultScreen navigation={mockNavigation} />,
       );
 
-      fireEvent.press(getByText('Reintentando...'));
+      fireEvent.press(getByText('Volver al inicio'));
 
-      expect(mockProcessTransaction).not.toHaveBeenCalled();
+      expect(mockReset).not.toHaveBeenCalled();
+      expect(mockNavigation.reset).not.toHaveBeenCalled();
     });
   });
 });

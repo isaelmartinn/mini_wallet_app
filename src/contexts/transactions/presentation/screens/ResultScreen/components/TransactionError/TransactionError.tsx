@@ -75,15 +75,18 @@ export const TransactionError: React.FC<TransactionErrorProps> = ({
         <View style={styles.actions}>
           {canRetry && (
             <Button
-              title={isProcessing ? 'Reintentando...' : 'Reintentar'}
+              testID="transaction-retry"
+              title="Reintentar"
               onPress={onRetry}
-              disabled={isProcessing}
+              loading={isProcessing}
             />
           )}
           <Button
+            testID="transaction-go-home"
             title="Volver al inicio"
             onPress={onGoHome}
             variant={canRetry ? 'secondary' : 'primary'}
+            disabled={isProcessing}
           />
         </View>
       </View>

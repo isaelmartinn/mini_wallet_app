@@ -59,7 +59,7 @@ export const createTransactionFlowStore = ({
     },
 
     processTransaction: async () => {
-      set({ isProcessing: true, result: null });
+      set({ isProcessing: true });
 
       const outcome = toTransactionResult(
         await processTransactionUseCase.execute(get().draft),
