@@ -19,7 +19,7 @@ export const MOCK_USERS: MockUser[] = [
     name: 'María García',
     email: 'maria@example.com',
     phone: '+525587654321',
-    balanceInCents: 1250000,
+    balanceInCents: 2000000,
   },
   {
     id: '3',

@@ -169,7 +169,7 @@ describe('walletApi', () => {
       const otherBalance = await getBalance(api, '2');
       const otherTransactions = await getTransactions(api, '2');
 
-      expect(otherBalance.balanceInCents).toBe(1250000);
+      expect(otherBalance.balanceInCents).toBe(2000000);
       expect(otherTransactions.transactions.map(t => t.id)).not.toContain(
         'TXN-1',
       );
