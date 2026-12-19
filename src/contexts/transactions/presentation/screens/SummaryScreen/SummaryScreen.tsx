@@ -7,6 +7,7 @@ import { formatMoney } from '@shared/presentation';
 import { AppStackParamList } from '@shared/presentation';
 import { useTransactionFlowStore } from '@core/di/providers/TransactionsProvider/TransactionsProvider';
 import { FLOW_SAFE_AREA_EDGES } from '@contexts/transactions/presentation/constants';
+import { usePreventBackWhileProcessing } from '@contexts/transactions/presentation/hooks/usePreventBackWhileProcessing/usePreventBackWhileProcessing';
 import { styles } from './SummaryScreen.styles';
 
 type SummaryScreenProps = {
@@ -15,6 +16,7 @@ type SummaryScreenProps = {
 
 export const SummaryScreen: React.FC<SummaryScreenProps> = ({ navigation }) => {
   const { draft, processTransaction, isProcessing } = useTransactionFlowStore();
+  usePreventBackWhileProcessing({ navigation, isProcessing });
 
   const handleConfirm = async (): Promise<void> => {
     await processTransaction();

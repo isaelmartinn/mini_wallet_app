@@ -31,6 +31,7 @@ const mockUseTransactionFlowStore =
 
 const mockNavigation = {
   navigate: jest.fn(),
+  addListener: jest.fn(() => jest.fn()),
 } as unknown as StackNavigationProp<AppStackParamList, 'Summary'>;
 
 const pesos = (value: number): Money =>

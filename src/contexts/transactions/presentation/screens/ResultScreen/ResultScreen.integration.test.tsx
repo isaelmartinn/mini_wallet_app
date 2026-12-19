@@ -58,6 +58,7 @@ const confirmSummary = async (outcome: TransactionOutcome): Promise<void> => {
   forceTransactionOutcome(outcome);
   const navigation = {
     navigate: jest.fn(),
+    addListener: jest.fn(() => jest.fn()),
   } as unknown as StackNavigationProp<AppStackParamList, 'Summary'>;
   const summary = render(<SummaryScreen navigation={navigation} />);
 
@@ -75,6 +76,7 @@ const confirmSummary = async (outcome: TransactionOutcome): Promise<void> => {
 const resultNavigation = {
   navigate: jest.fn(),
   reset: jest.fn(),
+  addListener: jest.fn(() => jest.fn()),
 } as unknown as StackNavigationProp<AppStackParamList, 'Result'>;
 
 describe('Result screen', () => {

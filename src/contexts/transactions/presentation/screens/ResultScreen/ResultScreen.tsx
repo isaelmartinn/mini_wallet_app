@@ -5,6 +5,7 @@ import { StackNavigationProp } from '@react-navigation/stack';
 import { TransactionErrorType } from '@contexts/transactions/domain/errors/TransactionFailedError/TransactionFailedError';
 import { useTransactionFlowStore } from '@core/di/providers/TransactionsProvider/TransactionsProvider';
 import { FLOW_SAFE_AREA_EDGES } from '@contexts/transactions/presentation/constants';
+import { usePreventBackWhileProcessing } from '@contexts/transactions/presentation/hooks/usePreventBackWhileProcessing/usePreventBackWhileProcessing';
 import { AppStackParamList } from '@shared/presentation';
 import { TransactionSuccess } from './components/TransactionSuccess/TransactionSuccess';
 import { TransactionError } from './components/TransactionError/TransactionError';
@@ -17,6 +18,7 @@ type ResultScreenProps = {
 export const ResultScreen: React.FC<ResultScreenProps> = ({ navigation }) => {
   const { result, draft, reset, processTransaction, isProcessing } =
     useTransactionFlowStore();
+  usePreventBackWhileProcessing({ navigation, isProcessing });
 
   const handleRetry = async (): Promise<void> => {
     await processTransaction();

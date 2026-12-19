@@ -16,6 +16,7 @@ jest.mock('@core/di/providers/TransactionsProvider/TransactionsProvider');
 const mockNavigation = {
   navigate: jest.fn(),
   reset: jest.fn(),
+  addListener: jest.fn(() => jest.fn()),
 } as unknown as StackNavigationProp<AppStackParamList, 'Result'>;
 
 const draft = new TransactionDraft(
