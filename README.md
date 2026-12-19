@@ -231,10 +231,23 @@ The full rules are in `AGENTS.md` and `.devin/rules/`.
 | ----------- | ------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
 | Unit        | Jest          | Next to the module                                                                         | Value objects, entities, services, use cases, hooks, stores, adapters, components |
 | Integration | Jest and RNTL | `*.integration.test.tsx` next to the screen, and `src/core/flows/` for cross-context flows | Screens with the real DI container and mocked native modules or APIs              |
-| BDD         | Cucumber      | `Name.feature` next to the module, steps in `Name.spec.ts`                                 | Business rules visible through use cases (one feature file today)                 |
+| BDD         | Cucumber      | `Name.feature` next to the module, steps in `Name.spec.ts`                                 | Business rules visible through use cases (transactions, wallet and authentication) |
 | E2E         | Maestro       | `e2e/`                                                                                     | Flows on a device or emulator (local only)                                        |
 
 Mocks replace ports, stores and native modules, never the module under test.
+
+### Coverage
+
+Measured with `yarn test --coverage` on 2026-12-18, over `src/`. The numbers come from Jest only, so the Cucumber scenarios are not counted.
+
+| Metric     | Covered / Total | Percent |
+| ---------- | --------------- | ------- |
+| Statements | 1057 / 1076     | 98.23%  |
+| Branches   | 443 / 476       | 93.06%  |
+| Functions  | 355 / 361       | 98.33%  |
+| Lines      | 1020 / 1038     | 98.26%  |
+
+The project sets no numeric minimum. The report is written to `coverage/`, which is not tracked by git.
 
 ## CI
 
@@ -262,4 +275,4 @@ Dependabot keeps the pinned action SHAs up to date. E2E tests do not run in CI.
 - **Random mock outcomes**: about 40% of the transfers fail on purpose, so the error paths can be tested without a backend.
 - **Native contacts**: contact reading requires the native modules. The iOS app needs the contacts usage description in `Info.plist`, which is already configured.
 - **E2E**: the Maestro flows run locally only and need a seeded contact.
-- **BDD coverage**: only one `.feature` file exists. Most behavior is covered by unit and integration tests.
+- **BDD coverage**: six `.feature` files cover the business rules of transactions, wallet and authentication. Contacts has none, because its use cases only delegate to a port. Most behavior is still covered by unit and integration tests.
