@@ -67,3 +67,15 @@ Then('the recipient is rejected because the name is required', () => {
 Then('the recipient is rejected because the account is required', () => {
   assertRecipientFields({ accountOrPhone: 'REQUIRED' });
 });
+
+Then('the recipient is rejected because the name is too short', () => {
+  assertRecipientFields({ name: 'TOO_SHORT' });
+});
+
+Then('the recipient is rejected because the account is invalid', () => {
+  assertRecipientFields({ accountOrPhone: 'INVALID' });
+});
+
+Then('the recipient is accepted', () => {
+  assert.equal(recipientResult?.isOk(), true);
+});
