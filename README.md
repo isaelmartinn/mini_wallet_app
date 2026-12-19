@@ -77,6 +77,14 @@ The Maestro flows live in `e2e/`:
 - `send-money-success.yaml`
 - `send-money-with-contacts.yaml`
 - `session-persists.yaml`
+- `transfer-above-balance.yaml`
+- `transfer-above-transfer-limit.yaml`
+- `transfer-result-insufficient-funds.yaml`
+- `transfer-result-network-error.yaml`
+- `transfer-result-timeout.yaml`
+- `transfer-result-unknown-error.yaml`
+
+The `transfer-result-*` flows force each transaction outcome with the debug picker. The `subflows/` folder holds the shared login steps and the manual transfer up to the confirmation.
 
 To run them:
 
@@ -96,7 +104,7 @@ Only these users can log in. Use the email or the phone number:
 | User             | Email                | Phone              | Balance        |
 | ---------------- | -------------------- | ------------------ | -------------- |
 | **Juan Pérez**   | `juan@example.com`   | `+52 55 1234 5678` | **$5,835.01**  |
-| **María García** | `maria@example.com`  | `+52 55 8765 4321` | **$12,500.00** |
+| **María García** | `maria@example.com`  | `+52 55 8765 4321` | **$20,000.00** |
 | **Carlos López** | `carlos@example.com` | `+52 55 5555 5555` | **$7,500.50**  |
 
 Any other email or phone is rejected with "Credenciales inválidas". Balances are stored in cents and converted to pesos for the UI.
@@ -120,7 +128,7 @@ Any other email or phone is rejected with "Credenciales inválidas". Balances ar
 
 The flow goes Amount, then Recipient, then Summary, then Result:
 
-- **Amount**: the amount is validated while the user types. An amount above the available balance shows "Saldo insuficiente" inline and disables "Continuar". Non-positive amounts are rejected.
+- **Amount**: the amount is validated while the user types. An amount above the available balance shows "Saldo insuficiente" inline and disables "Continuar". Non-positive amounts are rejected. Each transfer is capped at $12,000.00, and larger amounts show a limit message.
 - **Recipient**: the user picks a contact from the device or types the name and the phone number manually. Names need at least 3 characters and phone numbers 10 digits.
 - **Summary** and **Result**: show the outcome of the transaction. Failures show a message and offer a retry.
 - **Timeout**: after 60 seconds of inactivity the flow goes to the timeout screen.
