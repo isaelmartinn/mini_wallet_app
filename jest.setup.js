@@ -11,3 +11,10 @@ jest.mock('react-native-reanimated', () =>
 jest.mock('react-native-keyboard-controller', () =>
   require('react-native-keyboard-controller/jest'),
 );
+
+jest.mock(
+  './src/contexts/contacts/infrastructure/native/NativeContacts/NativeContacts',
+  () =>
+    require('./src/core/testing/mockContactsModule/mockContactsModule')
+      .contactsSpecMock,
+);

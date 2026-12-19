@@ -9,7 +9,7 @@ import com.facebook.react.modules.core.PermissionAwareActivity
 import com.facebook.react.modules.core.PermissionListener
 
 class ContactsModule(reactContext: ReactApplicationContext) :
-    ReactContextBaseJavaModule(reactContext), PermissionListener {
+    NativeContactsSpec(reactContext), PermissionListener {
 
     companion object {
         private const val PERMISSION_REQUEST_CODE = 1001
@@ -19,10 +19,7 @@ class ContactsModule(reactContext: ReactApplicationContext) :
 
     private var permissionPromise: Promise? = null
 
-    override fun getName(): String = "ContactsModule"
-
-    @ReactMethod
-    fun requestPermission(promise: Promise) {
+    override fun requestPermission(promise: Promise) {
         val activity = reactApplicationContext.currentActivity
 
         if (activity == null) {
@@ -55,8 +52,7 @@ class ContactsModule(reactContext: ReactApplicationContext) :
         }
     }
 
-    @ReactMethod
-    fun getContacts(promise: Promise) {
+    override fun getContacts(promise: Promise) {
         val activity = reactApplicationContext.currentActivity
 
         if (activity == null) {
@@ -81,9 +77,7 @@ class ContactsModule(reactContext: ReactApplicationContext) :
     }
 
     private fun fetchContacts(): WritableArray {
-        val contactsList = Arguments.createArray()
         val contentResolver = reactApplicationContext.contentResolver
-        val contactsMap = mutableMapOf<String, WritableMap>()
 
         val projection = arrayOf(
             ContactsContract.CommonDataKinds.Phone.CONTACT_ID,
@@ -99,28 +93,24 @@ class ContactsModule(reactContext: ReactApplicationContext) :
             ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " ASC"
         )
 
-        cursor?.use {
-            val idIndex = it.getColumnIndex(ContactsContract.CommonDataKinds.Phone.CONTACT_ID)
-            val nameIndex = it.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
-            val numberIndex = it.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
+        val contacts = cursor?.use { phones ->
+            val idIndex = phones.getColumnIndex(ContactsContract.CommonDataKinds.Phone.CONTACT_ID)
+            val nameIndex = phones.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
+            val numberIndex = phones.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
 
-            while (it.moveToNext() && contactsMap.size < 100) {
-                val contactId = it.getString(idIndex)
-                val name = it.getString(nameIndex) ?: "Unknown"
-                val phoneNumber = it.getString(numberIndex) ?: ""
+            ContactsMapper.toContacts(generateSequence {
+                if (phones.moveToNext()) PhoneRow(phones.getString(idIndex), phones.getString(nameIndex), phones.getString(numberIndex)) else null
+            })
+        }.orEmpty()
 
-                if (phoneNumber.isNotEmpty() && !contactsMap.containsKey(contactId)) {
-                    val contact = Arguments.createMap().apply {
-                        putString("id", contactId)
-                        putString("name", name)
-                        putString("phoneNumber", phoneNumber.replace(Regex("[^0-9+]"), ""))
-                    }
-                    contactsMap[contactId] = contact
-                }
-            }
+        val contactsList = Arguments.createArray()
+        contacts.forEach { contact ->
+            contactsList.pushMap(Arguments.createMap().apply {
+                putString("id", contact.id)
+                putString("name", contact.name)
+                putString("phoneNumber", contact.phoneNumber)
+            })
         }
-
-        contactsMap.values.forEach { contactsList.pushMap(it) }
         return contactsList
     }
 

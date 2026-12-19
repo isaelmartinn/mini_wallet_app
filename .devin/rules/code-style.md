@@ -5,10 +5,6 @@ trigger: always_on
 
 # Code Style
 
-## Language
-- All code, comments, identifiers, file names, folder names and technical docs are in English.
-- UI strings shown to the user may be in Spanish.
-
 ## TypeScript
 - Do not use `any`. Use specific types, interfaces or `unknown` when the type is truly unknown.
 - Type props, state and function return values explicitly.

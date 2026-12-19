@@ -1,6 +1,6 @@
 # Agent Instructions
 
-Mini Wallet App is a React Native 0.76 app written in TypeScript. It is migrating to hexagonal architecture with DDD.
+Mini Wallet App is a React Native 0.89 app written in TypeScript. It is migrating to hexagonal architecture with DDD.
 
 ## Source of truth
 
@@ -13,6 +13,24 @@ Mini Wallet App is a React Native 0.76 app written in TypeScript. It is migratin
 - `.specs/` contains task specs to implement, not reference documentation. Implement a spec with the `implement-spec` skill.
 - Do not use a spec as a source for API or architecture. The code and `docs/adr/` are the references.
 - When a spec is completed, update its `Status:` line.
+
+## Skills
+
+Skills live in `.devin/skills/`. Invoke the matching skill before doing the work. Skills with a `references/` folder read only the reference for the module type or layer they touch.
+
+- `tdd`: any change in behavior. Write the failing test first, then the smallest change that passes it.
+- `domain-model`: value objects, entities, domain errors and domain services.
+- `use-case`: use cases and their ports.
+- `infrastructure-adapter`: adapters that implement the ports.
+- `presentation-state`: Zustand stores and hooks.
+- `screen-component`: components and screens.
+- `di-wiring`: providers and new bounded contexts.
+- `bdd-feature`: Gherkin scenarios and step definitions for business rules.
+- `add-dependency`: add a package. Asks the user before installing.
+- `docs-sync`: update `README.md`, `DECISIONS.md`, `AI_USAGE.md` and `AGENTS.md` after a change.
+- `create-spec` and `implement-spec`: write a spec in `.specs/` and implement an approved one.
+- `branch`, `commit` and `pr`: Git workflow.
+- `verify`: checks and code review before saying the work is done.
 
 ## Commands
 

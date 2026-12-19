@@ -5,7 +5,7 @@
 #import <React/RCTRootView.h>
 
 #define TIMEOUT_SECONDS 600
-#define TEXT_TO_LOOK_FOR @"Welcome to React"
+#define TEXT_TO_LOOK_FOR @"Bienvenido"
 
 @interface MiniWalletAppTests : XCTestCase
 
@@ -26,9 +26,18 @@
   return NO;
 }
 
-- (void)testRendersWelcomeScreen
+- (UIView *)rootViewOfConnectedScene
 {
-  UIViewController *vc = [[[RCTSharedApplication() delegate] window] rootViewController];
+  for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
+    if ([scene isKindOfClass:[UIWindowScene class]]) {
+      return ((UIWindowScene *)scene).windows.firstObject.rootViewController.view;
+    }
+  }
+  return nil;
+}
+
+- (void)testRendersLoginScreen
+{
   NSDate *date = [NSDate dateWithTimeIntervalSinceNow:TIMEOUT_SECONDS];
   BOOL foundElement = NO;
 
@@ -46,13 +55,14 @@
     [[NSRunLoop mainRunLoop] runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.1]];
     [[NSRunLoop mainRunLoop] runMode:NSRunLoopCommonModes beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.1]];
 
-    foundElement = [self findSubviewInView:vc.view
-                                  matching:^BOOL(UIView *view) {
-                                    if ([view.accessibilityLabel isEqualToString:TEXT_TO_LOOK_FOR]) {
-                                      return YES;
-                                    }
-                                    return NO;
-                                  }];
+    UIView *rootView = [self rootViewOfConnectedScene];
+    foundElement = rootView && [self findSubviewInView:rootView
+                                              matching:^BOOL(UIView *view) {
+                                                if ([view.accessibilityLabel isEqualToString:TEXT_TO_LOOK_FOR]) {
+                                                  return YES;
+                                                }
+                                                return NO;
+                                              }];
   }
 
 #ifdef DEBUG
