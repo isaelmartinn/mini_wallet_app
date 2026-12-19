@@ -14,9 +14,25 @@ appId: ${APP_ID}
 - runFlow: subflows/login.yaml
 - tapOn:
     id: 'send-money-button'
-- tapOn:
+- extendedWaitUntil:
+    visible:
+      id: 'amount-input'
+    timeout: 10000
+- waitForAnimationToEnd
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: 'amount-input'
+        text: '20'
+    commands:
+      - tapOn:
+          id: 'amount-input'
+      - eraseText: 10
+      - inputText: '20'
+- assertVisible:
     id: 'amount-input'
-- inputText: '20'
+    text: '20'
 - tapOn: '¿Cuánto quieres enviar?'
 - tapOn:
     id: 'amount-continue'
