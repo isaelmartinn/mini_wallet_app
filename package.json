@@ -81,6 +81,19 @@
     "tsx": "4.23.15",
     "typescript": "5.9.3"
   },
+  "codegenConfig": {
+    "name": "MiniWalletAppSpecs",
+    "type": "modules",
+    "jsSrcsDir": "src/contexts/contacts/infrastructure/native",
+    "android": {
+      "javaPackageName": "com.miniwalletapp.contacts"
+    },
+    "ios": {
+      "modulesProvider": {
+        "ContactsModule": "ContactsModule"
+      }
+    }
+  },
   "engines": {
     "node": ">=24.22.1"
   },

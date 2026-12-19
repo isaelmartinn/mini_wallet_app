@@ -1,16 +1,11 @@
 import React from 'react';
-import { NativeModules } from 'react-native';
 import { render, fireEvent } from '@testing-library/react-native';
 import { ContactPicker } from './ContactPicker';
-
-type NativeModulesRecord = Record<string, unknown>;
-
-interface ContactsModuleMock {
-  requestPermission: jest.Mock;
-  getContacts: jest.Mock;
-}
-
-const nativeModules = NativeModules as NativeModulesRecord;
+import {
+  mockContactsModule,
+  unmockContactsModule,
+  type ContactsModuleMock,
+} from '@core/testing/mockContactsModule/mockContactsModule';
 
 describe('ContactPicker integration (real DI, repository and use cases)', () => {
   let contactsModule: ContactsModuleMock;
@@ -28,15 +23,11 @@ describe('ContactPicker integration (real DI, repository and use cases)', () => 
 
   beforeEach(() => {
     jest.clearAllMocks();
-    contactsModule = {
-      requestPermission: jest.fn(),
-      getContacts: jest.fn(),
-    };
-    nativeModules.ContactsModule = contactsModule;
+    contactsModule = mockContactsModule();
   });
 
   afterEach(() => {
-    delete nativeModules.ContactsModule;
+    unmockContactsModule();
     jest.restoreAllMocks();
   });
 
@@ -82,7 +73,7 @@ describe('ContactPicker integration (real DI, repository and use cases)', () => 
   });
 
   it('renders nothing and does not crash when the native module is missing', () => {
-    delete nativeModules.ContactsModule;
+    unmockContactsModule();
 
     expect(renderPicker().toJSON()).toBeNull();
   });

@@ -1,17 +1,10 @@
-import { NativeModules } from 'react-native';
 import { NativeContactsRepository } from './NativeContactsRepository';
 import { ContactsReadError } from '@contexts/contacts/domain/errors/ContactsReadError/ContactsReadError';
 import { ContactsUnavailableError } from '@contexts/contacts/domain/errors/ContactsUnavailableError/ContactsUnavailableError';
-
-jest.mock('react-native', () => ({
-  NativeModules: {
-    ContactsModule: null,
-  },
-}));
-
-const setContactsModule = (contactsModule: unknown): void => {
-  (NativeModules as Record<string, unknown>).ContactsModule = contactsModule;
-};
+import {
+  mockContactsModule,
+  unmockContactsModule,
+} from '@core/testing/mockContactsModule/mockContactsModule';
 
 describe('NativeContactsRepository', () => {
   let repository: NativeContactsRepository;
@@ -21,21 +14,25 @@ describe('NativeContactsRepository', () => {
     jest.clearAllMocks();
   });
 
+  afterEach(() => {
+    unmockContactsModule();
+  });
+
   describe('isAvailable', () => {
     it('should return false when ContactsModule is not available', () => {
-      setContactsModule(null);
+      unmockContactsModule();
       expect(repository.isAvailable()).toBe(false);
     });
 
     it('should return true when ContactsModule is available', () => {
-      setContactsModule({ requestPermission: jest.fn() });
+      mockContactsModule();
       expect(repository.isAvailable()).toBe(true);
     });
   });
 
   describe('requestPermission', () => {
     it('should return ContactsUnavailableError when module is not available', async () => {
-      setContactsModule(null);
+      unmockContactsModule();
       const result = await repository.requestPermission();
 
       expect(result.isFail()).toBe(true);
@@ -43,9 +40,10 @@ describe('NativeContactsRepository', () => {
     });
 
     it('should return permission status when module is available', async () => {
-      const mockPermissionStatus = { granted: true, canAskAgain: false };
-      setContactsModule({
-        requestPermission: jest.fn().mockResolvedValue(mockPermissionStatus),
+      const contactsModule = mockContactsModule();
+      contactsModule.requestPermission.mockResolvedValue({
+        granted: true,
+        canAskAgain: false,
       });
 
       const result = await repository.requestPermission();
@@ -57,11 +55,10 @@ describe('NativeContactsRepository', () => {
 
     it('should return denied status gracefully on error and log it', async () => {
       const warnSpy = jest.spyOn(console, 'warn').mockImplementation();
-      setContactsModule({
-        requestPermission: jest
-          .fn()
-          .mockRejectedValue(new Error('Native error')),
-      });
+      const contactsModule = mockContactsModule();
+      contactsModule.requestPermission.mockRejectedValue(
+        new Error('Native error'),
+      );
 
       const result = await repository.requestPermission();
 
@@ -78,7 +75,7 @@ describe('NativeContactsRepository', () => {
 
   describe('getContacts', () => {
     it('should return ContactsUnavailableError when module is not available', async () => {
-      setContactsModule(null);
+      unmockContactsModule();
       const result = await repository.getContacts();
 
       expect(result.isFail()).toBe(true);
@@ -90,9 +87,8 @@ describe('NativeContactsRepository', () => {
         { id: '1', name: 'John Doe', phoneNumber: '+1234567890' },
         { id: '2', name: 'Jane Doe', phoneNumber: '+0987654321' },
       ];
-      setContactsModule({
-        getContacts: jest.fn().mockResolvedValue(mockContacts),
-      });
+      const contactsModule = mockContactsModule();
+      contactsModule.getContacts.mockResolvedValue(mockContacts);
 
       const result = await repository.getContacts();
 
@@ -104,10 +100,10 @@ describe('NativeContactsRepository', () => {
 
     it('should return ContactsReadError and log the original error when getContacts fails', async () => {
       const warnSpy = jest.spyOn(console, 'warn').mockImplementation();
-      const nativeError = new Error('Permission denied');
-      setContactsModule({
-        getContacts: jest.fn().mockRejectedValue(nativeError),
-      });
+      const contactsModule = mockContactsModule();
+      contactsModule.getContacts.mockRejectedValue(
+        new Error('Permission denied'),
+      );
 
       const result = await repository.getContacts();
 

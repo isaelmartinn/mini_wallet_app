@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { NativeModules } from 'react-native';
 import { useAuthStore } from '@core/di/providers/AuthProvider/AuthProvider';
 import { useWalletStore } from '@core/di/providers/WalletProvider/WalletProvider';
 import { useTransactionFlowStore } from '@core/di/providers/TransactionsProvider/TransactionsProvider';
+import { unmockContactsModule } from '@core/testing/mockContactsModule/mockContactsModule';
 
 export const resetAppState = async (): Promise<void> => {
   await AsyncStorage.clear();
@@ -14,5 +14,5 @@ export const resetAppState = async (): Promise<void> => {
   });
   useWalletStore.getState().reset();
   useTransactionFlowStore.getState().reset();
-  delete (NativeModules as Record<string, unknown>).ContactsModule;
+  unmockContactsModule();
 };
