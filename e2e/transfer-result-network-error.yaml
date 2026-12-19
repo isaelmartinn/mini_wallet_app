@@ -1,0 +1,32 @@
+appId: ${APP_ID}
+---
+- clearState
+- launchApp
+- extendedWaitUntil:
+    visible: 'Bienvenido'
+    timeout: 60000
+- longPressOn:
+    id: 'login-title'
+- tapOn:
+    id: 'debug-outcome-NETWORK_ERROR'
+- runFlow: subflows/login.yaml
+- runFlow:
+    file: subflows/send-manual-transfer.yaml
+    env:
+      AMOUNT: '20'
+- extendedWaitUntil:
+    visible: 'Transacción fallida'
+    timeout: 15000
+- assertVisible: 'Error de conexión. Por favor, intenta nuevamente'
+- tapOn: 'Reintentar'
+- extendedWaitUntil:
+    visible: 'Cargando\.\.\.'
+    timeout: 3000
+    optional: true
+- extendedWaitUntil:
+    visible: 'Transacción fallida'
+    timeout: 15000
+- assertVisible: 'Error de conexión. Por favor, intenta nuevamente'
+- assertVisible: 'Reintentar'
+- tapOn: 'Volver al inicio'
+- assertVisible: 'Hola, Juan Pérez'

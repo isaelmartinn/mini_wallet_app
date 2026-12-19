@@ -1,12 +1,10 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
-import { HomeScreen } from './HomeScreen';
+import { HomeScreen, type HomeNavigationProp } from './HomeScreen';
 import { useAuthSession } from '@contexts/authentication';
 import { useWallet } from '@contexts/wallet/presentation/hooks/useWallet/useWallet';
 import { useWalletBalance } from '@contexts/wallet/presentation/hooks/useWalletBalance/useWalletBalance';
 import { useWalletLoading } from '@contexts/wallet/presentation/hooks/useWalletLoading/useWalletLoading';
-import { DrawerNavigationProp } from '@react-navigation/drawer';
-import { AppStackParamList } from '@shared/presentation';
 
 jest.mock(
   '@contexts/authentication/presentation/hooks/useAuthSession/useAuthSession',
@@ -63,7 +61,7 @@ jest.mock('./components/TransactionList/TransactionList', () => {
   };
 });
 
-type MockNavigation = Partial<DrawerNavigationProp<AppStackParamList, 'Home'>>;
+type MockNavigation = Partial<HomeNavigationProp>;
 
 describe('HomeScreen', () => {
   const mockNavigate = jest.fn();
@@ -124,13 +122,7 @@ describe('HomeScreen', () => {
   };
 
   const renderScreen = () =>
-    render(
-      <HomeScreen
-        navigation={
-          mockNavigation as DrawerNavigationProp<AppStackParamList, 'Home'>
-        }
-      />,
-    );
+    render(<HomeScreen navigation={mockNavigation as HomeNavigationProp} />);
 
   beforeEach(() => {
     jest.clearAllMocks();

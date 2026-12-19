@@ -35,7 +35,7 @@ Mini Wallet App is a React Native 0.76 app written in TypeScript. It is migratin
 
 ## Before finishing
 
-When source or rules change, invoke the `verify` skill. Changes that only touch `.specs/` or `docs/` do not require `verify`. Report every check result. Do not say the task is done if a check fails.
+When source or rules change, invoke the `verify` skill. `verify` always runs the `code-reviewer` subagent automatically, and fixes its SUGGESTION items without asking. Changes that only touch `.specs/` or `docs/` do not require `verify`. Report every check result. Do not say the task is done if a check fails.
 
 ## Conventions
 

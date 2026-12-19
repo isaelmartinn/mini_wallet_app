@@ -1,0 +1,15 @@
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      id: 'login-identifier'
+    timeout: 60000
+- tapOn:
+    id: 'login-identifier'
+- inputText: 'maria@example.com'
+- tapOn:
+    id: 'login-button'
+- extendedWaitUntil:
+    visible:
+      id: 'send-money-button'
+    timeout: 30000

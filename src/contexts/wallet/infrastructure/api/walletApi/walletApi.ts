@@ -2,7 +2,7 @@ import { MOCK_USERS } from '@shared/infrastructure';
 
 export interface WalletTransactionDto {
   id: string;
-  amount: number;
+  amountInCents: number;
   date: string;
   description: string;
   type: 'in' | 'out';
@@ -28,7 +28,7 @@ const LOAD_ERROR_MESSAGE =
 const MOCK_TRANSACTIONS: WalletTransactionDto[] = [
   {
     id: '1',
-    amount: 1250.5,
+    amountInCents: 125050,
     date: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
     description: 'Pago recibido de Juan Pérez',
     type: 'in',
@@ -37,7 +37,7 @@ const MOCK_TRANSACTIONS: WalletTransactionDto[] = [
   },
   {
     id: '2',
-    amount: 350.0,
+    amountInCents: 35000,
     date: new Date(Date.now() - 1000 * 60 * 60 * 5).toISOString(),
     description: 'Transferencia a María González',
     type: 'out',
@@ -46,7 +46,7 @@ const MOCK_TRANSACTIONS: WalletTransactionDto[] = [
   },
   {
     id: '3',
-    amount: 2500.0,
+    amountInCents: 250000,
     date: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
     description: 'Depósito mensual',
     type: 'in',
@@ -54,7 +54,7 @@ const MOCK_TRANSACTIONS: WalletTransactionDto[] = [
   },
   {
     id: '4',
-    amount: 89.99,
+    amountInCents: 8999,
     date: new Date(Date.now() - 1000 * 60 * 60 * 24 * 2).toISOString(),
     description: 'Compra en tienda online',
     type: 'out',
@@ -63,7 +63,7 @@ const MOCK_TRANSACTIONS: WalletTransactionDto[] = [
   },
   {
     id: '5',
-    amount: 150.0,
+    amountInCents: 15000,
     date: new Date(Date.now() - 1000 * 60 * 60 * 24 * 3).toISOString(),
     description: 'Pago de servicios',
     type: 'out',
@@ -72,7 +72,7 @@ const MOCK_TRANSACTIONS: WalletTransactionDto[] = [
   },
   {
     id: '6',
-    amount: 500.0,
+    amountInCents: 50000,
     date: new Date(Date.now() - 1000 * 60 * 60 * 24 * 4).toISOString(),
     description: 'Transferencia recibida',
     type: 'in',
@@ -81,7 +81,7 @@ const MOCK_TRANSACTIONS: WalletTransactionDto[] = [
   },
   {
     id: '7',
-    amount: 75.5,
+    amountInCents: 7550,
     date: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString(),
     description: 'Pago en restaurante',
     type: 'out',
@@ -90,7 +90,7 @@ const MOCK_TRANSACTIONS: WalletTransactionDto[] = [
   },
   {
     id: '8',
-    amount: 1000.0,
+    amountInCents: 100000,
     date: new Date(Date.now() - 1000 * 60 * 60 * 24 * 6).toISOString(),
     description: 'Reembolso',
     type: 'in',
@@ -98,7 +98,7 @@ const MOCK_TRANSACTIONS: WalletTransactionDto[] = [
   },
   {
     id: '9',
-    amount: 200.0,
+    amountInCents: 20000,
     date: new Date(Date.now() - 1000 * 60 * 60 * 24 * 7).toISOString(),
     description: 'Transferencia a Ana López',
     type: 'out',
@@ -107,7 +107,7 @@ const MOCK_TRANSACTIONS: WalletTransactionDto[] = [
   },
   {
     id: '10',
-    amount: 450.0,
+    amountInCents: 45000,
     date: new Date(Date.now() - 1000 * 60 * 60 * 24 * 8).toISOString(),
     description: 'Pago recibido',
     type: 'in',

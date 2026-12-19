@@ -6,6 +6,7 @@ allowed-tools:
   - grep
   - glob
   - exec
+  - edit
 permissions:
   allow:
     - Exec(yarn lint)
@@ -28,7 +29,7 @@ triggers:
   - model
 ---
 
-Verify the current state of the project and report the results. Do not fix code in this skill unless the user asks; report what is failing and where.
+Verify the current state of the project and report the results. Fix every SUGGESTION from the code review automatically, without asking the user. Do not fix BLOCKER or WARNING items unless the user asks; report them with their file and line.
 
 1. Find the changes:
    - Run `git status --short` and `git diff --stat`.
@@ -42,11 +43,11 @@ Verify the current state of the project and report the results. Do not fix code 
 
    Do not stop at the first failure; run every check and report all of them.
 
-3. Review the changes with the `code-reviewer` subagent. Give it the list of changed files and ask it for its verdict and findings. Do not review the code yourself in addition to the subagent.
+3. Review the changes with the `code-reviewer` subagent. Run it automatically on every verify run, without asking the user first. Give it the list of changed files and ask it for its verdict and findings. Do not review the code yourself in addition to the subagent. Then fix each SUGGESTION automatically, and run the checks of step 2 again.
 
 4. Report a summary in this format:
    - **Checks:** one line per check with `PASS` or `FAIL`. For each failure, show the first relevant error lines.
-   - **Review:** the verdict from `code-reviewer` (`APPROVE`, `APPROVE WITH WARNINGS` or `CHANGES REQUESTED`) and each BLOCKER and WARNING with its file and line.
+   - **Review:** the verdict from `code-reviewer` (`APPROVE`, `APPROVE WITH WARNINGS` or `CHANGES REQUESTED`) and each BLOCKER and WARNING with its file and line, and the SUGGESTION items that were fixed.
    - **Overall:** `READY` only if every check passes and the review has no BLOCKER. Otherwise `NOT READY` with the list of what must be fixed.
 
 If a command is not available or cannot run, mark that check as `NOT RUN` and include the command the user should run.

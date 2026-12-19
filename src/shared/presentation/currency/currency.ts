@@ -1,6 +1,6 @@
 import type { Money } from '@shared/domain';
 
-export const formatCurrency = (pesos: number): string => {
+const formatCurrency = (pesos: number): string => {
   return new Intl.NumberFormat('es-MX', {
     style: 'currency',
     currency: 'MXN',

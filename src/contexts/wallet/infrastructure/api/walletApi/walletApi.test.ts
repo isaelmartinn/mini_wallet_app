@@ -4,7 +4,7 @@ const MAX_NETWORK_DELAY_MS = 1500;
 
 const debitTransaction = {
   id: 'TXN-1',
-  amount: 100,
+  amountInCents: 10000,
   date: '2026-01-01T00:00:00.000Z',
   description: 'Transferencia a Ana López',
   type: 'out' as const,
@@ -169,7 +169,7 @@ describe('walletApi', () => {
       const otherBalance = await getBalance(api, '2');
       const otherTransactions = await getTransactions(api, '2');
 
-      expect(otherBalance.balanceInCents).toBe(1250000);
+      expect(otherBalance.balanceInCents).toBe(2000000);
       expect(otherTransactions.transactions.map(t => t.id)).not.toContain(
         'TXN-1',
       );

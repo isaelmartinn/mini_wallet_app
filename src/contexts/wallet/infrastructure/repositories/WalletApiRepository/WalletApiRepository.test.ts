@@ -11,9 +11,12 @@ const getBalance = walletApi.getBalance as jest.Mock;
 const getTransactions = walletApi.getTransactions as jest.Mock;
 const recordDebit = walletApi.recordDebit as jest.Mock;
 
+const moneyInCents = (cents: number): Money =>
+  Money.fromCents(cents, MXN).getOrThrow();
+
 const apiTransaction = {
   id: '1',
-  amount: 1250.5,
+  amountInCents: 125050,
   date: '2026-01-01T00:00:00.000Z',
   description: 'Pago recibido de Juan Pérez',
   type: 'in' as const,
@@ -96,7 +99,7 @@ describe('WalletApiRepository', () => {
       expect(result.value).toEqual([
         new Transaction(
           '1',
-          1250.5,
+          moneyInCents(125050),
           apiTransaction.date,
           apiTransaction.description,
           'in',
@@ -104,6 +107,18 @@ describe('WalletApiRepository', () => {
           'Juan Pérez',
         ),
       ]);
+    });
+
+    it('maps a movement with a non-integer amount in cents to a ValidationError without throwing', async () => {
+      getTransactions.mockResolvedValue({
+        success: true,
+        transactions: [{ ...apiTransaction, amountInCents: 10.5 }],
+      });
+
+      const result = await repository.getTransactions('1');
+
+      expect(result.isFail()).toBe(true);
+      expect(result.error).toBeInstanceOf(ValidationError);
     });
 
     it('passes the user id to the api', async () => {
@@ -143,10 +158,10 @@ describe('WalletApiRepository', () => {
   describe('recordDebit', () => {
     const debit = {
       userId: '1',
-      amount: Money.fromPesos(100, MXN).getOrThrow(),
+      amount: moneyInCents(10000),
       transaction: new Transaction(
         'TXN-1',
-        100,
+        moneyInCents(10000),
         '2026-01-01T00:00:00.000Z',
         'Transferencia a Ana López',
         'out',
@@ -166,7 +181,7 @@ describe('WalletApiRepository', () => {
         amountInCents: 10000,
         transaction: {
           id: 'TXN-1',
-          amount: 100,
+          amountInCents: 10000,
           date: '2026-01-01T00:00:00.000Z',
           description: 'Transferencia a Ana López',
           type: 'out',

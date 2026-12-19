@@ -16,20 +16,23 @@ import {
 const errorName = (error: unknown): string =>
   error instanceof Error ? error.name : 'UnknownError';
 
-const toTransaction = (dto: WalletTransactionDto): Transaction =>
-  new Transaction(
-    dto.id,
-    dto.amount,
-    dto.date,
-    dto.description,
-    dto.type,
-    dto.status,
-    dto.recipient,
+const toTransaction = (dto: WalletTransactionDto): Result<Transaction> =>
+  Money.fromCents(dto.amountInCents, MXN).map(
+    amount =>
+      new Transaction(
+        dto.id,
+        amount,
+        dto.date,
+        dto.description,
+        dto.type,
+        dto.status,
+        dto.recipient,
+      ),
   );
 
 const toTransactionDto = (transaction: Transaction): WalletTransactionDto => ({
   id: transaction.id,
-  amount: transaction.amount,
+  amountInCents: transaction.amount.cents,
   date: transaction.date,
   description: transaction.description,
   type: transaction.type,
@@ -63,7 +66,13 @@ export class WalletApiRepository implements IWalletRepository {
         return Result.fail(new WalletDataUnavailableError(response.error));
       }
 
-      return Result.ok(response.transactions.map(toTransaction));
+      return response.transactions.reduce<Result<Transaction[]>>(
+        (collected, dto) =>
+          collected.flatMap(list =>
+            toTransaction(dto).map(transaction => [...list, transaction]),
+          ),
+        Result.ok<Transaction[]>([]),
+      );
     } catch (error) {
       console.warn('[wallet] movements load failed', errorName(error));
       return Result.fail(new WalletConnectionError());

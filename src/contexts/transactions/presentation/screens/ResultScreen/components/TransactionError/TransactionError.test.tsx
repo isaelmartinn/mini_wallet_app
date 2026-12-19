@@ -1,4 +1,5 @@
 import React from 'react';
+import { ActivityIndicator } from 'react-native';
 import { render, fireEvent } from '@testing-library/react-native';
 import { AlertCircle, Clock, WifiOff, XCircle } from 'lucide-react-native';
 import { TransactionError } from './TransactionError';
@@ -51,15 +52,18 @@ describe('TransactionError', () => {
     expect(mockProps.onGoHome).toHaveBeenCalledTimes(1);
   });
 
-  it('disables retry button when processing', () => {
-    const { getByText } = render(
+  it('shows a loading retry button and blocks the other actions when processing', () => {
+    const { getByTestId, queryByText, UNSAFE_getByType } = render(
       <TransactionError {...mockProps} isProcessing={true} />,
     );
 
-    expect(getByText('Reintentando...')).toBeTruthy();
+    expect(queryByText('Reintentar')).toBeNull();
+    expect(UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
 
-    fireEvent.press(getByText('Reintentando...'));
+    fireEvent.press(getByTestId('transaction-retry'));
+    fireEvent.press(getByTestId('transaction-go-home'));
     expect(mockProps.onRetry).not.toHaveBeenCalled();
+    expect(mockProps.onGoHome).not.toHaveBeenCalled();
   });
 
   it('renders correct icon for INSUFFICIENT_FUNDS error', () => {

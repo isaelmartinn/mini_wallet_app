@@ -1,7 +1,5 @@
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { type DrawerNavigationProp } from '@react-navigation/drawer';
-import { type AppStackParamList } from '@shared/presentation';
 import { resetAppState } from '@core/testing/resetAppState/resetAppState';
 import { seedAuthSession } from '@core/testing/seedAuthSession/seedAuthSession';
 import { advanceTimers } from '@core/testing/advanceTimers/advanceTimers';
@@ -12,14 +10,17 @@ import {
   walletUseCases,
 } from '@core/di/providers/WalletProvider/WalletProvider';
 import { useLoadWalletData } from '@contexts/wallet/presentation/hooks/useLoadWalletData/useLoadWalletData';
-import { HomeScreen } from '@contexts/wallet/presentation/screens/HomeScreen/HomeScreen';
+import {
+  HomeScreen,
+  type HomeNavigationProp,
+} from '@contexts/wallet/presentation/screens/HomeScreen/HomeScreen';
 
 const WALLET_DELAY_MS = 1500;
 
 const navigation = {
   navigate: jest.fn(),
   openDrawer: jest.fn(),
-} as unknown as DrawerNavigationProp<AppStackParamList, 'Home'>;
+} as unknown as HomeNavigationProp;
 
 const HomeWithWalletLoad: React.FC = () => {
   useLoadWalletData();
@@ -146,7 +147,7 @@ describe('Home screen', () => {
       await walletUseCases.recordDebitUseCase.execute({
         userId: '1',
         id: 'TXN-ANA',
-        amount: 100,
+        amountInCents: 10000,
         date: '2026-01-01T00:00:00.000Z',
         description: 'Transferencia a Lucía Ruiz',
         recipient: 'Lucía Ruiz',

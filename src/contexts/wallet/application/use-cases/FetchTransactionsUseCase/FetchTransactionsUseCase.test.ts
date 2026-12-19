@@ -1,5 +1,5 @@
 import { FetchTransactionsUseCase } from './FetchTransactionsUseCase';
-import { Result } from '@shared/domain';
+import { MXN, Money, Result } from '@shared/domain';
 import { Transaction } from '@contexts/wallet/domain/entities/Transaction/Transaction';
 import { WalletConnectionError } from '@contexts/wallet/domain/errors/WalletConnectionError/WalletConnectionError';
 import { type IWalletRepository } from '@contexts/wallet/domain/repositories/IWalletRepository/IWalletRepository';
@@ -21,7 +21,7 @@ describe('FetchTransactionsUseCase', () => {
     const transactions = [
       new Transaction(
         '1',
-        100,
+        Money.fromDecimalString('100', MXN).getOrThrow(),
         '2026-01-01T00:00:00.000Z',
         'Depósito mensual',
         'in',

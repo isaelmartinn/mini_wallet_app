@@ -16,7 +16,7 @@ import { Result } from '@shared/domain';
 import { MXN, Money } from '@shared/domain';
 
 const pesos = (value: number): Money =>
-  Money.fromPesos(value, MXN).getOrThrow();
+  Money.fromDecimalString(String(value), MXN).getOrThrow();
 
 const recipient = new Recipient(
   RecipientName.create('Juan Pérez').getOrThrow(),

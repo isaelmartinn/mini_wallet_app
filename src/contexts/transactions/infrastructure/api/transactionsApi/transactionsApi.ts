@@ -20,7 +20,7 @@ export interface TransactionApiResponse {
 
 export interface TransactionsApi {
   sendMoney: (
-    amount: number,
+    amountInCents: number,
     recipientName: string,
   ) => Promise<TransactionApiResponse>;
 }
@@ -109,7 +109,7 @@ export const createTransactionsApi = ({
   getForcedOutcome,
 }: TransactionsApiOptions): TransactionsApi => ({
   sendMoney: async (
-    _amount: number,
+    _amountInCents: number,
     _recipientName: string,
   ): Promise<TransactionApiResponse> => {
     await delay(2000);

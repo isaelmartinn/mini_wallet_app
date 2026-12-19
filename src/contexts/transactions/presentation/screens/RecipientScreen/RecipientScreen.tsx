@@ -1,16 +1,14 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, Platform } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  KeyboardAvoidingView,
-  KeyboardStickyView,
-} from 'react-native-keyboard-controller';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { Contact } from 'lucide-react-native';
 import { Button, Input, Theme } from '@shared/presentation';
 import { ContactPicker } from '@contexts/contacts';
 import { type ContactDto } from '@contexts/contacts';
 import { useTransactionFlowStore } from '@core/di/providers/TransactionsProvider/TransactionsProvider';
+import { FLOW_SAFE_AREA_EDGES } from '@contexts/transactions/presentation/constants';
 import { normalizePhoneNumber } from '@contexts/transactions/presentation/utils/phoneNormalization/phoneNormalization';
 import { toRecipientErrorMessages } from '@contexts/transactions/presentation/messages/transactionMessages/transactionMessages';
 import { di } from '@core/di/container';
@@ -20,10 +18,6 @@ import { styles } from './RecipientScreen.styles';
 type RecipientScreenProps = {
   navigation: StackNavigationProp<AppStackParamList, 'Recipient'>;
 };
-
-const KEYBOARD_BEHAVIOR =
-  Platform.OS === 'ios' ? 'padding' : 'translate-with-padding';
-const FooterContainer = Platform.OS === 'ios' ? View : KeyboardStickyView;
 
 export const RecipientScreen: React.FC<RecipientScreenProps> = ({
   navigation,
@@ -97,10 +91,10 @@ export const RecipientScreen: React.FC<RecipientScreenProps> = ({
   const isButtonDisabled = !name.trim() || !accountOrPhone.trim();
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={FLOW_SAFE_AREA_EDGES}>
       <KeyboardAvoidingView
-        behavior={KEYBOARD_BEHAVIOR}
-        automaticOffset={Platform.OS === 'ios'}
+        behavior="padding"
+        automaticOffset
         style={styles.keyboardView}>
         <ScrollView
           style={styles.scrollView}
@@ -159,16 +153,14 @@ export const RecipientScreen: React.FC<RecipientScreenProps> = ({
             </View>
           </View>
         </ScrollView>
-        <FooterContainer>
-          <View style={styles.footer}>
-            <Button
-              testID="recipient-continue"
-              title="Continuar"
-              onPress={handleContinue}
-              disabled={isButtonDisabled}
-            />
-          </View>
-        </FooterContainer>
+        <View style={styles.footer}>
+          <Button
+            testID="recipient-continue"
+            title="Continuar"
+            onPress={handleContinue}
+            disabled={isButtonDisabled}
+          />
+        </View>
       </KeyboardAvoidingView>
 
       <ContactPicker

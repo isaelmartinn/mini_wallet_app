@@ -58,6 +58,7 @@ const confirmSummary = async (outcome: TransactionOutcome): Promise<void> => {
   forceTransactionOutcome(outcome);
   const navigation = {
     navigate: jest.fn(),
+    addListener: jest.fn(() => jest.fn()),
   } as unknown as StackNavigationProp<AppStackParamList, 'Summary'>;
   const summary = render(<SummaryScreen navigation={navigation} />);
 
@@ -75,6 +76,7 @@ const confirmSummary = async (outcome: TransactionOutcome): Promise<void> => {
 const resultNavigation = {
   navigate: jest.fn(),
   reset: jest.fn(),
+  addListener: jest.fn(() => jest.fn()),
 } as unknown as StackNavigationProp<AppStackParamList, 'Result'>;
 
 describe('Result screen', () => {
@@ -84,7 +86,7 @@ describe('Result screen', () => {
     await seedAuthSession();
     forceTransactionOutcome('success');
     await loadWalletData();
-    useTransactionFlowStore.getState().setAmount(20);
+    useTransactionFlowStore.getState().setAmount('20');
     useTransactionFlowStore.getState().setRecipient('Ana López', '5512345678');
   });
 

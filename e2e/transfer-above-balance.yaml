@@ -1,0 +1,31 @@
+appId: ${APP_ID}
+---
+- clearState
+- launchApp
+- extendedWaitUntil:
+    visible: 'Bienvenido'
+    timeout: 60000
+- longPressOn:
+    id: 'login-title'
+- tapOn:
+    id: 'debug-outcome-SUCCESS'
+- runFlow: subflows/login.yaml
+- tapOn:
+    id: 'send-money-button'
+- extendedWaitUntil:
+    visible: '\$5,835\.01'
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: 'amount-input'
+    timeout: 15000
+- tapOn:
+    id: 'amount-input'
+- inputText: '6000'
+- tapOn: '¿Cuánto quieres enviar?'
+- assertVisible: 'Saldo insuficiente'
+- tapOn:
+    id: 'amount-continue'
+- assertVisible: 'Saldo insuficiente'
+- assertVisible: '¿Cuánto quieres enviar?'
+- assertNotVisible: '¿A quién le envías?'

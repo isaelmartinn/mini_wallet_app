@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import { StackNavigationProp } from '@react-navigation/stack';
+import { AppStackParamList } from '@shared/presentation';
 import { TimeoutScreen } from './TimeoutScreen';
 import { useTransactionFlowStore } from '@core/di/providers/TransactionsProvider/TransactionsProvider';
 
@@ -9,7 +10,7 @@ jest.mock('@core/di/providers/TransactionsProvider/TransactionsProvider');
 const mockNavigation = {
   replace: jest.fn(),
   reset: jest.fn(),
-} as unknown as StackNavigationProp<Record<string, object | undefined>>;
+} as unknown as StackNavigationProp<AppStackParamList, 'Timeout'>;
 
 describe('TimeoutScreen', () => {
   const mockReset = jest.fn();

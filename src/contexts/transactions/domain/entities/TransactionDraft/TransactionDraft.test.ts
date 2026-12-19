@@ -5,7 +5,7 @@ import { RecipientName } from '@contexts/transactions/domain/value-objects/Recip
 import { TransactionDraft } from './TransactionDraft';
 
 const pesos = (value: number): Money =>
-  Money.fromPesos(value, MXN).getOrThrow();
+  Money.fromDecimalString(String(value), MXN).getOrThrow();
 
 const recipient = new Recipient(
   RecipientName.create('Juan Pérez').getOrThrow(),

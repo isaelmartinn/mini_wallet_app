@@ -9,7 +9,7 @@ export const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: Theme.spacing.lg,
-    paddingTop: Theme.spacing.section,
+    paddingTop: Theme.spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',
   },

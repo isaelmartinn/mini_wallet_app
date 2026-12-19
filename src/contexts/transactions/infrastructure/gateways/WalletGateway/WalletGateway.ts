@@ -1,5 +1,5 @@
 import { Result } from '@shared/domain';
-import { MXN, Money } from '@shared/domain';
+import type { Money } from '@shared/domain';
 import {
   type IWalletGateway,
   type WalletDebit,
@@ -18,9 +18,7 @@ export class WalletGateway implements IWalletGateway {
   ) {}
 
   getBalance(): Result<Money> {
-    return this.getBalanceUseCase
-      .execute()
-      .flatMap(pesos => Money.fromPesos(pesos, MXN));
+    return this.getBalanceUseCase.execute();
   }
 
   async recordDebit({
@@ -41,7 +39,7 @@ export class WalletGateway implements IWalletGateway {
     return this.recordDebitUseCase.execute({
       userId,
       id,
-      amount: amount.toPesos(),
+      amountInCents: amount.cents,
       date,
       description,
       recipient: recipientName,

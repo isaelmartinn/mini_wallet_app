@@ -1,12 +1,16 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import { TransactionSuccess } from './TransactionSuccess';
+import { MXN, Money } from '@shared/domain';
+
+const pesos = (value: string): Money =>
+  Money.fromDecimalString(value, MXN).getOrThrow();
 
 describe('TransactionSuccess', () => {
   const mockProps = {
     transactionId: 'TXN123456',
     recipientName: 'Juan Pérez',
-    amount: 1500.5,
+    amount: pesos('1500.5'),
     onGoHome: jest.fn(),
     onNewTransaction: jest.fn(),
   };
@@ -41,7 +45,7 @@ describe('TransactionSuccess', () => {
 
   it('displays formatted amount correctly', () => {
     const { getByText } = render(
-      <TransactionSuccess {...mockProps} amount={999.99} />,
+      <TransactionSuccess {...mockProps} amount={pesos('999.99')} />,
     );
 
     expect(getByText('$999.99')).toBeTruthy();
