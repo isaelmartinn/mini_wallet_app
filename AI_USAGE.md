@@ -1,347 +1,112 @@
-# AI Usage Documentation - Mini Wallet App
+# AI Usage
 
-Este documento detalla el uso de herramientas de Inteligencia Artificial durante el desarrollo del proyecto Mini Wallet App, incluyendo las decisiones tomadas, el flujo de trabajo implementado y las correcciones aplicadas.
+This document answers the three questions of the challenge: which AI tools I used and where, what I accepted and what I corrected or rejected, and which decisions were mine. It also explains how the agent is configured (rules, skills and a personal preferences file), because that configuration is part of how the AI was used.
 
----
+## 1. Tools and where they were used
 
-## 📋 Resumen Ejecutivo
+| Tool | Used for | Where it shows in the project |
+| --- | --- | --- |
+| Claude, through Devin (terminal agent) | Writing code and tests, writing specs, running checks, code review | `src/`, `.specs/`, `.devin/`, unit, integration and BDD tests, and the docs |
+| Stitch | Visual design of the 12 wallet screens (light theme) | `src/shared/presentation/theme/Theme.ts`, the screen layouts and `.specs/stitch-redesign.md` |
 
-El desarrollo de este proyecto se realizó utilizando **AI-Driven Development (AIDD)**, una metodología que combina la capacidad de generación de código de la IA con el criterio de ingeniería humano para garantizar calidad, coherencia y cumplimiento de estándares técnicos.
+The agent is configured with three kinds of files in `.devin/`:
 
-**Herramientas utilizadas:**
-- Cascade AI (Claude)
-- GitHub Copilot
+- **Rules** (`.devin/rules/`): always-on constraints for code style, architecture, dependencies, error handling, security, testing, verification and language.
+- **Skills** (`.devin/skills/`): repeatable workflows. See section 6.
+- **Subagents** (`.devin/agents/`): `code-reviewer` checks changes against the architecture decision record, and `researcher` answers read-only questions about the codebase.
 
-**Enfoque:** Planificación arquitectónica supervisada + Implementación asistida con validación continua.
+`AGENTS.md` is the entry point for the agent. It lists the source of truth, the commands and the skills.
 
----
+## 2. Workflow
 
-## 🛠️ Herramientas Utilizadas y Áreas de Aplicación
+1. I describe the feature or the bug to the agent.
+2. The agent writes a spec in `.specs/` with the `create-spec` skill.
+3. I review the spec. I adjust it or reject it.
+4. The agent implements the approved spec with the `implement-spec` skill. For each behavior it writes the failing test first (`tdd` skill).
+5. The `verify` skill runs lint, tests, format, typecheck and a code review. The review can raise points that I check by hand.
+6. The agent writes the commits with the `commit` skill, following the commitlint rules in `commitlint.config.js`.
+7. I open the pull request with the `pr` skill. The Maestro E2E flows run locally on a simulator or an emulator, to confirm that nothing broke. E2E does not run in CI.
+8. I check that all tests pass and that CI is green, then I merge.
 
-### 1. Fase de Planificación y Arquitectura
+## 3. What I accepted directly
 
-**Herramienta:** Cascade AI con rol de **Sr. Arquitecto Frontend**
+- The folder structure of components and hooks, with one folder per module and a `.styles.ts` file next to each component.
+- Zustand stores per domain, with `persist` only for the session.
+- Typed navigation with React Navigation.
+- Unit test structure with `describe` and `it`, and mocks of services and stores.
+- A mock API with simulated delays and typed responses.
 
-**Aplicación:**
-- Análisis detallado de requerimientos del proyecto
-- Diseño de arquitectura de la aplicación
-- Creación de 5 planes de implementación estructurados:
-  1. Setup y Arquitectura Base
-  2. Autenticación y Sesión
-  3. Wallet Core (Balance e Historial)
-  4. Flujo de Transacciones y Validaciones
-  5. Integración de Contactos Nativos
+## 4. What I corrected or rejected
 
-**Proceso:**
-- Cada plan fue revisado detalladamente antes de su ejecución
-- Se verificó que las soluciones propuestas concordaran con los requerimientos técnicos
-- Los planes fueron optimizados para ser ejecutables por IA de manera eficiente
-- Se establecieron criterios de aceptación claros para cada fase
+Each of these corrections is now a rule, so the agent follows it in every task:
 
-### 2. Fase de Implementación
+1. **`__tests__` folders.** The agent created them. I rejected them. Tests now sit next to the module they test (`testing.md`).
+2. **Inline styles.** I rejected them. Styles live in `StyleSheet.create()` in a `.styles.ts` file, and design values come from the theme (`code-style.md`).
+3. **The `any` type.** I rejected it. The code uses specific types, interfaces or `unknown` (`code-style.md`).
+4. **Deep relative imports** such as `../../components/Button`. I rejected them. The code uses the `@contexts/`, `@shared/` and `@core/` aliases (`code-style.md`).
+5. **Version ranges** (`^` or `~`) in `package.json`. I rejected them. Dependencies are pinned to exact versions (`dependencies.md`).
+6. **Adding a package without asking.** The Stitch redesign needed a way to load custom fonts. The agent proposed an asset-linker package. I did not allow it without approval, so the fonts are linked directly in the iOS and Android projects (`.specs/stitch-redesign.md`, deviations).
+7. **Stitch copy and layout.** Some screens kept the copy and the layout of the design, and a few deviations were kept on purpose: the amount screen uses the native cursor instead of a decorative bar, and the back button keeps the platform chevron (`.specs/stitch-redesign.md`, deviations).
 
-**Herramienta:** Cascade AI con rol de **Sr. Frontend Developer**
+## 5. Decisions I made, not the AI
 
-**Aplicación:**
-- Generación de código basado en los planes aprobados
-- Implementación de componentes, hooks y servicios
-- Creación de tests unitarios
-- Configuración de navegación y estado global
+These decisions are explained in `DECISIONS.md`. The main ones:
 
-**Razón del cambio de rol:**
-El cambio de "Arquitecto" a "Developer" permite que la IA se enfoque en la implementación práctica sin sobre-diseñar o cuestionar decisiones arquitectónicas ya tomadas.
+- **Stack.** React Native with TypeScript, Zustand instead of Redux or Context, React Navigation, Jest with React Native Testing Library, and Cucumber for business scenarios.
+- **Architecture.** Hexagonal architecture with DDD, split into four bounded contexts: `authentication`, `contacts`, `wallet` and `transactions`. Dependency injection is manual, with no DI library.
+- **Money.** Amounts are integer cents in a `Money` value object. There are no floats for money.
+- **Business rules.** A transfer is capped at $12,000 MXN. The check lives in the domain service, not in the UI. The inactivity timeout is 60 seconds.
+- **Login.** Only the three test users can log in. Balances and transactions are in memory.
+- **Mock outcomes.** Transfers succeed 60% of the time, and fail with insufficient funds (10%), network error (15%), timeout (10%) or unknown error (5%). A debug-only control forces any outcome, so each error path can be tested.
+- **Contacts.** A native module written in Objective-C and Kotlin. I chose TurboModules over the legacy bridge and Nitro Modules, because TurboModules are part of React Native and add no dependency. The spec `05_native_contacts_module.md` recommended TurboModules too, and it offered the legacy bridge only as a fallback.
+- **Stitch.** Stitch is the visual source of truth. The redesign changes only the visuals and the layout. Business rules, flows and validations stay the same. Copy and the timeout screen follow the design.
+- **Process.** Test-driven development for every behavior change. No new dependency without asking me. Spec-driven work, where I review every spec before implementation.
 
-### 3. Asistencia Continua
+## 6. Skills and their references
 
-**Herramienta:** GitHub Copilot
+The agent has these skills in `.devin/skills/`:
 
-**Aplicación:**
-- Autocompletado de código repetitivo
-- Sugerencias de implementación de funciones
-- Generación de tipos TypeScript
+| Skill | Purpose | References |
+| --- | --- | --- |
+| `tdd` | Failing test first, for any behavior change | none |
+| `domain-model` | Value objects, entities, domain errors and domain services | 4 files, one per module type |
+| `use-case` | Use cases and their ports | none |
+| `infrastructure-adapter` | Adapters that implement the ports | none |
+| `presentation-state` | Zustand stores and hooks | 2 files, one per module type |
+| `screen-component` | Components and screens | none |
+| `di-wiring` | Providers and new bounded contexts | 2 files, one per case |
+| `bdd-feature` | Gherkin scenarios and step definitions | 3 files, one per layer |
+| `add-dependency` | Add a package after asking me | none |
+| `docs-sync` | Update the docs after a change | none |
+| `create-spec`, `implement-spec` | Write a spec and implement an approved one | none |
+| `branch`, `commit`, `pr` | Git workflow | none |
+| `verify` | Checks and code review before saying the work is done | none |
 
----
+### Why some skills use a `references/` folder
 
-## ✅ Qué se Aceptó Directamente
+Only the skills that cover several cases with different rules have a `references/` folder:
 
-### Código Generado Aceptado
+- `domain-model`, `presentation-state` and `di-wiring` cover several module types with different rules. Each type has its own reference file.
+- `use-case`, `infrastructure-adapter` and `screen-component` cover one module type each. Their rules fit in their `SKILL.md`, so they have no references folder.
+- `bdd-feature` writes features in three layers. A domain entity feature calls the entity directly, a domain service feature calls the service, and a use case feature uses scripted fakes for the ports. The steps and the assertions differ, so each layer has its own reference.
 
-1. **Estructura de componentes y hooks**
-   - La organización en carpetas individuales con barrel exports
-   - Separación de lógica y presentación
-   - Implementación de custom hooks
+The reasons for this structure are:
 
-2. **Implementación de Zustand stores**
-   - Stores por dominio (auth, wallet, transactions)
-   - Uso de persist middleware
-   - Tipado estricto de estados y acciones
+1. **Context size.** The agent reads `SKILL.md` first, which holds the workflow and a table that says which reference to open. It then reads only the reference it needs. A single file with every rule would load every rule for every task.
+2. **Focus.** Each reference covers one module type or one layer, so the rules and examples are close to the code they describe.
+3. **Maintenance.** A rule changes in one file. A reviewer can see which rule applies to which module.
+4. **Review.** The structure makes the skill's logic visible: the entry point, the decision table and the rules per case.
 
-3. **Configuración de navegación**
-   - Stack navigators por feature
-   - Tipado de rutas y parámetros
-   - Protección de rutas autenticadas
+The table in `SKILL.md` is a convention, not a guarantee. The agent must follow it, and I review the result like any other change.
 
-4. **Tests unitarios**
-   - Estructura de tests con describe/it
-   - Mocks de servicios y stores
-   - Casos de prueba para validaciones críticas
+## 7. AGENTS.local.md
 
-5. **Servicios API mock**
-   - Simulación de delays realistas
-   - Manejo de errores consistente
-   - Estructura de respuestas tipadas
+`AGENTS.local.md` is my personal instruction file for the agent. It is listed in `.gitignore`, so it is not in the repository and it is not a project rule.
 
-### Sugerencias Arquitectónicas Aceptadas
+- **Content.** It asks for short answers: a few lines, a list only when it helps, and details only when I ask for them.
+- **Effect.** It changes how the agent writes its replies in the terminal. It does not change the code, the tests or the documentation rules. Those are shared by the team and stay in `AGENTS.md` and `.devin/rules/`.
+- **Why it is separate.** A personal preference should not change the standards of the repository, and the repository should not depend on one person's preferences.
 
-- Uso de React Navigation v6 con tipado fuerte
-- Implementación de Zustand sobre Redux para simplicidad
-- Estructura de features por dominio
-- Separación de estilos en archivos `.styles.ts`
+## 8. Verification
 
----
-
-## ❌ Qué se Corrigió o Rechazó
-
-### 1. Creación de Carpetas `__tests__`
-
-**Problema detectado:**
-La IA inicialmente generaba carpetas separadas `__tests__/` para los tests unitarios.
-
-**Corrección aplicada:**
-- Se estableció la regla de colocar tests junto al archivo que prueban
-- Convención: `ComponentName.test.tsx` junto a `ComponentName.tsx`
-- Se documentó en `.ai/rules.md` como regla obligatoria
-
-**Razón:**
-Mejor cohesión, facilita encontrar y mantener tests, reduce navegación entre carpetas.
-
-### 2. Uso de Inline Styles
-
-**Problema detectado:**
-Algunos componentes generados incluían estilos inline directamente en JSX.
-
-**Corrección aplicada:**
-- Prohibición explícita de inline styles en `.ai/rules.md`
-- Obligatoriedad de usar `StyleSheet.create()` en archivos `.styles.ts`
-- Centralización de design tokens en `src/theme/`
-
-**Razón:**
-Mejor rendimiento, reutilización de estilos, mantenibilidad, consistencia visual.
-
-### 3. Uso del Tipo `any`
-
-**Problema detectado:**
-La IA ocasionalmente usaba `any` como tipo en TypeScript.
-
-**Corrección aplicada:**
-- Prohibición total del uso de `any` en `.ai/rules.md`
-- Requerimiento de tipos específicos o `unknown` cuando sea necesario
-- Definición de interfaces y tipos de dominio
-
-**Razón:**
-Pérdida de type safety, errores en tiempo de ejecución, dificulta refactoring.
-
-### 4. Imports Relativos
-
-**Problema detectado:**
-Uso de paths relativos como `../../components/Button`.
-
-**Corrección aplicada:**
-- Configuración de alias en `tsconfig.json` y `babel.config.js`
-- Prohibición de paths relativos en `.ai/rules.md`
-- Uso obligatorio de aliases: `@/components`, `@/api`, etc.
-
-**Razón:**
-Mejor legibilidad, facilita refactoring, evita errores de path al mover archivos.
-
-### 5. Versiones de Dependencias con Rangos
-
-**Problema detectado:**
-La IA sugería versiones con `^` o `~` en `package.json`.
-
-**Corrección aplicada:**
-- Establecimiento de versiones fijas sin prefijos
-- Documentación en `.ai/rules.md` sobre gestión de dependencias
-- Justificación: builds consistentes, prevención de breaking changes
-
----
-
-## 🧠 Decisiones Tomadas por el Ingeniero (No por la IA)
-
-### 1. Stack Tecnológico
-
-**Decisiones:**
-- React Native (no Flutter ni nativo)
-- TypeScript (no JavaScript)
-- Zustand (no Redux, MobX, Context API)
-- React Navigation v6
-- Jest + React Native Testing Library
-- Versiones fijas de dependencias
-
-**Justificación:**
-- React Native: ecosistema maduro, comunidad activa, experiencia del equipo
-- TypeScript: type safety, mejor DX, prevención de errores
-- Zustand: simplicidad, menos boilerplate que Redux
-- Versiones fijas: reproducibilidad, estabilidad
-
-### 2. Arquitectura y Estructura de Carpetas
-
-**Decisiones:**
-- Arquitectura por features (no por tipo de archivo)
-- Separación de componentes reutilizables y específicos de feature
-- Estructura de carpetas individuales para componentes/hooks/screens
-- Barrel exports en cada módulo
-
-**Justificación:**
-- Escalabilidad: fácil agregar nuevas features sin afectar otras
-- Mantenibilidad: código relacionado vive junto
-- Cohesión: cada feature es autocontenida
-
-### 3. Reglas de Desarrollo (`.ai/rules.md`)
-
-**Decisión:**
-Creación de un documento de reglas obligatorias para guiar a la IA y mantener coherencia en el código generado.
-
-**Contenido:**
-- Prohibiciones explícitas (any, inline styles, paths relativos)
-- Estructura de carpetas y convenciones de nombres
-- Reglas de testing y organización de archivos
-- Instrucciones específicas para la IA
-
-**Justificación:**
-Prevenir anti-patterns, mantener calidad de código, reducir tiempo de revisión, garantizar coherencia.
-
-### 4. Decisiones de Producto
-
-**Mockeo de Cantidades por Usuario:**
-- Decisión de simular balances diferentes por usuario
-- Implementación de lógica de mock basada en userId
-- Definición de montos realistas para testing
-
-**Razón:**
-Estas decisiones afectan la experiencia de usuario y los requerimientos de negocio, no son puramente técnicas.
-
-### 5. Estrategia de Testing
-
-**Decisiones:**
-- Tests unitarios para lógica de negocio y validaciones
-- Tests de integración para flujos críticos
-- Mocks de servicios y stores
-- Cobertura mínima en hooks, stores y validaciones
-
-**Justificación:**
-Balance entre cobertura y velocidad de desarrollo, enfoque en código crítico.
-
-### 6. Gestión de Estado
-
-**Decisiones:**
-- Zustand para estado global (auth, wallet, transactions)
-- useState/useReducer para estado local de componentes
-- Persist middleware solo para datos críticos (auth, balance)
-
-**Justificación:**
-Simplicidad, rendimiento, evitar over-engineering.
-
----
-
-## 📊 Flujo de Trabajo AI-Driven Development
-
-```
-┌─────────────────────────────────────────────────────────┐
-│  1. Análisis de Requerimientos (Humano)                 │
-│     - Lectura de specs                                   │
-│     - Definición de alcance                              │
-│     - Identificación de features                         │
-└─────────────────────────────────────────────────────────┘
-                          ↓
-┌─────────────────────────────────────────────────────────┐
-│  2. Planificación Arquitectónica (IA + Humano)          │
-│     - IA genera planes de implementación                 │
-│     - Humano revisa y valida cada plan                   │
-│     - Ajustes y refinamiento                             │
-└─────────────────────────────────────────────────────────┘
-                          ↓
-┌─────────────────────────────────────────────────────────┐
-│  3. Creación de Reglas (.ai/rules.md) (Humano)         │
-│     - Definición de estándares                           │
-│     - Prohibiciones explícitas                           │
-│     - Guías para la IA                                   │
-└─────────────────────────────────────────────────────────┘
-                          ↓
-┌─────────────────────────────────────────────────────────┐
-│  4. Implementación (IA con supervisión)                  │
-│     - IA genera código siguiendo reglas                  │
-│     - Humano revisa cada commit                          │
-│     - Correcciones inmediatas si es necesario            │
-└─────────────────────────────────────────────────────────┘
-                          ↓
-┌─────────────────────────────────────────────────────────┐
-│  5. Testing y Validación (IA + Humano)                  │
-│     - IA genera tests unitarios                          │
-│     - Humano ejecuta y valida tests                      │
-│     - Pruebas manuales de flujos críticos                │
-└─────────────────────────────────────────────────────────┘
-                          ↓
-┌─────────────────────────────────────────────────────────┐
-│  6. Refinamiento (Iterativo)                             │
-│     - Ajustes basados en feedback                        │
-│     - Optimizaciones de rendimiento                      │
-│     - Mejoras de UX                                      │
-└─────────────────────────────────────────────────────────┘
-```
-
----
-
-## 🎯 Criterio de Ingeniería vs. Generación de IA
-
-### El Rol del Ingeniero
-
-**La IA es una herramienta, no un reemplazo.** El criterio de ingeniería humano fue fundamental en:
-
-1. **Decisiones Arquitectónicas**
-   - Elección de tecnologías y librerías
-   - Diseño de la estructura de carpetas
-   - Definición de patrones de diseño
-
-2. **Revisión de Código**
-   - Validación de que el código generado sigue las reglas
-   - Detección de anti-patterns
-   - Verificación de type safety
-
-3. **Decisiones de Producto**
-   - Definición de flujos de usuario
-   - Validaciones de negocio
-   - Priorización de features
-
-4. **Calidad y Mantenibilidad**
-   - Establecimiento de estándares de código
-   - Definición de estrategia de testing
-   - Documentación de decisiones
-
-5. **Seguridad y Rendimiento**
-   - Validación de manejo de datos sensibles
-   - Optimización de re-renders
-   - Gestión de memoria
-
-### El Rol de la IA
-
-La IA actuó como un **acelerador de desarrollo** en:
-
-1. **Generación de Código Boilerplate**
-   - Estructura de componentes
-   - Configuración de navegación
-   - Setup de stores
-
-2. **Implementación de Patrones Establecidos**
-   - Componentes siguiendo reglas definidas
-   - Tests unitarios con estructura consistente
-   - Servicios API con manejo de errores
-
-3. **Documentación**
-   - Comentarios de código cuando necesario
-   - Documentación de funciones complejas
-
-4. **Sugerencias de Mejora**
-   - Optimizaciones de código
-   - Mejores prácticas de React Native
-   - Patrones de TypeScript
+AI output is checked before it is merged, with the same gates as any human change: lint, format, typecheck, unit, integration and BDD tests, the architecture rules (`yarn arch:check`), the commit messages, and the CI pipeline. The E2E flows run locally before each pull request.
