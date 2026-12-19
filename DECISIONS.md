@@ -62,6 +62,7 @@ The flow for typing an amount is a good example of the separation:
 - **Mock outcomes.** The challenge asks for random confirmations. The transactions mock returns success, insufficient funds, network error, timeout or unknown error with fixed probabilities. A debug-only control (`ForcedOutcomeControl`, enabled only in `__DEV__`) can force any outcome. This makes each error path reproducible in tests and in the Maestro flows.
 - **Contacts as a native module behind a port.** The contacts module is written in Objective-C (iOS) and Kotlin (Android), as the challenge asks. The app reads it through `IContactsRepository` and `NativeContactsRepository`, so tests mock the port and the UI never calls the native module. I used the `NativeModules` bridge because it is the smallest surface that meets the requirement. TurboModules or Nitro would give typed specs and would be the next step.
 - **Inactivity timeout.** After 60 seconds without interaction in the send-money flow, the app goes to a timeout screen. Typing in the amount screen resets the timer. The timer lives in a hook, and the screen only decides where to navigate.
+- **Typed navigation.** `RootDrawerParamList` maps `MainStack` to `NavigatorScreenParams<AppStackParamList>`, so TypeScript checks the routes of the drawer and of the stack. Screens are imported from the context barrels (`@contexts/wallet`, `@contexts/transactions`, `@contexts/authentication`). `HomeScreen` is typed as a composite of the stack and the drawer, because it lives in the stack and opens the drawer.
 
 ## 4. Edge cases considered
 
@@ -117,8 +118,6 @@ The flow for typing an amount is a good example of the separation:
 - **Atomic transfers.** I would model a transfer as one command to the backend, with an idempotency key, instead of a send call followed by a separate debit record. That keeps the ledger consistent and makes retries safe. This is the most important change for a real money flow.
 - **A real fee model.** The fee is always zero today. A domain service would calculate it from the amount and the transfer type.
 - **Real auth.** Tokens would live in the Keychain or Keystore, not AsyncStorage, with refresh and expiry handling.
-- **Typed navigation.** I would add a typed root drawer param list and export screens from the context barrels.
-- **Contacts barrel.** As ADR 0002 requires, I would narrow `src/contexts/contacts/index.ts` to the use cases and DTOs that other contexts need, in the same change that adds the first consumer.
 - **Typed native spec.** I would move the contacts module to a TurboModule or Nitro spec, with native unit tests.
 - **Scale.** Paginate the transaction history, cache balances with an explicit freshness policy, and send errors to a monitoring service without personal data.
 - **Test coverage beyond unit tests.** More Gherkin scenarios for the business rules (today there is one feature file), and E2E flows in CI on a seeded simulator.
