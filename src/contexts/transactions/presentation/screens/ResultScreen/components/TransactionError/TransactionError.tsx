@@ -11,6 +11,7 @@ import {
 import { Button } from '@shared/presentation';
 import { TransactionErrorType } from '@contexts/transactions/domain/errors/TransactionFailedError/TransactionFailedError';
 import { Theme } from '@shared/presentation';
+import { FLOW_SAFE_AREA_EDGES } from '@contexts/transactions/presentation/constants';
 import { styles } from './TransactionError.styles';
 
 interface TransactionErrorProps {
@@ -62,7 +63,7 @@ export const TransactionError: React.FC<TransactionErrorProps> = ({
   const { Icon, color, tileStyle } = ERROR_VISUALS[errorType];
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={FLOW_SAFE_AREA_EDGES}>
       <View style={styles.content}>
         <View style={[styles.iconTile, tileStyle]}>
           <Icon size={36} color={color} />

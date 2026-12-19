@@ -6,6 +6,7 @@ import { Button } from '@shared/presentation';
 import { formatMoney } from '@shared/presentation';
 import { AppStackParamList } from '@shared/presentation';
 import { useTransactionFlowStore } from '@core/di/providers/TransactionsProvider/TransactionsProvider';
+import { FLOW_SAFE_AREA_EDGES } from '@contexts/transactions/presentation/constants';
 import { styles } from './SummaryScreen.styles';
 
 type SummaryScreenProps = {
@@ -23,7 +24,7 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({ navigation }) => {
   const total = draft.amount.add(draft.fee);
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={FLOW_SAFE_AREA_EDGES}>
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.content}>

@@ -6,6 +6,7 @@ import { Button } from '@shared/presentation';
 import type { Money } from '@shared/domain';
 import { formatMoney } from '@shared/presentation';
 import { Theme } from '@shared/presentation';
+import { FLOW_SAFE_AREA_EDGES } from '@contexts/transactions/presentation/constants';
 import { styles } from './TransactionSuccess.styles';
 
 interface TransactionSuccessProps {
@@ -24,7 +25,7 @@ export const TransactionSuccess: React.FC<TransactionSuccessProps> = ({
   onNewTransaction,
 }) => {
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={FLOW_SAFE_AREA_EDGES}>
       <View style={styles.content}>
         <View style={styles.iconTile}>
           <CircleCheck size={36} color={Theme.colors.success} />

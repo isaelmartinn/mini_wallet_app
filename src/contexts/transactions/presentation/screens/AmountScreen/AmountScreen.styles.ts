@@ -12,7 +12,7 @@ export const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: Theme.spacing.lg,
-    paddingTop: Theme.spacing.xl,
+    paddingTop: Theme.spacing.lg,
   },
   header: {
     alignItems: 'center',

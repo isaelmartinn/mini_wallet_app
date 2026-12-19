@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { TransactionErrorType } from '@contexts/transactions/domain/errors/TransactionFailedError/TransactionFailedError';
 import { useTransactionFlowStore } from '@core/di/providers/TransactionsProvider/TransactionsProvider';
+import { FLOW_SAFE_AREA_EDGES } from '@contexts/transactions/presentation/constants';
 import { AppStackParamList } from '@shared/presentation';
 import { TransactionSuccess } from './components/TransactionSuccess/TransactionSuccess';
 import { TransactionError } from './components/TransactionError/TransactionError';
@@ -39,7 +40,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({ navigation }) => {
 
   if (!result) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={styles.container} edges={FLOW_SAFE_AREA_EDGES}>
         <View style={styles.content}>
           <Text style={styles.title}>Cargando...</Text>
         </View>

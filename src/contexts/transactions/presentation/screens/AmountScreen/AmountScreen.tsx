@@ -3,16 +3,12 @@ import {
   View,
   Text,
   TextInput,
-  Platform,
   Pressable,
   Keyboard,
   type TextInputInstance,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  KeyboardAvoidingView,
-  KeyboardStickyView,
-} from 'react-native-keyboard-controller';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { MXN, Money } from '@shared/domain';
 import { Button } from '@shared/presentation';
@@ -26,7 +22,10 @@ import {
 } from '@contexts/wallet';
 import { useTransactionFlowStore } from '@core/di/providers/TransactionsProvider/TransactionsProvider';
 import { useInactivityTimeout } from '@contexts/transactions/presentation/hooks/useInactivityTimeout/useInactivityTimeout';
-import { TRANSACTION_TIMEOUT_MS } from '@contexts/transactions/presentation/constants';
+import {
+  FLOW_SAFE_AREA_EDGES,
+  TRANSACTION_TIMEOUT_MS,
+} from '@contexts/transactions/presentation/constants';
 import { toAmountErrorMessage } from '@contexts/transactions/presentation/messages/transactionMessages/transactionMessages';
 import { Theme } from '@shared/presentation';
 import { styles } from './AmountScreen.styles';
@@ -48,10 +47,6 @@ const formatInputAmount = (value: string): string => {
 
 const isPositiveAmount = (value: string): boolean =>
   Money.fromDecimalString(value, MXN).value?.isPositive() ?? false;
-
-const KEYBOARD_BEHAVIOR =
-  Platform.OS === 'ios' ? 'padding' : 'translate-with-padding';
-const FooterContainer = Platform.OS === 'ios' ? View : KeyboardStickyView;
 
 export const AmountScreen: React.FC<AmountScreenProps> = ({ navigation }) => {
   const {
@@ -130,10 +125,10 @@ export const AmountScreen: React.FC<AmountScreenProps> = ({ navigation }) => {
     !!error;
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={FLOW_SAFE_AREA_EDGES}>
       <KeyboardAvoidingView
-        behavior={KEYBOARD_BEHAVIOR}
-        automaticOffset={Platform.OS === 'ios'}
+        behavior="padding"
+        automaticOffset
         style={styles.keyboardView}>
         <Pressable
           style={styles.content}
@@ -189,16 +184,14 @@ export const AmountScreen: React.FC<AmountScreenProps> = ({ navigation }) => {
             </View>
           )}
         </Pressable>
-        <FooterContainer>
-          <View style={styles.footer}>
-            <Button
-              testID="amount-continue"
-              title="Continuar"
-              onPress={handleContinue}
-              disabled={isButtonDisabled}
-            />
-          </View>
-        </FooterContainer>
+        <View style={styles.footer}>
+          <Button
+            testID="amount-continue"
+            title="Continuar"
+            onPress={handleContinue}
+            disabled={isButtonDisabled}
+          />
+        </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

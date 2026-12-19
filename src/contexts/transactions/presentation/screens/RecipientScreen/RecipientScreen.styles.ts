@@ -17,7 +17,7 @@ export const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: Theme.spacing.lg,
-    paddingTop: Theme.spacing.xl,
+    paddingTop: Theme.spacing.lg,
   },
   header: {
     marginBottom: Theme.spacing.xl,
