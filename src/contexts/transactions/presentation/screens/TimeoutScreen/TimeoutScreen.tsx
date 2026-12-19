@@ -4,12 +4,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { Clock } from 'lucide-react-native';
 import { useTransactionFlowStore } from '@core/di/providers/TransactionsProvider/TransactionsProvider';
-import { Button } from '@shared/presentation';
+import { AppStackParamList, Button } from '@shared/presentation';
 import { Theme } from '@shared/presentation';
 import { styles } from './TimeoutScreen.styles';
 
 interface TimeoutScreenProps {
-  navigation: StackNavigationProp<Record<string, object | undefined>>;
+  navigation: StackNavigationProp<AppStackParamList, 'Timeout'>;
 }
 
 export const TimeoutScreen: React.FC<TimeoutScreenProps> = ({ navigation }) => {

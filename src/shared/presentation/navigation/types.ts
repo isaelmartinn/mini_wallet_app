@@ -1,3 +1,5 @@
+import type { NavigatorScreenParams } from '@react-navigation/native';
+
 export type AuthStackParamList = {
   Login: undefined;
 };
@@ -12,7 +14,5 @@ export type AppStackParamList = {
 };
 
 export type RootDrawerParamList = {
-  MainStack: undefined;
+  MainStack: NavigatorScreenParams<AppStackParamList>;
 };
-
-export type RootStackParamList = AuthStackParamList & AppStackParamList;

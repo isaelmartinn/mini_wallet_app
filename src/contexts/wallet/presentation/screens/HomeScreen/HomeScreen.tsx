@@ -1,7 +1,9 @@
 import React from 'react';
 import { View, TouchableOpacity, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { CompositeNavigationProp } from '@react-navigation/native';
 import { DrawerNavigationProp } from '@react-navigation/drawer';
+import { StackNavigationProp } from '@react-navigation/stack';
 import { Menu } from 'lucide-react-native';
 import { useAuthSession } from '@contexts/authentication';
 import { useWallet } from '@contexts/wallet/presentation/hooks/useWallet/useWallet';
@@ -11,12 +13,17 @@ import { BalanceCard } from './components/BalanceCard/BalanceCard';
 import { TransactionList } from './components/TransactionList/TransactionList';
 import { styles } from './HomeScreen.styles';
 import { Theme } from '@shared/presentation';
-import { AppStackParamList } from '@shared/presentation';
+import { AppStackParamList, RootDrawerParamList } from '@shared/presentation';
 
 const HIT_SLOP = { top: 2, bottom: 2, left: 2, right: 2 };
 
+export type HomeNavigationProp = CompositeNavigationProp<
+  StackNavigationProp<AppStackParamList, 'Home'>,
+  DrawerNavigationProp<RootDrawerParamList, 'MainStack'>
+>;
+
 type HomeScreenProps = {
-  navigation: DrawerNavigationProp<AppStackParamList, 'Home'>;
+  navigation: HomeNavigationProp;
 };
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
