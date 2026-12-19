@@ -135,7 +135,7 @@ The flow goes Amount, then Recipient, then Summary, then Result:
 
 ### Contacts
 
-- Reads the device contacts through a native module (`ContactsModule.m` on iOS, `ContactsModule.kt` on Android).
+- Reads the device contacts through the `ContactsModule` TurboModule. Its typed spec is `src/contexts/contacts/infrastructure/native/NativeContacts/NativeContacts.ts`. The native code is `ios/MiniWalletApp/ContactsModule.mm` and `android/app/src/main/java/com/miniwalletapp/contacts/ContactsModule.kt`.
 - Requests the contacts permission at runtime. If the permission is denied, the user gets a link to device settings and can always enter the recipient manually.
 
 ### Development-only tools
@@ -225,14 +225,34 @@ src/
 
 The full rules are in `AGENTS.md` and `.devin/rules/`.
 
+## Native Module Architecture
+
+The contacts module can use the legacy bridge (`NativeModules`), TurboModules or Nitro Modules. The app uses **TurboModules**.
+
+| Option                          | Typed interface                                                  | Extra dependency         | Fit for this app                       |
+| ------------------------------- | ---------------------------------------------------------------- | ------------------------ | -------------------------------------- |
+| Legacy bridge (`NativeModules`) | No. The contract is written by hand and checked only at runtime  | No                       | Rejected. Deprecated in React Native   |
+| TurboModule                     | Yes. Codegen builds the native interfaces from a TypeScript spec | No. Part of React Native | **Chosen**                             |
+| Nitro Modules                   | Yes. C++ HybridObjects declared in a spec                        | Yes. Third-party library | Works, but more than this module needs |
+
+Why TurboModules:
+
+- The app already runs the New Architecture (`newArchEnabled=true` on Android), so TurboModules need no migration.
+- The spec is `src/contexts/contacts/infrastructure/native/NativeContacts/NativeContacts.ts`. Codegen generates the iOS and Android interfaces from it, so a signature mismatch fails the native build.
+- It adds no dependency. The project asks before adding one, and this module does not need one.
+- Nitro's strengths are synchronous calls, C++ code shared across platforms and high call rates. This module makes two async calls per flow and returns at most 100 contacts, so those strengths do not apply.
+
+I would choose Nitro if the app needed synchronous native calls, shared C++ logic or many calls per second. The cost of TurboModules is that each platform keeps its own native code, and the module is registered by hand in the Android package and the iOS module provider.
+
 ## Testing
 
-| Level       | Tool          | Location                                                                                   | Scope                                                                             |
-| ----------- | ------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| Unit        | Jest          | Next to the module                                                                         | Value objects, entities, services, use cases, hooks, stores, adapters, components |
-| Integration | Jest and RNTL | `*.integration.test.tsx` next to the screen, and `src/core/flows/` for cross-context flows | Screens with the real DI container and mocked native modules or APIs              |
+| Level       | Tool          | Location                                                                                   | Scope                                                                              |
+| ----------- | ------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| Unit        | Jest          | Next to the module                                                                         | Value objects, entities, services, use cases, hooks, stores, adapters, components  |
+| Integration | Jest and RNTL | `*.integration.test.tsx` next to the screen, and `src/core/flows/` for cross-context flows | Screens with the real DI container and mocked native modules or APIs               |
 | BDD         | Cucumber      | `Name.feature` next to the module, steps in `Name.spec.ts`                                 | Business rules visible through use cases (transactions, wallet and authentication) |
-| E2E         | Maestro       | `e2e/`                                                                                     | Flows on a device or emulator (local only)                                        |
+| Native      | XCTest, JUnit | `ios/MiniWalletAppTests/`, `android/app/src/test/`                                         | Contacts mapping logic on iOS and Android                                          |
+| E2E         | Maestro       | `e2e/`                                                                                     | Flows on a device or emulator (local only)                                         |
 
 Mocks replace ports, stores and native modules, never the module under test.
 
@@ -242,10 +262,10 @@ Measured with `yarn test --coverage` on 2026-12-18, over `src/`. The numbers com
 
 | Metric     | Covered / Total | Percent |
 | ---------- | --------------- | ------- |
-| Statements | 1057 / 1076     | 98.23%  |
-| Branches   | 443 / 476       | 93.06%  |
-| Functions  | 355 / 361       | 98.33%  |
-| Lines      | 1020 / 1038     | 98.26%  |
+| Statements | 1062 / 1081     | 98.24%  |
+| Branches   | 441 / 474       | 93.03%  |
+| Functions  | 359 / 365       | 98.35%  |
+| Lines      | 1025 / 1043     | 98.27%  |
 
 The project sets no numeric minimum. The report is written to `coverage/`, which is not tracked by git.
 
@@ -273,6 +293,6 @@ Dependabot keeps the pinned action SHAs up to date. E2E tests do not run in CI.
 - **Test users only**: only the three users in `MOCK_USERS` can log in.
 - **In-memory data**: balances and transactions reset when the app restarts. Only the session persists.
 - **Random mock outcomes**: about 40% of the transfers fail on purpose, so the error paths can be tested without a backend.
-- **Native contacts**: contact reading requires the native modules. The iOS app needs the contacts usage description in `Info.plist`, which is already configured.
+- **Native contacts**: contact reading requires the `ContactsModule` TurboModule. The iOS app needs the contacts usage description in `Info.plist`, which is already configured.
 - **E2E**: the Maestro flows run locally only and need a seeded contact.
 - **BDD coverage**: six `.feature` files cover the business rules of transactions, wallet and authentication. Contacts has none, because its use cases only delegate to a port. Most behavior is still covered by unit and integration tests.
