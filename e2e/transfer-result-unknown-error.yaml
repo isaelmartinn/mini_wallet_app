@@ -1,0 +1,23 @@
+appId: ${APP_ID}
+---
+- clearState
+- launchApp
+- extendedWaitUntil:
+    visible: 'Bienvenido'
+    timeout: 60000
+- longPressOn:
+    id: 'login-title'
+- tapOn:
+    id: 'debug-outcome-UNKNOWN'
+- runFlow: subflows/login.yaml
+- runFlow:
+    file: subflows/send-manual-transfer.yaml
+    env:
+      AMOUNT: '20'
+- extendedWaitUntil:
+    visible: 'Transacción fallida'
+    timeout: 15000
+- assertVisible: 'Ocurrió un error inesperado. Por favor, intenta más tarde'
+- assertNotVisible: 'Reintentar'
+- tapOn: 'Volver al inicio'
+- assertVisible: 'Hola, Juan Pérez'

@@ -1,0 +1,40 @@
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible: '\$5,835\.01'
+    timeout: 30000
+- tapOn:
+    id: 'send-money-button'
+- extendedWaitUntil:
+    visible:
+      id: 'amount-input'
+    timeout: 15000
+- tapOn:
+    id: 'amount-input'
+- inputText: ${AMOUNT}
+- tapOn: '¿Cuánto quieres enviar?'
+- tapOn:
+    id: 'amount-continue'
+- extendedWaitUntil:
+    visible:
+      id: 'recipient-name'
+    timeout: 15000
+- tapOn:
+    id: 'recipient-name'
+- inputText: 'Ana López'
+- tapOn: '¿A quién le envías?'
+- tapOn:
+    id: 'recipient-phone'
+- inputText: '5512345678'
+- tapOn: '¿A quién le envías?'
+- tapOn:
+    id: 'recipient-continue'
+- extendedWaitUntil:
+    visible: 'Resumen de transacción'
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: 'confirm-transaction-button'
+    timeout: 10000
+- tapOn:
+    id: 'confirm-transaction-button'

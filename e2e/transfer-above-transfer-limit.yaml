@@ -1,0 +1,31 @@
+appId: ${APP_ID}
+---
+- clearState
+- launchApp
+- extendedWaitUntil:
+    visible: 'Bienvenido'
+    timeout: 60000
+- longPressOn:
+    id: 'login-title'
+- tapOn:
+    id: 'debug-outcome-SUCCESS'
+- runFlow: subflows/login-maria.yaml
+- tapOn:
+    id: 'send-money-button'
+- extendedWaitUntil:
+    visible: '\$20,000\.00'
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: 'amount-input'
+    timeout: 15000
+- tapOn:
+    id: 'amount-input'
+- inputText: '12001'
+- tapOn: '¿Cuánto quieres enviar?'
+- assertVisible: 'El monto máximo por transacción es \$12,000\.00'
+- tapOn:
+    id: 'amount-continue'
+- assertVisible: 'El monto máximo por transacción es \$12,000\.00'
+- assertVisible: '¿Cuánto quieres enviar?'
+- assertNotVisible: '¿A quién le envías?'
