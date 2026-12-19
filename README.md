@@ -6,22 +6,22 @@ The app is written in TypeScript and organized with hexagonal architecture and D
 
 ## Tech Stack
 
-| Area | Library | Version |
-| --- | --- | --- |
-| Runtime | React Native | 0.89.1 |
-| UI | React | 19.3.1 |
-| Language | TypeScript | 5.9.3 |
-| Navigation | `@react-navigation/native`, `stack`, `bottom-tabs`, `drawer` | 7.5.3, 7.12.3, 7.22.1, 7.14.6 |
-| State | Zustand (with `persist`) | 5.0.2 |
-| Session storage | `@react-native-async-storage/async-storage` | 3.1.1 |
-| Keyboard | `react-native-keyboard-controller` | 1.25.0 |
-| Safe area | `react-native-safe-area-context` | 5.11.1 |
-| Screens, gestures, animations | `react-native-screens`, `react-native-gesture-handler`, `react-native-reanimated`, `react-native-worklets` | 4.31.0, 3.5.1, 4.8.1, 0.14.1 |
-| Icons and SVG | `lucide-react-native`, `react-native-svg` | 1.88.0, 15.16.2 |
-| Unit and integration tests | Jest, React Native Testing Library | 29.7.0, 13.3.3 |
-| BDD tests | Cucumber | 13.3.0 |
-| E2E tests | Maestro (CLI, not an npm dependency) | - |
-| Lint, format, commits | ESLint, Prettier, commitlint, lefthook | 8.19.0, 2.8.8, 20.5.3, 2.2.4 |
+| Area                          | Library                                                                                                    | Version                       |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Runtime                       | React Native                                                                                               | 0.89.1                        |
+| UI                            | React                                                                                                      | 19.3.1                        |
+| Language                      | TypeScript                                                                                                 | 5.9.3                         |
+| Navigation                    | `@react-navigation/native`, `stack`, `bottom-tabs`, `drawer`                                               | 7.5.3, 7.12.3, 7.22.1, 7.14.6 |
+| State                         | Zustand (with `persist`)                                                                                   | 5.0.2                         |
+| Session storage               | `@react-native-async-storage/async-storage`                                                                | 3.1.1                         |
+| Keyboard                      | `react-native-keyboard-controller`                                                                         | 1.25.0                        |
+| Safe area                     | `react-native-safe-area-context`                                                                           | 5.11.1                        |
+| Screens, gestures, animations | `react-native-screens`, `react-native-gesture-handler`, `react-native-reanimated`, `react-native-worklets` | 4.31.0, 3.5.1, 4.8.1, 0.14.1  |
+| Icons and SVG                 | `lucide-react-native`, `react-native-svg`                                                                  | 1.88.0, 15.16.2               |
+| Unit and integration tests    | Jest, React Native Testing Library                                                                         | 29.7.0, 13.3.3                |
+| BDD tests                     | Cucumber                                                                                                   | 13.3.0                        |
+| E2E tests                     | Maestro (CLI, not an npm dependency)                                                                       | -                             |
+| Lint, format, commits         | ESLint, Prettier, commitlint, lefthook                                                                     | 8.19.0, 2.8.8, 20.5.3, 2.2.4  |
 
 All dependencies are pinned to exact versions.
 
@@ -52,20 +52,20 @@ yarn android   # Android emulator
 
 ## Scripts
 
-| Command | What it does |
-| --- | --- |
-| `yarn start` | Starts the Metro bundler |
-| `yarn ios` / `yarn android` | Builds and runs the app on a simulator or emulator |
-| `yarn test` | Runs Jest, then the Cucumber BDD scenarios (`posttest`) |
-| `yarn test:unit` | Runs unit tests only |
-| `yarn test:integration` | Runs integration tests (`*.integration.test.tsx`) |
-| `yarn test:bdd` | Runs the Cucumber scenarios |
-| `yarn test --coverage` | Runs the tests and reports coverage |
-| `yarn lint` / `yarn lint:fix` | Runs ESLint, with or without auto-fix |
-| `yarn format` / `yarn format:check` | Formats the code with Prettier, or checks the format only |
-| `yarn typecheck` | Runs `tsc` for the app and the tooling configuration |
-| `yarn commitlint --from origin/main --to HEAD` | Checks the commit messages of a range |
-| `yarn e2e:android` / `yarn e2e:ios` | Runs the Maestro flows (local only, not run in CI) |
+| Command                                        | What it does                                              |
+| ---------------------------------------------- | --------------------------------------------------------- |
+| `yarn start`                                   | Starts the Metro bundler                                  |
+| `yarn ios` / `yarn android`                    | Builds and runs the app on a simulator or emulator        |
+| `yarn test`                                    | Runs Jest, then the Cucumber BDD scenarios (`posttest`)   |
+| `yarn test:unit`                               | Runs unit tests only                                      |
+| `yarn test:integration`                        | Runs integration tests (`*.integration.test.tsx`)         |
+| `yarn test:bdd`                                | Runs the Cucumber scenarios                               |
+| `yarn test --coverage`                         | Runs the tests and reports coverage                       |
+| `yarn lint` / `yarn lint:fix`                  | Runs ESLint, with or without auto-fix                     |
+| `yarn format` / `yarn format:check`            | Formats the code with Prettier, or checks the format only |
+| `yarn typecheck`                               | Runs `tsc` for the app and the tooling configuration      |
+| `yarn commitlint --from origin/main --to HEAD` | Checks the commit messages of a range                     |
+| `yarn e2e:android` / `yarn e2e:ios`            | Runs the Maestro flows (local only, not run in CI)        |
 
 ## E2E Tests
 
@@ -93,11 +93,11 @@ Bundle IDs: Android `com.miniwalletapp`, iOS `org.reactjs.native.example.MiniWal
 
 Only these users can log in. Use the email or the phone number:
 
-| User | Email | Phone | Balance |
-| --- | --- | --- | --- |
-| **Juan Pérez** | `juan@example.com` | `+52 55 1234 5678` | **$5,835.01** |
-| **María García** | `maria@example.com` | `+52 55 8765 4321` | **$12,500.00** |
-| **Carlos López** | `carlos@example.com` | `+52 55 5555 5555` | **$7,500.50** |
+| User             | Email                | Phone              | Balance        |
+| ---------------- | -------------------- | ------------------ | -------------- |
+| **Juan Pérez**   | `juan@example.com`   | `+52 55 1234 5678` | **$5,835.01**  |
+| **María García** | `maria@example.com`  | `+52 55 8765 4321` | **$12,500.00** |
+| **Carlos López** | `carlos@example.com` | `+52 55 5555 5555` | **$7,500.50**  |
 
 Any other email or phone is rejected with "Credenciales inválidas". Balances are stored in cents and converted to pesos for the UI.
 
@@ -156,12 +156,12 @@ contexts/<context>/
 
 The project has four contexts:
 
-| Context | Responsibility |
-| --- | --- |
-| `authentication` | Login, logout, session persistence |
-| `contacts` | Device contacts, permission and settings |
-| `wallet` | Balance, transaction history, debits |
-| `transactions` | Send-money flow and its validations |
+| Context          | Responsibility                           |
+| ---------------- | ---------------------------------------- |
+| `authentication` | Login, logout, session persistence       |
+| `contacts`       | Device contacts, permission and settings |
+| `wallet`         | Balance, transaction history, debits     |
+| `transactions`   | Send-money flow and its validations      |
 
 ### Project layout
 
@@ -219,12 +219,12 @@ The full rules are in `AGENTS.md` and `.devin/rules/`.
 
 ## Testing
 
-| Level | Tool | Location | Scope |
-| --- | --- | --- | --- |
-| Unit | Jest | Next to the module | Value objects, entities, services, use cases, hooks, stores, adapters, components |
-| Integration | Jest and RNTL | `*.integration.test.tsx` next to the screen, and `src/core/flows/` for cross-context flows | Screens with the real DI container and mocked native modules or APIs |
-| BDD | Cucumber | `Name.feature` next to the module, steps in `Name.spec.ts` | Business rules visible through use cases (one feature file today) |
-| E2E | Maestro | `e2e/` | Flows on a device or emulator (local only) |
+| Level       | Tool          | Location                                                                                   | Scope                                                                             |
+| ----------- | ------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| Unit        | Jest          | Next to the module                                                                         | Value objects, entities, services, use cases, hooks, stores, adapters, components |
+| Integration | Jest and RNTL | `*.integration.test.tsx` next to the screen, and `src/core/flows/` for cross-context flows | Screens with the real DI container and mocked native modules or APIs              |
+| BDD         | Cucumber      | `Name.feature` next to the module, steps in `Name.spec.ts`                                 | Business rules visible through use cases (one feature file today)                 |
+| E2E         | Maestro       | `e2e/`                                                                                     | Flows on a device or emulator (local only)                                        |
 
 Mocks replace ports, stores and native modules, never the module under test.
 
