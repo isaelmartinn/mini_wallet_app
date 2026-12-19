@@ -52,7 +52,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({ navigation }) => {
       <TransactionSuccess
         transactionId={result.transactionId || ''}
         recipientName={draft.recipient?.name.value || ''}
-        amount={draft.amount.toPesos()}
+        amount={draft.amount}
         onGoHome={handleGoHome}
         onNewTransaction={handleNewTransaction}
       />

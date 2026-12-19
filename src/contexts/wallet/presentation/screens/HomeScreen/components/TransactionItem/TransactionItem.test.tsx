@@ -2,15 +2,19 @@ import React from 'react';
 import { render } from '@testing-library/react-native';
 import { TransactionItem } from './TransactionItem';
 import { Transaction } from '@contexts/wallet/domain/entities/Transaction/Transaction';
+import { MXN, Money } from '@shared/domain';
 
 jest.mock('@shared/presentation/currency/currency', () => ({
-  formatCurrency: jest.fn((amount: number) => `$${amount.toFixed(2)}`),
+  formatMoney: jest.fn((money: Money) => `$${money.toPesos().toFixed(2)}`),
 }));
+
+const pesos = (value: string): Money =>
+  Money.fromDecimalString(value, MXN).getOrThrow();
 
 describe('TransactionItem', () => {
   const mockIncomingTransaction: Transaction = {
     id: '1',
-    amount: 500,
+    amount: pesos('500'),
     date: new Date().toISOString(),
     description: 'Pago recibido',
     type: 'in',
@@ -19,7 +23,7 @@ describe('TransactionItem', () => {
 
   const mockOutgoingTransaction: Transaction = {
     id: '2',
-    amount: 250,
+    amount: pesos('250'),
     date: new Date().toISOString(),
     description: 'Pago enviado',
     type: 'out',
@@ -28,7 +32,7 @@ describe('TransactionItem', () => {
 
   const mockPendingTransaction: Transaction = {
     id: '3',
-    amount: 100,
+    amount: pesos('100'),
     date: new Date().toISOString(),
     description: 'Pago pendiente',
     type: 'out',
@@ -142,7 +146,7 @@ describe('TransactionItem', () => {
   it('should render zero amount correctly', () => {
     const zeroTransaction: Transaction = {
       ...mockIncomingTransaction,
-      amount: 0,
+      amount: pesos('0'),
     };
 
     const { getByText } = render(
@@ -155,7 +159,7 @@ describe('TransactionItem', () => {
   it('should render large amount correctly', () => {
     const largeTransaction: Transaction = {
       ...mockIncomingTransaction,
-      amount: 1234567.89,
+      amount: pesos('1234567.89'),
     };
 
     const { getByText } = render(

@@ -3,14 +3,15 @@ import { View, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CircleCheck } from 'lucide-react-native';
 import { Button } from '@shared/presentation';
-import { formatCurrency } from '@shared/presentation';
+import type { Money } from '@shared/domain';
+import { formatMoney } from '@shared/presentation';
 import { Theme } from '@shared/presentation';
 import { styles } from './TransactionSuccess.styles';
 
 interface TransactionSuccessProps {
   transactionId: string;
   recipientName: string;
-  amount: number;
+  amount: Money;
   onGoHome: () => void;
   onNewTransaction: () => void;
 }
@@ -49,7 +50,7 @@ export const TransactionSuccess: React.FC<TransactionSuccessProps> = ({
           <View style={styles.receiptRow}>
             <Text style={styles.receiptLabel}>Monto enviado</Text>
             <Text style={[styles.receiptValue, styles.amountValue]}>
-              {formatCurrency(amount)}
+              {formatMoney(amount)}
             </Text>
           </View>
         </View>

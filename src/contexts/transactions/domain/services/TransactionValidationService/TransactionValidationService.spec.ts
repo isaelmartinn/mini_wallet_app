@@ -17,12 +17,12 @@ let amountResult: Result<Money> | undefined;
 let recipientResult: Result<Recipient> | undefined;
 
 Given('a wallet balance of {int} pesos', (pesos: number) => {
-  balance = Money.fromPesos(pesos, MXN).getOrThrow();
+  balance = Money.fromCents(pesos * 100, MXN).getOrThrow();
 });
 
 When('the user enters an amount of {int} pesos', (pesos: number) => {
   amountResult = service.validateAmount(
-    Money.fromPesos(pesos, MXN).getOrThrow(),
+    Money.fromCents(pesos * 100, MXN).getOrThrow(),
     balance,
   );
 });

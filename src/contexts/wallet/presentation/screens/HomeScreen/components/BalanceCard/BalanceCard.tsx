@@ -2,14 +2,15 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import { Send } from 'lucide-react-native';
 import { styles } from './BalanceCard.styles';
-import { formatCurrency } from '@shared/presentation';
+import type { Money } from '@shared/domain';
+import { formatMoney } from '@shared/presentation';
 import { Button } from '@shared/presentation';
 import { Skeleton } from '@shared/presentation';
 import { Theme } from '@shared/presentation';
 import { WALLET_MESSAGES } from '@contexts/wallet/presentation/messages/walletMessages/walletMessages';
 
 interface BalanceCardProps {
-  balance: number;
+  balance: Money;
   userName?: string;
   isLoading?: boolean;
   hasError?: boolean;
@@ -51,7 +52,7 @@ export const BalanceCard: React.FC<BalanceCardProps> = ({
       );
     }
 
-    return <Text style={styles.balance}>{formatCurrency(balance)}</Text>;
+    return <Text style={styles.balance}>{formatMoney(balance)}</Text>;
   };
 
   return (

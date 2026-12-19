@@ -42,7 +42,7 @@ describe('AmountScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (useWalletBalance as jest.Mock).mockReturnValue({
-      balance: 10000,
+      balance: Money.fromDecimalString('10000', MXN).getOrThrow(),
       error: null,
       handleRetry: mockHandleBalanceRetry,
     });
@@ -50,10 +50,10 @@ describe('AmountScreen', () => {
     (useTransactionFlowStore as unknown as jest.Mock).mockReturnValue({
       setAmount: mockSetAmount,
     });
-    mockSetAmount.mockImplementation((pesos: number) =>
-      pesos > 10000
+    mockSetAmount.mockImplementation((amountText: string) =>
+      Number(amountText) > 10000
         ? Result.fail(new InsufficientBalanceError())
-        : Result.ok(Money.fromPesos(pesos, MXN).getOrThrow()),
+        : Result.ok(Money.fromDecimalString(amountText, MXN).getOrThrow()),
     );
     (useInactivityTimeout as jest.Mock).mockImplementation(({ onTimeout }) => {
       mockOnTimeout = onTimeout;
@@ -231,7 +231,7 @@ describe('AmountScreen', () => {
     const button = getByText('Continuar');
     fireEvent.press(button);
 
-    expect(mockSetAmount).toHaveBeenCalledWith(100);
+    expect(mockSetAmount).toHaveBeenCalledWith('100');
     expect(mockNavigation.navigate).toHaveBeenCalledWith('Recipient');
   });
 
@@ -295,7 +295,7 @@ describe('AmountScreen', () => {
     const button = getByText('Continuar');
     fireEvent.press(button);
 
-    expect(mockSetAmount).toHaveBeenCalledWith(500);
+    expect(mockSetAmount).toHaveBeenCalledWith('500');
     expect(mockNavigation.navigate).toHaveBeenCalledWith('Recipient');
   });
 

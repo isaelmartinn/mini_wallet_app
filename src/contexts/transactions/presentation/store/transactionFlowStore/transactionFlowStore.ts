@@ -14,7 +14,7 @@ export interface TransactionFlowState {
   isProcessing: boolean;
   result: TransactionResult | null;
 
-  setAmount: (pesos: number) => Result<Money>;
+  setAmount: (amountText: string) => Result<Money>;
   setRecipient: (name: string, accountOrPhone: string) => Result<Recipient>;
   processTransaction: () => Promise<TransactionResult>;
   reset: () => void;
@@ -38,8 +38,8 @@ export const createTransactionFlowStore = ({
     isProcessing: false,
     result: null,
 
-    setAmount: pesos => {
-      const result = setAmountUseCase.execute(pesos);
+    setAmount: amountText => {
+      const result = setAmountUseCase.execute(amountText);
 
       result.onSuccess(amount =>
         set(state => ({ draft: state.draft.withAmount(amount) })),

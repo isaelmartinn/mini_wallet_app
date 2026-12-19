@@ -12,7 +12,7 @@ import { Result } from '@shared/domain';
 const transaction = (id: string): Transaction =>
   new Transaction(
     id,
-    100,
+    pesos(100),
     '2026-01-01T00:00:00.000Z',
     'Test',
     'in',
@@ -20,7 +20,7 @@ const transaction = (id: string): Transaction =>
   );
 
 const pesos = (value: number): Money =>
-  Money.fromPesos(value, MXN).getOrThrow();
+  Money.fromDecimalString(String(value), MXN).getOrThrow();
 
 const walletWith = (value: number, transactions: Transaction[] = []): Wallet =>
   new Wallet(pesos(value), transactions);
@@ -30,7 +30,7 @@ type WalletStoreApi = ReturnType<typeof createWalletStore>;
 const seedWallet = (store: WalletStoreApi, wallet: Wallet): void => {
   store.setState({
     wallet,
-    balance: wallet.balance.toPesos(),
+    balance: wallet.balance,
     transactions: wallet.transactions,
   });
 };
@@ -60,7 +60,7 @@ describe('walletStore', () => {
 
       await store.getState().fetchBalance();
 
-      expect(store.getState().balance).toBe(5000);
+      expect(store.getState().balance.toPesos()).toBe(5000);
       expect(store.getState().transactions).toHaveLength(1);
       expect(store.getState().isBalanceLoading).toBe(false);
       expect(store.getState().balanceError).toBeNull();
@@ -141,7 +141,7 @@ describe('walletStore', () => {
       await store.getState().fetchTransactions();
 
       expect(store.getState().transactions).toHaveLength(1);
-      expect(store.getState().balance).toBe(5000);
+      expect(store.getState().balance.toPesos()).toBe(5000);
       expect(store.getState().isTransactionsLoading).toBe(false);
       expect(store.getState().transactionsError).toBeNull();
     });
@@ -197,7 +197,7 @@ describe('walletStore', () => {
 
       await store.getState().refreshWalletData();
 
-      expect(store.getState().balance).toBe(6000);
+      expect(store.getState().balance.toPesos()).toBe(6000);
       expect(store.getState().transactions).toHaveLength(1);
       expect(store.getState().isRefreshing).toBe(false);
       expect(store.getState().balanceError).toBeNull();
@@ -278,7 +278,7 @@ describe('walletStore', () => {
     it('restores the initial state', () => {
       const store = buildStore();
       store.setState({
-        balance: 5000,
+        balance: pesos(5000),
         transactions: [transaction('1')],
         isBalanceLoading: true,
         isTransactionsLoading: true,
@@ -289,7 +289,7 @@ describe('walletStore', () => {
 
       store.getState().reset();
 
-      expect(store.getState().balance).toBe(0);
+      expect(store.getState().balance.toPesos()).toBe(0);
       expect(store.getState().transactions).toEqual([]);
       expect(store.getState().isBalanceLoading).toBe(false);
       expect(store.getState().isTransactionsLoading).toBe(false);

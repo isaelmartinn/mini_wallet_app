@@ -7,7 +7,7 @@ import { type IWalletRepository } from '@contexts/wallet/domain/repositories/IWa
 export interface RecordDebitInput {
   userId: string;
   id: string;
-  amount: number;
+  amountInCents: number;
   date: string;
   description: string;
   recipient: string;
@@ -22,20 +22,23 @@ export class RecordDebitUseCase {
   async execute({
     userId,
     id,
-    amount,
+    amountInCents,
     date,
     description,
     recipient,
   }: RecordDebitInput): Promise<Result<void>> {
-    const money = Money.fromPesos(amount, MXN);
-    const debited = money.flatMap(value =>
-      this.walletState.getWallet().debit(value),
+    const debit = Money.fromCents(amountInCents, MXN).flatMap(amount =>
+      this.walletState
+        .getWallet()
+        .debit(amount)
+        .map(wallet => ({ amount, wallet })),
     );
 
-    if (debited.isFail()) {
-      return Result.fail(debited.error!);
+    if (debit.isFail()) {
+      return Result.fail(debit.error!);
     }
 
+    const { amount, wallet } = debit.value!;
     const transaction = new Transaction(
       id,
       amount,
@@ -47,14 +50,12 @@ export class RecordDebitUseCase {
     );
     const recorded = await this.walletRepository.recordDebit({
       userId,
-      amount: money.getOrThrow(),
+      amount,
       transaction,
     });
 
     return recorded.onSuccess(() =>
-      this.walletState.saveWallet(
-        debited.getOrThrow().addTransaction(transaction),
-      ),
+      this.walletState.saveWallet(wallet.addTransaction(transaction)),
     );
   }
 }

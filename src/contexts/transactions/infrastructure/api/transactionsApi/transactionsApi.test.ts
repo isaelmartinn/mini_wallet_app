@@ -12,7 +12,7 @@ const createApi = (
 const sendAndWait = async (
   api: TransactionsApi,
 ): Promise<TransactionApiResponse> => {
-  const promise = api.sendMoney(100, 'Juan Pérez');
+  const promise = api.sendMoney(10000, 'Juan Pérez');
   await jest.advanceTimersByTimeAsync(2000);
   return promise;
 };
@@ -31,7 +31,7 @@ describe('transactionsApi.sendMoney', () => {
     jest.spyOn(Math, 'random').mockReturnValue(0.3);
     let answered = false;
     const promise = createApi()
-      .sendMoney(100, 'Juan Pérez')
+      .sendMoney(10000, 'Juan Pérez')
       .then(response => {
         answered = true;
         return response;

@@ -6,7 +6,7 @@ import { InvalidAmountError } from '@contexts/transactions/domain/errors/Invalid
 import { InvalidRecipientError } from '@contexts/transactions/domain/errors/InvalidRecipientError/InvalidRecipientError';
 
 const pesos = (value: number): Money =>
-  Money.fromPesos(value, MXN).getOrThrow();
+  Money.fromCents(value * 100, MXN).getOrThrow();
 
 const fieldsOf = (error: unknown) => {
   expect(error).toBeInstanceOf(InvalidRecipientError);

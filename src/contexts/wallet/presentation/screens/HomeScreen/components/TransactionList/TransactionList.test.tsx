@@ -3,6 +3,10 @@ import { render, fireEvent } from '@testing-library/react-native';
 import { RefreshControl, FlatList } from 'react-native';
 import { TransactionList } from './TransactionList';
 import { Transaction } from '@contexts/wallet/domain/entities/Transaction/Transaction';
+import { MXN, Money } from '@shared/domain';
+
+const pesos = (value: string): Money =>
+  Money.fromDecimalString(value, MXN).getOrThrow();
 
 jest.mock('../TransactionItem/TransactionItem', () => {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -22,7 +26,7 @@ describe('TransactionList', () => {
   const mockTransactions: Transaction[] = [
     {
       id: '1',
-      amount: 500,
+      amount: pesos('500'),
       date: new Date().toISOString(),
       description: 'Pago recibido',
       type: 'in',
@@ -30,7 +34,7 @@ describe('TransactionList', () => {
     },
     {
       id: '2',
-      amount: 250,
+      amount: pesos('250'),
       date: new Date().toISOString(),
       description: 'Pago enviado',
       type: 'out',
@@ -209,7 +213,7 @@ describe('TransactionList', () => {
         { length: 100 },
         (_, i) => ({
           id: `${i}`,
-          amount: 100 * i,
+          amount: pesos(`${100 * i}`),
           date: new Date().toISOString(),
           description: `Transaction ${i}`,
           type: i % 2 === 0 ? 'in' : 'out',

@@ -2,6 +2,7 @@ import { ValidationError } from '@shared/domain/errors/ValidationError/Validatio
 import { Result } from '@shared/domain/result/Result/Result';
 
 const CENTS_PER_PESO = 100;
+const DECIMAL_AMOUNT_PATTERN = /^(\d*)(?:\.(\d{0,2}))?$/;
 
 export type Currency = 'MXN';
 
@@ -15,7 +16,7 @@ export class Money {
       return Result.fail(new ValidationError('La moneda no es válida'));
     }
 
-    if (!Number.isInteger(cents)) {
+    if (!Number.isSafeInteger(cents)) {
       return Result.fail(
         new ValidationError('El monto debe ser un número entero de centavos'),
       );
@@ -24,12 +25,20 @@ export class Money {
     return Result.ok(new Money(cents, currency));
   }
 
-  static fromPesos(pesos: number, currency: Currency): Result<Money> {
-    if (!Number.isFinite(pesos)) {
+  static fromDecimalString(text: string, currency: Currency): Result<Money> {
+    const amount = text.trim();
+    const match = DECIMAL_AMOUNT_PATTERN.exec(amount);
+
+    if (!match || !/\d/.test(amount)) {
       return Result.fail(new ValidationError('El monto no es válido'));
     }
 
-    return Money.fromCents(Math.round(pesos * CENTS_PER_PESO), currency);
+    const [, pesos = '', fraction = ''] = match;
+
+    return Money.fromCents(
+      Number(pesos) * CENTS_PER_PESO + Number(fraction.padEnd(2, '0')),
+      currency,
+    );
   }
 
   static zero(currency: Currency): Money {

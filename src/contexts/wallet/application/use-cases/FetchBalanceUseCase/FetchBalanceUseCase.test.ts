@@ -17,7 +17,7 @@ describe('FetchBalanceUseCase', () => {
   });
 
   it('returns the balance from the repository', async () => {
-    const balance = Money.fromPesos(5835.01, MXN).getOrThrow();
+    const balance = Money.fromDecimalString('5835.01', MXN).getOrThrow();
     repository.getBalance.mockResolvedValue(Result.ok(balance));
 
     const result = await useCase.execute('1');

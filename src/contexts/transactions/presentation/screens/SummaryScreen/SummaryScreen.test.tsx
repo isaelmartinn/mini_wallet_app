@@ -34,7 +34,7 @@ const mockNavigation = {
 } as unknown as StackNavigationProp<AppStackParamList, 'Summary'>;
 
 const pesos = (value: number): Money =>
-  Money.fromPesos(value, MXN).getOrThrow();
+  Money.fromDecimalString(String(value), MXN).getOrThrow();
 
 describe('SummaryScreen', () => {
   let repository: jest.Mocked<ITransactionsRepository>;
@@ -63,7 +63,7 @@ describe('SummaryScreen', () => {
       recordDebit: jest.fn().mockResolvedValue(Result.ok(undefined)),
     };
     store = buildStore();
-    store.getState().setAmount(250);
+    store.getState().setAmount('250');
     store.getState().setRecipient('Juan Pérez', '1234567890');
     mockUseTransactionFlowStore.mockImplementation(store);
   });

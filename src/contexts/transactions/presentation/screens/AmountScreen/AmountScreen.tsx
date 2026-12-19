@@ -14,8 +14,9 @@ import {
   KeyboardStickyView,
 } from 'react-native-keyboard-controller';
 import { StackNavigationProp } from '@react-navigation/stack';
+import { MXN, Money } from '@shared/domain';
 import { Button } from '@shared/presentation';
-import { formatCurrency } from '@shared/presentation';
+import { formatMoney } from '@shared/presentation';
 import { Skeleton } from '@shared/presentation';
 import { AppStackParamList } from '@shared/presentation';
 import {
@@ -45,6 +46,9 @@ const formatInputAmount = (value: string): string => {
   return parts.join('.');
 };
 
+const isPositiveAmount = (value: string): boolean =>
+  Money.fromDecimalString(value, MXN).value?.isPositive() ?? false;
+
 const KEYBOARD_BEHAVIOR =
   Platform.OS === 'ios' ? 'padding' : 'translate-with-padding';
 const FooterContainer = Platform.OS === 'ios' ? View : KeyboardStickyView;
@@ -70,13 +74,11 @@ export const AmountScreen: React.FC<AmountScreenProps> = ({ navigation }) => {
   });
 
   const validateTypedAmount = (value: string): string | undefined => {
-    const amount = parseFloat(value);
-
-    if (isWalletLoading || balanceError || isNaN(amount) || amount <= 0) {
+    if (isWalletLoading || balanceError || !isPositiveAmount(value)) {
       return undefined;
     }
 
-    const result = setAmount(amount);
+    const result = setAmount(value);
 
     return result.isFail() ? toAmountErrorMessage(result.error) : undefined;
   };
@@ -111,14 +113,7 @@ export const AmountScreen: React.FC<AmountScreenProps> = ({ navigation }) => {
   const handleContinue = (): void => {
     resetTimer();
 
-    const amount = parseFloat(inputValue);
-
-    if (isNaN(amount)) {
-      setError('Ingresa un monto válido');
-      return;
-    }
-
-    const result = setAmount(amount);
+    const result = setAmount(inputValue);
 
     if (result.isFail()) {
       setError(toAmountErrorMessage(result.error));
@@ -131,8 +126,7 @@ export const AmountScreen: React.FC<AmountScreenProps> = ({ navigation }) => {
   const isButtonDisabled =
     isWalletLoading ||
     !!balanceError ||
-    !inputValue ||
-    parseFloat(inputValue) <= 0 ||
+    !isPositiveAmount(inputValue) ||
     !!error;
 
   return (
@@ -167,9 +161,7 @@ export const AmountScreen: React.FC<AmountScreenProps> = ({ navigation }) => {
                 testID="amount-balance-skeleton"
               />
             ) : (
-              <Text style={styles.balanceAmount}>
-                {formatCurrency(balance)}
-              </Text>
+              <Text style={styles.balanceAmount}>{formatMoney(balance)}</Text>
             )}
           </View>
 

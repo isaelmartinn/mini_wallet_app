@@ -31,7 +31,7 @@ describe('transactionFlowStore', () => {
   };
 
   const fillDraft = (store: ReturnType<typeof buildStore>) => {
-    store.getState().setAmount(100);
+    store.getState().setAmount('100');
     store.getState().setRecipient('Juan Pérez', '1234567890');
   };
 
@@ -40,7 +40,9 @@ describe('transactionFlowStore', () => {
     walletGateway = {
       getBalance: jest
         .fn()
-        .mockReturnValue(Result.ok(Money.fromPesos(1000, MXN).getOrThrow())),
+        .mockReturnValue(
+          Result.ok(Money.fromDecimalString('1000', MXN).getOrThrow()),
+        ),
       recordDebit: jest.fn().mockResolvedValue(Result.ok(undefined)),
     };
   });
@@ -57,17 +59,17 @@ describe('transactionFlowStore', () => {
   it('stores a valid amount in the draft', () => {
     const store = buildStore();
 
-    expect(store.getState().setAmount(150).isOk()).toBe(true);
+    expect(store.getState().setAmount('150').isOk()).toBe(true);
     expect(store.getState().draft.amount.toPesos()).toBe(150);
   });
 
   it('keeps the draft unchanged when the amount exceeds the balance', () => {
     walletGateway.getBalance.mockReturnValue(
-      Result.ok(Money.fromPesos(100, MXN).getOrThrow()),
+      Result.ok(Money.fromDecimalString('100', MXN).getOrThrow()),
     );
     const store = buildStore();
 
-    expect(store.getState().setAmount(150).isFail()).toBe(true);
+    expect(store.getState().setAmount('150').isFail()).toBe(true);
     expect(store.getState().draft.amount.toPesos()).toBe(0);
   });
 
@@ -128,7 +130,7 @@ describe('transactionFlowStore', () => {
 
   it('reports a missing recipient as an unknown error without sending', async () => {
     const store = buildStore();
-    store.getState().setAmount(100);
+    store.getState().setAmount('100');
 
     const outcome = await store.getState().processTransaction();
 

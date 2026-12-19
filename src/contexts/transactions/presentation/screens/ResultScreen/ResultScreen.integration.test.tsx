@@ -84,7 +84,7 @@ describe('Result screen', () => {
     await seedAuthSession();
     forceTransactionOutcome('success');
     await loadWalletData();
-    useTransactionFlowStore.getState().setAmount(20);
+    useTransactionFlowStore.getState().setAmount('20');
     useTransactionFlowStore.getState().setRecipient('Ana López', '5512345678');
   });
 

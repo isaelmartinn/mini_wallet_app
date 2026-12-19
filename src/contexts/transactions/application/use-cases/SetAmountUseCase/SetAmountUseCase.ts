@@ -9,8 +9,8 @@ export class SetAmountUseCase {
     private readonly validationService: TransactionValidationService,
   ) {}
 
-  execute(pesos: number): Result<Money> {
-    return Money.fromPesos(pesos, MXN).flatMap(amount =>
+  execute(amountText: string): Result<Money> {
+    return Money.fromDecimalString(amountText, MXN).flatMap(amount =>
       this.walletGateway
         .getBalance()
         .flatMap(balance =>

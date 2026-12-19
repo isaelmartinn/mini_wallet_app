@@ -29,7 +29,7 @@ export class TransactionsApiRepository implements ITransactionsRepository {
   ): Promise<Result<TransactionReceipt>> {
     try {
       const response = await this.api.sendMoney(
-        amount.toPesos(),
+        amount.cents,
         recipient.name.value,
       );
 

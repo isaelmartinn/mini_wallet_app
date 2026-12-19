@@ -8,7 +8,7 @@ import { type IWalletStateRepository } from '@contexts/wallet/domain/repositorie
 
 export interface WalletState {
   wallet: Wallet;
-  balance: number;
+  balance: Money;
   transactions: Transaction[];
   isBalanceLoading: boolean;
   isTransactionsLoading: boolean;
@@ -37,7 +37,7 @@ const EMPTY_WALLET = new Wallet(Money.zero(MXN));
 
 const walletState = (wallet: Wallet) => ({
   wallet,
-  balance: wallet.balance.toPesos(),
+  balance: wallet.balance,
   transactions: wallet.transactions,
 });
 

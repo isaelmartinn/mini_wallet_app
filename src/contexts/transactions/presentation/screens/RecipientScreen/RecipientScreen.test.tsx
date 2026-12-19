@@ -74,7 +74,9 @@ describe('RecipientScreen', () => {
     walletGateway = {
       getBalance: jest
         .fn()
-        .mockReturnValue(Result.ok(Money.fromPesos(1000, MXN).getOrThrow())),
+        .mockReturnValue(
+          Result.ok(Money.fromDecimalString('1000', MXN).getOrThrow()),
+        ),
       recordDebit: jest.fn().mockResolvedValue(Result.ok(undefined)),
     };
     store = buildStore();

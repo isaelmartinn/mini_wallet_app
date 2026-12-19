@@ -1,8 +1,9 @@
+import type { Money } from '@shared/domain';
 import { useAuthSession } from '@contexts/authentication';
 import { useWalletStore } from '@core/di/providers/WalletProvider/WalletProvider';
 
 export interface WalletBalanceState {
-  balance: number;
+  balance: Money;
   error: string | null;
   handleRetry: () => void;
 }

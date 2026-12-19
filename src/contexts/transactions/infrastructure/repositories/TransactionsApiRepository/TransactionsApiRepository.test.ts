@@ -10,7 +10,7 @@ import { MXN, Money } from '@shared/domain';
 
 const sendMoney = jest.fn();
 
-const amount = Money.fromPesos(100, MXN).getOrThrow();
+const amount = Money.fromDecimalString('100', MXN).getOrThrow();
 const recipient = new Recipient(
   RecipientName.create('Juan Pérez').getOrThrow(),
   AccountOrPhone.create('1234567890').getOrThrow(),
@@ -26,12 +26,12 @@ describe('TransactionsApiRepository', () => {
     });
   });
 
-  it('sends the amount in pesos and the recipient name', async () => {
+  it('sends the amount in cents and the recipient name', async () => {
     sendMoney.mockResolvedValue({ success: true, transactionId: 'TXN-1' });
 
     await repository.sendMoney(amount, recipient);
 
-    expect(sendMoney).toHaveBeenCalledWith(100, 'Juan Pérez');
+    expect(sendMoney).toHaveBeenCalledWith(10000, 'Juan Pérez');
   });
 
   it('returns the transaction id when the api succeeds', async () => {

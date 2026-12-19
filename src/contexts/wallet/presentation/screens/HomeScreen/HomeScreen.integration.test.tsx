@@ -146,7 +146,7 @@ describe('Home screen', () => {
       await walletUseCases.recordDebitUseCase.execute({
         userId: '1',
         id: 'TXN-ANA',
-        amount: 100,
+        amountInCents: 10000,
         date: '2026-01-01T00:00:00.000Z',
         description: 'Transferencia a Lucía Ruiz',
         recipient: 'Lucía Ruiz',

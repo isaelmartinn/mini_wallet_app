@@ -21,6 +21,15 @@ describe('Money', () => {
     expect(result.error).toBeInstanceOf(ValidationError);
   });
 
+  it('rejects cents beyond the safe integer range', () => {
+    expect(Money.fromCents(Number.MAX_SAFE_INTEGER + 1, MXN).isFail()).toBe(
+      true,
+    );
+    expect(Money.fromDecimalString('9007199254740993', MXN).isFail()).toBe(
+      true,
+    );
+  });
+
   it('rejects cents that are not finite numbers', () => {
     expect(Money.fromCents(NaN, MXN).isFail()).toBe(true);
     expect(Money.fromCents(Infinity, MXN).isFail()).toBe(true);
@@ -33,14 +42,34 @@ describe('Money', () => {
     expect(result.error).toBeInstanceOf(ValidationError);
   });
 
-  it('converts pesos to whole cents without floating-point drift', () => {
-    expect(Money.fromPesos(0.1 + 0.2, MXN).getOrThrow().cents).toBe(30);
-    expect(Money.fromPesos(1250.5, MXN).getOrThrow().cents).toBe(125050);
+  it.each([
+    ['1250.5', 125050],
+    ['5835.01', 583501],
+    ['0.30', 30],
+    ['0.1', 10],
+    ['1', 100],
+    ['1.', 100],
+    ['.5', 50],
+    ['0', 0],
+  ])('parses the decimal text "%s" into %i cents', (text, cents) => {
+    expect(Money.fromDecimalString(text, MXN).getOrThrow().cents).toBe(cents);
   });
 
-  it('rejects pesos that are not finite numbers', () => {
-    expect(Money.fromPesos(NaN, MXN).isFail()).toBe(true);
-    expect(Money.fromPesos(-Infinity, MXN).isFail()).toBe(true);
+  it.each(['', '.', 'abc', '-5', '1,000', '1.234', '1.2.3', ' '])(
+    'rejects the decimal text "%s"',
+    text => {
+      const result = Money.fromDecimalString(text, MXN);
+
+      expect(result.isFail()).toBe(true);
+      expect(result.error).toBeInstanceOf(ValidationError);
+    },
+  );
+
+  it('rejects decimal text in a currency other than MXN', () => {
+    const result = Money.fromDecimalString('10', 'USD' as unknown as Currency);
+
+    expect(result.isFail()).toBe(true);
+    expect(result.error).toBeInstanceOf(ValidationError);
   });
 
   it('reports whether the amount is positive', () => {

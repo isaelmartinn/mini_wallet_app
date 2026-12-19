@@ -19,7 +19,7 @@ const mockNavigation = {
 } as unknown as StackNavigationProp<AppStackParamList, 'Result'>;
 
 const draft = new TransactionDraft(
-  Money.fromPesos(5000, MXN).getOrThrow(),
+  Money.fromDecimalString('5000', MXN).getOrThrow(),
   new Recipient(
     RecipientName.create('Juan Pérez').getOrThrow(),
     AccountOrPhone.create('1234567890').getOrThrow(),

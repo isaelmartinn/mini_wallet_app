@@ -3,7 +3,7 @@ import { View, Text } from 'react-native';
 import { ArrowDownLeft, ArrowUpRight } from 'lucide-react-native';
 import { Transaction } from '@contexts/wallet/domain/entities/Transaction/Transaction';
 import { styles } from './TransactionItem.styles';
-import { formatCurrency, Theme } from '@shared/presentation';
+import { formatMoney, Theme } from '@shared/presentation';
 
 interface TransactionItemProps {
   transaction: Transaction;
@@ -72,7 +72,7 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
             isIncoming ? styles.amountIncoming : styles.amountOutgoing,
           ]}>
           {isIncoming ? '+' : '-'}
-          {formatCurrency(transaction.amount)}
+          {formatMoney(transaction.amount)}
         </Text>
       </View>
     </View>
