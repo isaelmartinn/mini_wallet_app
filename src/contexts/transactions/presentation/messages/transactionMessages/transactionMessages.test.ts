@@ -3,6 +3,7 @@ import {
   toRecipientErrorMessages,
   toTransactionResult,
 } from './transactionMessages';
+import { AmountLimitExceededError } from '@contexts/transactions/domain/errors/AmountLimitExceededError/AmountLimitExceededError';
 import { InsufficientBalanceError } from '@contexts/transactions/domain/errors/InsufficientBalanceError/InsufficientBalanceError';
 import { InvalidAmountError } from '@contexts/transactions/domain/errors/InvalidAmountError/InvalidAmountError';
 import { InvalidRecipientError } from '@contexts/transactions/domain/errors/InvalidRecipientError/InvalidRecipientError';
@@ -18,6 +19,12 @@ describe('transactionMessages', () => {
     it('maps a zero amount to its message', () => {
       expect(toAmountErrorMessage(new InvalidAmountError())).toBe(
         'El monto debe ser mayor a 0',
+      );
+    });
+
+    it('maps an amount above the transfer limit to its message', () => {
+      expect(toAmountErrorMessage(new AmountLimitExceededError())).toBe(
+        'El monto máximo por transacción es $12,000.00',
       );
     });
 

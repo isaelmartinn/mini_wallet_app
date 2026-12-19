@@ -1,6 +1,7 @@
 import { TransactionValidationService } from './TransactionValidationService';
 import { ValidationError } from '@shared/domain';
 import { MXN, Money } from '@shared/domain';
+import { AmountLimitExceededError } from '@contexts/transactions/domain/errors/AmountLimitExceededError/AmountLimitExceededError';
 import { InsufficientBalanceError } from '@contexts/transactions/domain/errors/InsufficientBalanceError/InsufficientBalanceError';
 import { InvalidAmountError } from '@contexts/transactions/domain/errors/InvalidAmountError/InvalidAmountError';
 import { InvalidRecipientError } from '@contexts/transactions/domain/errors/InvalidRecipientError/InvalidRecipientError';
@@ -23,6 +24,21 @@ describe('TransactionValidationService', () => {
 
     it('accepts an amount equal to the balance', () => {
       expect(service.validateAmount(pesos(500), pesos(500)).isOk()).toBe(true);
+    });
+
+    it('accepts an amount equal to the transfer limit when the balance covers it', () => {
+      expect(service.validateAmount(pesos(12000), pesos(20000)).isOk()).toBe(
+        true,
+      );
+    });
+
+    it('rejects an amount above the transfer limit even when the balance covers it', () => {
+      const result = service.validateAmount(
+        Money.fromDecimalString('12000.01', MXN).getOrThrow(),
+        pesos(20000),
+      );
+
+      expect(result.error).toBeInstanceOf(AmountLimitExceededError);
     });
 
     it('rejects a zero amount', () => {

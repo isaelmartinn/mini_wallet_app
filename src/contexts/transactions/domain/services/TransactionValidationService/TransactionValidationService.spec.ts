@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { Given, Then, When } from '@cucumber/cucumber';
 import { MXN, Money, type Result } from '@shared/domain';
+import { AmountLimitExceededError } from '@contexts/transactions/domain/errors/AmountLimitExceededError/AmountLimitExceededError';
 import { InsufficientBalanceError } from '@contexts/transactions/domain/errors/InsufficientBalanceError/InsufficientBalanceError';
 import { InvalidAmountError } from '@contexts/transactions/domain/errors/InvalidAmountError/InvalidAmountError';
 import {
@@ -41,6 +42,13 @@ Then('the transaction amount is accepted', () => {
 Then('the transaction is rejected because the amount is invalid', () => {
   assert.ok(amountResult?.error instanceof InvalidAmountError);
 });
+
+Then(
+  'the transaction is rejected because the amount exceeds the transfer limit',
+  () => {
+    assert.ok(amountResult?.error instanceof AmountLimitExceededError);
+  },
+);
 
 Then('the transaction is rejected because the balance is insufficient', () => {
   assert.ok(amountResult?.error instanceof InsufficientBalanceError);

@@ -21,6 +21,11 @@ Feature: Transaction validation
       | 1      |
       | 500    |
 
+  Scenario: Reject an amount above the transfer limit
+    Given a wallet balance of 20000 pesos
+    When the user enters an amount of 12001 pesos
+    Then the transaction is rejected because the amount exceeds the transfer limit
+
   Scenario: Reject an amount above the balance
     Given a wallet balance of 500 pesos
     When the user enters an amount of 600 pesos

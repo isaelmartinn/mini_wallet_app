@@ -1,5 +1,6 @@
 import type { Result } from '@shared/domain';
 import type { DomainError } from '@shared/domain';
+import { AmountLimitExceededError } from '@contexts/transactions/domain/errors/AmountLimitExceededError/AmountLimitExceededError';
 import { InsufficientBalanceError } from '@contexts/transactions/domain/errors/InsufficientBalanceError/InsufficientBalanceError';
 import { InvalidAmountError } from '@contexts/transactions/domain/errors/InvalidAmountError/InvalidAmountError';
 import {
@@ -55,6 +56,10 @@ const failureType = (error?: DomainError): TransactionErrorType => {
 export const toAmountErrorMessage = (error?: DomainError): string => {
   if (error instanceof InsufficientBalanceError) {
     return 'Saldo insuficiente';
+  }
+
+  if (error instanceof AmountLimitExceededError) {
+    return 'El monto máximo por transacción es $12,000.00';
   }
 
   return error instanceof InvalidAmountError
