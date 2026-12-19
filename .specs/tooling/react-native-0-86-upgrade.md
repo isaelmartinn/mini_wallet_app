@@ -13,7 +13,7 @@ Checked on 2026-12-14 on the current branch:
 - `@react-native/community-cli-plugin` 0.81.0 and newer have `@react-native-community/cli` as a peer dependency and no longer import `indexPageMiddleware` from it. RN 0.86.3 uses Metro 0.84 and needs React `^19.2.3`.
 - `react-native-reanimated` 3.17.0 is a peer of `@react-navigation/drawer` 7.10.3 and is used by the Babel plugin. It is not imported in `src/`. Reanimated 4.7.x supports RN 0.86 and requires `react-native-worklets` 0.13.x.
 - `android/` uses Gradle 8.10.2, compileSdk 35, minSdk 24 and `newArchEnabled=true`. `ios/Podfile` sets `IPHONEOS_DEPLOYMENT_TARGET` to 15.1 for all pods, with a comment about Xcode 27.
-- `ios/ContactsModule.m` and `.h` are the only custom native code. They use `RCT_EXPORT_MODULE` and `RCT_EXPORT_METHOD`.
+- `ios/MiniWalletApp/ContactsModule.mm` and `.h` are the only custom native code. They use `RCT_EXPORT_MODULE` and `RCT_EXPORT_METHOD`.
 - `.nvmrc` and `engines.node` are 24.22.1. RN 0.86.3 accepts Node `^20.19.4 || ^22.13.0 || ^24.3.0 || >=25`, so the Node version does not change.
 
 ## References
@@ -25,7 +25,7 @@ Checked on 2026-12-14 on the current branch:
 - `.specs/testing/e2e-tests.md` (E2E flows that prove the native app works)
 - `package.json`, `yarn.lock`, `babel.config.js`, `jest.config.js`, `jest.setup.js`, `metro.config.js`
 - `android/build.gradle`, `android/gradle/wrapper/gradle-wrapper.properties`, `android/gradle.properties`
-- `ios/Podfile`, `ios/ContactsModule.m`, `ios/ContactsModule.h`
+- `ios/Podfile`, `ios/MiniWalletApp/ContactsModule.mm`, `ios/MiniWalletApp/ContactsModule.h`
 - `src/core/testing/renderWithDI/renderWithDI.tsx`, `src/App.tsx` (SafeAreaProvider)
 
 ## Scope
@@ -84,7 +84,7 @@ Checked on 2026-12-14 on the current branch:
 
 - Create the RN 0.86.3 template in a temporary folder outside the repository, using the CLI 20.1.0 from step 2. Compare its `android/` and `ios/` with the project's folders.
 - Keep the app identity: `com.miniwalletapp` on Android and `org.reactjs.native.example.MiniWalletApp` on iOS, the app name, the icons and the Info.plist permission text for contacts.
-- Keep `ios/ContactsModule.m` and `ios/ContactsModule.h` and their entries in the Xcode project. Confirm that the module is still linked.
+- Keep `ios/MiniWalletApp/ContactsModule.mm` and `ios/MiniWalletApp/ContactsModule.h` and their entries in the Xcode project. Confirm that the module is still linked.
 - Take the Gradle wrapper, `build.gradle`, `gradle.properties` and SDK values from the template. Keep `newArchEnabled=true` and `hermesEnabled=true`.
 - Take `ios/Podfile` from the template and remove the `IPHONEOS_DEPLOYMENT_TARGET` override and its comment. If the iOS build fails because of the deployment target, stop and report it instead of restoring the override.
 - Run `pod install` in `ios/` so `Podfile.lock` matches. Do not commit `ios/Pods` or `ios/build`, which are generated and ignored.
@@ -134,7 +134,7 @@ Manual checks:
 - [ ] `ios/Podfile` sets `IPHONEOS_DEPLOYMENT_TARGET` only on `_resources` Pods targets (deviation approved on 2026-12-14, see Decisions).
 - [ ] `yarn start --reset-cache` starts with no error.
 - [ ] The Android and iOS debug apps build and run from the current branch.
-- [ ] `ios/ContactsModule.m` and `.h` remain in the project and the contacts flows pass in E2E.
+- [ ] `ios/MiniWalletApp/ContactsModule.mm` and `.h` remain in the project and the contacts flows pass in E2E.
 - [ ] `yarn lint`, `yarn format:check`, `yarn typecheck`, `yarn test:unit`, `yarn test:integration`, `yarn test:bdd` and `yarn test --coverage` all pass.
 - [ ] The test counts match the baseline from step 1. No test is skipped, deleted or weakened.
 - [ ] No `@ts-ignore`, `@ts-expect-error` or `checkJs` exclusion is added.

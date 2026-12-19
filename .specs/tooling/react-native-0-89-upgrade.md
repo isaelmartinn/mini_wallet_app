@@ -91,7 +91,7 @@ Open risk: upstream describes the lost-tap bug for the path that runs with the f
 
 - Create the RN 0.89 template in a temporary folder outside the repository, with the CLI version chosen in step 2. Compare its `android/` and `ios/` with the project's folders.
 - Keep the app identity: `com.miniwalletapp` on Android and `org.reactjs.native.example.MiniWalletApp` on iOS, the app name, the icons and the Info.plist permission text for contacts.
-- Keep `ios/ContactsModule.m` and `ios/ContactsModule.h` and their entries in the Xcode project.
+- Keep `ios/MiniWalletApp/ContactsModule.mm` and `ios/MiniWalletApp/ContactsModule.h` and their entries in the Xcode project.
 - Take the Gradle wrapper, `build.gradle`, `gradle.properties` and SDK values from the template. Keep `newArchEnabled=true` and `hermesEnabled=true`.
 - Take `ios/Podfile` from the template. Check whether the `IPHONEOS_DEPLOYMENT_TARGET` 15.1 override on the `_resources` Pods targets (approved on 2026-12-14) is still needed. Keep it only if the build fails without it.
 - Run `pod install` in `ios/` so `Podfile.lock` matches. Do not commit `ios/Pods` or `ios/build`.
@@ -143,7 +143,7 @@ Manual checks:
 - [ ] `yarn install --frozen-lockfile` passes, so `yarn.lock` matches `package.json`.
 - [ ] `react-native-reanimated` and `react-native-worklets` are pinned exactly to versions whose peer ranges include RN 0.89.
 - [ ] `@react-native-community/cli*` packages are all at the version chosen in step 2.
-- [ ] `ios/ContactsModule.m` and `.h` remain in the project and the contacts flows pass in E2E.
+- [ ] `ios/MiniWalletApp/ContactsModule.mm` and `.h` remain in the project and the contacts flows pass in E2E.
 - [ ] The Android and iOS debug apps build and run from the current branch.
 - [ ] `yarn lint`, `yarn format:check`, `yarn typecheck`, `yarn test:unit`, `yarn test:integration`, `yarn test:bdd` and `yarn test --coverage` all pass.
 - [ ] The test counts match the baseline. No test is skipped, deleted or weakened.
