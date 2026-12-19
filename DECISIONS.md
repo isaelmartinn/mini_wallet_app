@@ -120,4 +120,3 @@ The flow for typing an amount is a good example of the separation:
 - **Real auth.** Tokens would live in the Keychain or Keystore, not AsyncStorage, with refresh and expiry handling.
 - **Typed native spec.** I would move the contacts module to a TurboModule or Nitro spec, with native unit tests.
 - **Scale.** Paginate the transaction history, cache balances with an explicit freshness policy, and send errors to a monitoring service without personal data.
-- **Test coverage beyond unit tests.** More Gherkin scenarios for the business rules (today there is one feature file), and E2E flows in CI on a seeded simulator.
